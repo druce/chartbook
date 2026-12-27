@@ -14,3 +14,6 @@ fredapi
 kaleido
 Pillow
 ipykernel
+xlrd
+jinja2
+pytest
