@@ -285,12 +285,12 @@ def health_table(cfg, results, today):
     return frame.loc[urgency.sort_values(kind="stable").index].reset_index(drop=True)
 
 
-def run(root, today=None, images=True):
+def run(root, today=None, images=True, force=False):
     began, root, today = time.monotonic(), Path(root), today or date.today()
     cfg, keys = config.load(root / "deck.yaml"), load_keys(root)
     if missing := config.undeclared(cfg):
         raise ValueError(f"deck.yaml uses series it does not declare: {', '.join(sorted(missing))}")
-    results = sources.fetch_all(cfg.series, root / "data" / "cache", keys, today=today)
+    results = sources.fetch_all(cfg.series, root / "data" / "cache", keys, today=today, force=force)
     base = changes.baseline(root / "data" / "snapshots", results, today)
     slides = [make_changes(s, cfg, results, base) if s.id == "changes" else make_slide(s, cfg, results, today) for s in cfg.slides]
     changes.save_snapshot(results, root / "data" / "snapshots", today)

@@ -1,4 +1,5 @@
 import json
+import pickle
 from datetime import date
 
 import numpy as np
@@ -31,7 +32,7 @@ class Web:
         self.replies, self.calls = {}, []
         monkeypatch.setattr(sources.requests, "get", self.get)
         monkeypatch.setattr(sources.time, "sleep", lambda s: None)
-        monkeypatch.setattr(sources, "REUSE_MINUTES", 0)  # most tests ask twice in a row on purpose
+        monkeypatch.setattr(sources, "REUSE_HOURS", 0)  # most tests ask twice in a row on purpose
 
     def get(self, url, params=None, **kwargs):
         self.calls.append((url, params or {}))
@@ -277,21 +278,61 @@ def test_yahoo_days_after_today_are_left_out(tmp_path, monkeypatch):
     assert list(fetch(tmp_path, spec("BTC", "yahoo", ticker="BTC-USD")).data) == [1.0]
 
 
-def test_a_series_downloaded_within_the_hour_is_not_asked_for_again(web, tmp_path, monkeypatch):
-    monkeypatch.setattr(sources, "REUSE_MINUTES", 60)
+def age(folder, hours, id="X"):
+    """Make a saved copy look as if it was downloaded that long ago."""
+    path = folder / f"{id}.pkl"
+    path.write_bytes(pickle.dumps({**pickle.loads(path.read_bytes()), "at": sources.time.time() - hours * 3600}))
+
+
+@pytest.mark.parametrize("hours,asks", [(0, False), (23, False), (25, True)])
+def test_data_under_a_day_old_is_not_downloaded_again(web, tmp_path, monkeypatch, hours, asks):
+    monkeypatch.setattr(sources, "REUSE_HOURS", 24)
+    web.fred({"2026-11-01": "3.4"})
+    fetch(tmp_path, spec())
+    age(tmp_path, hours)
+    web.calls.clear()
+    r = fetch(tmp_path, spec())
+    assert bool(web.calls) == asks and r.data["2026-11-01"] == 3.4 and r.error is None and not r.from_cache
+
+
+def test_force_downloads_even_fresh_data(web, tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "REUSE_HOURS", 24)
+    web.fred({"2026-11-01": "3.4"})
+    fetch(tmp_path, spec())
+    web.fred({"2026-11-01": "3.5"})
+    assert fetch(tmp_path, spec()).data["2026-11-01"] == 3.4
+    assert sources.fetch_all({"X": spec()}, tmp_path, KEYS, force=True)["X"].data["2026-11-01"] == 3.5
+
+
+def test_reuse_lasts_a_day():
+    assert sources.REUSE_HOURS == 24
+
+
+def test_saved_copy_is_one_pickle_of_the_pandas_data(web, tmp_path):
+    web.fred({"2026-10-01": ".", "2026-11-01": "3.4"})
+    r = fetch(tmp_path, spec())
+    assert [p.name for p in tmp_path.iterdir()] == ["X.pkl"]
+    pd.testing.assert_series_equal(pd.read_pickle(tmp_path / "X.pkl")["data"], r.data)
+
+
+def test_unreadable_saved_copy_is_set_aside_not_overwritten(web, tmp_path):
+    (tmp_path / "X.pkl").write_bytes(b"not a pickle")
+    web.fred({"2026-11-01": "3.4"})
+    assert fetch(tmp_path, spec()).error is None
+    assert (tmp_path / "X.pkl.unreadable").read_bytes() == b"not a pickle"
+
+
+def test_changing_only_the_stale_limit_does_not_download_again(web, tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "REUSE_HOURS", 24)
     web.fred({"2026-11-01": "3.4"})
     fetch(tmp_path, spec())
     web.calls.clear()
-    r = fetch(tmp_path, spec())
-    assert web.calls == [] and r.data["2026-11-01"] == 3.4 and r.error is None and not r.from_cache
-    about = tmp_path / "X.json"
-    about.write_text(json.dumps({**json.loads(about.read_text()), "at": 0}))  # as if long ago
-    fetch(tmp_path, spec())
-    assert web.calls
+    fetch(tmp_path, spec(max_age=280))
+    assert not web.calls
 
 
 def test_a_rerun_asks_only_for_what_failed(web, tmp_path, monkeypatch):
-    monkeypatch.setattr(sources, "REUSE_MINUTES", 60)
+    monkeypatch.setattr(sources, "REUSE_HOURS", 24)
     web.fred({"2026-11-01": "3.4"})
     web.replies["ebp_csv"] = Reply("gone", 404)
     specs = {"X": spec(), "GZ": spec("GZ", "fed_ebp", column="gz_spread")}
@@ -316,7 +357,7 @@ def test_fred_requests_are_spread_out_not_sent_in_a_burst():
 
 
 def test_a_series_edited_in_the_config_is_downloaded_again(web, tmp_path, monkeypatch):
-    monkeypatch.setattr(sources, "REUSE_MINUTES", 60)
+    monkeypatch.setattr(sources, "REUSE_HOURS", 24)
     web.fred({"2026-11-01": "3.4"})
     fetch(tmp_path, spec())
     web.calls.clear()

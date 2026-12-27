@@ -17,7 +17,7 @@ import requests
 FRED = "https://api.stlouisfed.org/fred"
 HISTORY = "1988-01-01"  # charts start in 1990; growth needs earlier values
 METADATA_DAYS = 365
-REUSE_MINUTES = 60  # a series downloaded this recently is not asked for again
+REUSE_HOURS = 24  # a series downloaded this recently is not asked for again, unless forced
 FRED_GAP = 0.6  # seconds between requests: FRED allows about 100 a minute, and blocks an address that sends bursts
 FRED_AT_ONCE = 4
 TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
@@ -242,39 +242,34 @@ class Saved(Result):
 
 
 def _load(cache, id):
-    data, about = cache / f"{id}.csv", cache / f"{id}.json"
-    if not (data.exists() and about.exists()):
+    path = cache / f"{id}.pkl"
+    if not path.exists():
         return None
     try:
-        info = json.loads(about.read_text())
-        frame = pd.read_csv(data, index_col=0, parse_dates=True)
-        return Saved(frame if info["table"] else frame.iloc[:, 0].rename(None), info["freq"], date.fromisoformat(info["fetched"]),
-                     checked=date.fromisoformat(info["checked"]), at=info.get("at", 0), asked=info.get("asked", ""))
-    except (ValueError, KeyError, IndexError):
-        return None  # a damaged copy is no copy
+        return Saved(**pd.read_pickle(path))
+    except Exception:  # damaged, or written by a pandas this one cannot read
+        path.replace(cache / f"{id}.pkl.unreadable")  # it may hold history that cannot be downloaded again
+        return None
 
 
 def _asked(spec):
-    return json.dumps([spec.source, spec.params], sort_keys=True, default=str)
+    return json.dumps([spec.source, {k: v for k, v in spec.params.items() if k != "max_age"}], sort_keys=True, default=str)
 
 
 def _save(cache, spec, data, freq, fetched, checked):
-    id = spec.id
     cache.mkdir(parents=True, exist_ok=True)
-    table = isinstance(data, pd.DataFrame)
-    info = dict(freq=freq, fetched=fetched.isoformat(), checked=checked.isoformat(), table=table, at=time.time(), asked=_asked(spec))
-    for name, text in ((f"{id}.csv", (data if table else data.to_frame("value")).to_csv(index_label="date")), (f"{id}.json", json.dumps(info))):
-        part = cache / f"{name}.part"
-        part.write_text(text)
-        part.replace(cache / name)
+    part = cache / f"{spec.id}.pkl.part"
+    pd.to_pickle(dict(data=data, freq=freq, fetched=fetched, checked=checked, at=time.time(), asked=_asked(spec)), part)
+    part.replace(cache / f"{spec.id}.pkl")
 
 
-def fetch_all(specs, cache, keys, today=None):
+def fetch_all(specs, cache, keys, today=None, force=False):
+    """Every series, by id. Saved copies under a day old are used as they are; `force` downloads those too."""
     today, cache, web = today or date.today(), Path(cache), Web(keys)
 
     def one(spec):
         saved = _load(cache, spec.id)
-        if saved and saved.asked == _asked(spec) and time.time() - saved.at < REUSE_MINUTES * 60:
+        if saved and not force and saved.asked == _asked(spec) and time.time() - saved.at < REUSE_HOURS * 3600:
             return Result(saved.data, saved.freq, saved.fetched)
         try:
             data, freq = DOWNLOADERS[spec.source](web, spec, saved, today)

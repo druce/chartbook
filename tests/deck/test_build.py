@@ -374,3 +374,12 @@ def test_dollar_levels_are_relative_and_rates_are_not():
 def test_projection_label_names_its_year(run):
     html = section(run(only=["fed-policy"]).html.read_text(), "fed-policy")
     assert "Fed projection, 2029" in html
+
+
+@pytest.mark.parametrize("force", [False, True])
+def test_force_reaches_the_downloads(run, tmp_path, everything, monkeypatch, force):
+    asked = {}
+    run(only=["cpi"])
+    monkeypatch.setattr(build.sources, "fetch_all", lambda *a, **k: asked.update(k) or everything)
+    build.run(tmp_path, today=TODAY, images=False, force=force)
+    assert asked["force"] is force
