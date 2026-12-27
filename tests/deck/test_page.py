@@ -1,0 +1,58 @@
+import re
+from datetime import date
+
+import plotly.graph_objects as go
+import pandas as pd
+import pytest
+from plotly.offline import get_plotlyjs
+
+from chartbook_deck import charts, page
+
+
+def slide(n, title="Core PCE inflation", takeaway="Core PCE is 3.4%"):
+    return page.Slide(
+        id=f"s{n}", section="Inflation", title=title, takeaway=takeaway,
+        stats=[("Latest", "3.4%")], figures=[go.Figure(go.Scatter(y=[1, 2]))],
+    )
+
+
+@pytest.fixture
+def html():
+    return page.render([slide(1), slide(2), slide(3)], date(2026, 12, 26))
+
+
+def test_deck_is_offline_and_navigable(html):
+    ours = html.replace(get_plotlyjs(), "")  # the embedded library mentions its own CDN in a string
+    assert len(ours) < len(html), "Plotly must be embedded"
+    assert not re.search(r"""(src|href)=["']?(https?:)?//|@import|url\(""", ours)
+    assert html.count("<section") == 3 and "ArrowRight" in html
+
+
+def test_text_cannot_break_out_of_the_page():
+    fig = go.Figure(go.Scatter(y=[1], name="</script><b>x"))
+    s = slide(1, takeaway="S&P <500>")
+    s.figures = [fig]
+    html = page.render([s], date(2026, 12, 26))
+    assert "S&amp;P &lt;500&gt;" in html
+    assert "</script><b>x" not in html
+
+
+def test_export_writes_one_png_per_figure(tmp_path):
+    figs = {"a": go.Figure(go.Scatter(y=[1, 2])), "b": go.Figure(go.Bar(y=[1, 2]))}
+    paths = page.export_images(figs, tmp_path)
+    assert sorted(p.name for p in paths) == ["a.png", "b.png"]
+    assert all(p.read_bytes()[:4] == b"\x89PNG" for p in paths)
+
+
+def test_dated_charts_export(tmp_path):
+    # Kaleido cannot serialize pandas Timestamps, and write_images hides the error
+    s = pd.Series([1.0, 2.0, 3.0], index=pd.date_range("2026-01-01", periods=3, freq="MS"))
+    fig = charts.build("T", [charts.Panel({"A": s}, "line", "percent")], source="S", asof="Mar 2026", accent="#257de0")
+    assert page.export_images({"dated": fig}, tmp_path)[0].exists()
+
+
+def test_missing_image_is_an_error_even_if_an_old_one_exists(tmp_path, monkeypatch):
+    (tmp_path / "a.png").write_bytes(b"from last month")
+    monkeypatch.setattr(page.pio, "write_images", lambda *a, **k: None)
+    with pytest.raises(RuntimeError, match="a.png"):
+        page.export_images({"a": go.Figure()}, tmp_path)

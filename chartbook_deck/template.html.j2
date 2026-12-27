@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Chartbook, {{ built }}</title>
+<style>
+  :root { --ink:#191919; --ink2:#666; --line:#e7e7e7; --page:#f5f5f4; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+         display:flex; flex-direction:column; }
+  nav { display:flex; align-items:center; gap:4px; padding:0 24px; height:44px; flex:none; background:#fff;
+        border-bottom:1px solid var(--line); font-size:13px; }
+  nav strong { margin-right:16px; }
+  nav a { color:var(--ink2); text-decoration:none; padding:12px 10px 10px; border-bottom:2px solid transparent; white-space:nowrap; }
+  nav a:hover { color:var(--ink); }
+  nav a.on { color:var(--ink); border-bottom-color:var(--accent); }
+  nav .count { margin-left:auto; color:var(--ink2); font-variant-numeric:tabular-nums; }
+  nav button { font:inherit; border:1px solid var(--line); background:#fff; border-radius:6px; width:30px; height:28px; cursor:pointer; }
+  main { flex:1; min-height:0; display:grid; place-items:center; padding:16px; }
+  section { display:none; background:#fff; border:1px solid var(--line); border-radius:8px; padding:24px 32px 18px;
+            width:min(100%, calc((100vh - 76px) * 16 / 9)); height:100%; max-height:calc((100vw - 32px) * 9 / 16);
+            flex-direction:column; }
+  section.on { display:flex; }
+  .kicker { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink2); }
+  .kicker::before { content:""; width:22px; height:8px; border-radius:2px; background:var(--accent); }
+  .tag { margin-left:auto; background:#a33a00; color:#fff; border-radius:4px; padding:2px 8px; font-size:12px; font-weight:600; }
+  h1 { font-size:clamp(20px, 2.1vw, 32px); line-height:1.2; margin:6px 0 10px; font-weight:650; letter-spacing:-.01em; text-wrap:balance; }
+  .figs { flex:1; min-height:0; display:grid; gap:14px; }
+  .figs.n2 { grid-template-columns:1fr 1fr; }
+  .figs.n3, .figs.n5, .figs.n6 { grid-template-columns:repeat(3,1fr); }
+  .figs.n4 { grid-template-columns:1fr 1fr; }
+  figure { margin:0; min-width:0; min-height:0; position:relative; }
+  .plot { position:absolute; inset:0; }
+  .save { position:absolute; right:0; bottom:0; font:inherit; font-size:12px; color:var(--ink2); background:#fff;
+          border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; opacity:0; }
+  figure:hover .save, .save:focus-visible, .n1 .save { opacity:1; }
+  .save:hover { color:var(--ink); border-color:#c2c2c2; }
+  dl { display:flex; gap:36px; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); }
+  dt { font-size:12px; color:var(--ink2); } dd { margin:2px 0 0; font-size:20px; font-weight:600; }
+  @media print {
+    nav, .save { display:none; } body, main { display:block; padding:0; height:auto; }
+    section { display:flex; page-break-after:always; width:100%; height:100vh; max-height:none; border:0; }
+    @page { size:13.33in 7.5in; margin:0; }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+  <strong>US Chartbook</strong>
+  {% for name, first in sections.items() %}<a href="#{{ first }}" data-section="{{ name }}" style="--accent:{{ accents.get(name, '#666') }}">{{ name }}</a>{% endfor %}
+  <span class="count"></span>
+  <button type="button" data-step="-1" aria-label="Previous slide">&#8249;</button>
+  <button type="button" data-step="1" aria-label="Next slide">&#8250;</button>
+</nav>
+<script>{{ plotlyjs | safe }}</script>
+<main>
+{% for s in slides %}
+<section id="slide-{{ s.id }}" data-section="{{ s.section }}" style="--accent:{{ accents.get(s.section, '#666') }}">
+  <div class="kicker">{{ s.section }}{% if s.tag %}<span class="tag">{{ s.tag }}</span>{% endif %}</div>
+  <h1>{{ s.takeaway }}</h1>
+  <div class="figs n{{ s.figures | length }}">
+  {% for f in s.figures %}
+    <figure><div class="plot"></div><button type="button" class="save" data-name="{{ s.id }}-{{ loop.index }}">Save image</button>
+    <script type="application/json">{{ figure_json(f) | safe }}</script></figure>
+  {% endfor %}
+  </div>
+  {% if s.stats %}<dl>{% for label, value in s.stats %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>{% endif %}
+</section>
+{% endfor %}
+</main>
+<script>
+const slides = [...document.querySelectorAll("section")], count = document.querySelector(".count");
+let at = 0;
+function draw(slide) {
+  slide.querySelectorAll("figure").forEach(fig => {
+    const plot = fig.querySelector(".plot");
+    if (plot.data) { Plotly.Plots.resize(plot); return; }
+    const spec = JSON.parse(fig.querySelector("script").textContent);
+    Plotly.newPlot(plot, spec.data, spec.layout, {responsive:true, displayModeBar:false});
+  });
+}
+function show(n) {
+  at = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle("on", i === at));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.section === slides[at].dataset.section));
+  count.textContent = `${at + 1} / ${slides.length}`;
+  if (location.hash !== `#${at + 1}`) history.replaceState(null, "", `#${at + 1}`);
+  draw(slides[at]);
+}
+addEventListener("hashchange", () => show((parseInt(location.hash.slice(1)) || 1) - 1));
+addEventListener("keydown", e => {
+  const go = {ArrowRight:at+1, PageDown:at+1, ArrowLeft:at-1, PageUp:at-1, Home:0, End:slides.length-1}[e.key];
+  if (go !== undefined) { e.preventDefault(); show(go); }
+});
+addEventListener("beforeprint", () => slides.forEach(draw));
+document.addEventListener("click", e => {
+  const step = e.target.closest("[data-step]"), save = e.target.closest(".save");
+  if (step) show(at + Number(step.dataset.step));
+  if (save) {
+    // draw from the original spec at the export size, so a small chart saves full size
+    const spec = JSON.parse(save.parentElement.querySelector("script").textContent);
+    Plotly.downloadImage({data:spec.data, layout:spec.layout}, {format:"png", width:{{ width }}, height:{{ height }}, scale:2.5, filename:save.dataset.name});
+  }
+});
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
