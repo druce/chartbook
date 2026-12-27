@@ -1,0 +1,159 @@
+# Series and slides of the chart deck. To add a chart, add its series here and a chart to a slide below.
+# A series is downloaded from FRED under its own name unless `source` says otherwise.
+# max_age: days before a series counts as stale, for the few that are published unusually late.
+
+series:
+  USREC: {title: Recession months, publisher: NBER}
+
+  # Growth
+  A191RL1Q225SBEA: {title: Real GDP growth, publisher: BEA}
+  A191RL1A225NBEA: {title: "Real GDP growth, yearly", publisher: BEA}
+  GDPNOW: {title: GDPNow estimate, publisher: Atlanta Fed}
+  STLENI: {title: Economic News Index estimate, publisher: St. Louis Fed}
+  DPCERY2A224NBEA: {title: "Consumer spending contribution, yearly", publisher: BEA}
+  A006RY2A224NBEA: {title: "Investment contribution, yearly", publisher: BEA}
+  A822RY2A224NBEA: {title: "Government contribution, yearly", publisher: BEA}
+  A019RY2A224NBEA: {title: "Net exports contribution, yearly", publisher: BEA}
+  DPCERY2Q224SBEA: {title: Consumer spending contribution, publisher: BEA}
+  A006RY2Q224SBEA: {title: Investment contribution, publisher: BEA}
+  A822RY2Q224SBEA: {title: Government contribution, publisher: BEA}
+  A019RY2Q224SBEA: {title: Net exports contribution, publisher: BEA}
+  GDPC1: {title: Real GDP, publisher: BEA}
+  GDP: {title: Nominal GDP, publisher: BEA}
+  SAHMREALTIME: {title: Sahm rule, publisher: Claudia Sahm}
+  T10Y3M: {title: 10-year less 3-month yield, publisher: Federal Reserve}
+  RECPROUSM156N: {title: Recession probability, publisher: Chauvet and Piger}
+  INDPRO: {title: Industrial production, publisher: Federal Reserve}
+  TCU: {title: Capacity use, publisher: Federal Reserve}
+  NEWORDER: {title: Core capital goods orders, publisher: Census Bureau}
+  AMTMNO: {title: Factory orders, publisher: Census Bureau}
+  DGORDER: {title: Durable goods orders, publisher: Census Bureau}
+  MNFCTRIRSA: {title: Factory inventories to sales, publisher: Census Bureau}
+  ALTSALES: {title: Light vehicle sales, publisher: BEA}
+  AISRSA: {title: Auto inventories to sales, publisher: BEA}
+  GACDFSA066MSFRBPHI: {title: Philadelphia factory survey, publisher: Philadelphia Fed}
+  GACDISA066MSFRBNY: {title: New York factory survey, publisher: New York Fed}
+  BACTSAMFRBDAL: {title: Texas factory survey, publisher: Dallas Fed}
+  CFNAIDIFF: {title: National activity diffusion index, publisher: Chicago Fed}
+
+  # Inflation
+  PCEPILFE: {title: Core PCE prices, publisher: BEA}
+  PCEPI: {title: PCE prices, publisher: BEA}
+  CPIAUCSL: {title: CPI, publisher: BLS}
+  CPILFESL: {title: Core CPI, publisher: BLS}
+  CPIUFDSL: {title: CPI food, publisher: BLS}
+  CPIENGSL: {title: CPI energy, publisher: BLS}
+  CUSR0000SACL1E: {title: CPI core goods, publisher: BLS}
+  CUSR0000SAH1: {title: CPI shelter, publisher: BLS}
+  CUSR0000SASLE: {title: CPI core services, publisher: BLS}
+  CORESTICKM159SFRBATL: {title: Core sticky-price CPI, publisher: Atlanta Fed}
+  PPICOR: {title: Core producer prices, publisher: BLS}
+  WPUID69115: {title: Core processed materials prices, publisher: BLS}
+  IR: {title: Import prices, publisher: BLS}
+  IQ: {title: Export prices, publisher: BLS}
+  DCOILWTICO: {title: WTI crude oil, publisher: EIA}
+  T5YIE: {title: 5-year breakeven inflation, publisher: St. Louis Fed}
+  T10YIE: {title: 10-year breakeven inflation, publisher: St. Louis Fed}
+  T5YIFR: {title: 5y5y forward inflation, publisher: St. Louis Fed}
+  MICH: {title: Michigan expected inflation, publisher: University of Michigan}
+
+  # Labor
+  PAYEMS: {title: Payrolls, publisher: BLS}
+  USPRIV: {title: Private payrolls, publisher: BLS}
+  USGOVT: {title: Government payrolls, publisher: BLS}
+  MANEMP: {title: Manufacturing payrolls, publisher: BLS}
+  AWHMAN: {title: Factory workweek, publisher: BLS}
+  UNRATE: {title: Unemployment rate, publisher: BLS}
+  U6RATE: {title: U-6 underemployment rate, publisher: BLS}
+  LNS12300060: {title: Prime-age employment, publisher: BLS}
+  LNS11300060: {title: Prime-age participation, publisher: BLS}
+  CIVPART: {title: Participation rate, publisher: BLS}
+  EMRATIO: {title: Employment rate, publisher: BLS}
+  JTSJOL: {title: Job openings, publisher: BLS}
+  JTSHIL: {title: Hires, publisher: BLS}
+  JTSQUL: {title: Quits, publisher: BLS}
+  JTSLDL: {title: Layoffs, publisher: BLS}
+  JTSQUR: {title: Quits rate, publisher: BLS}
+  IC4WSA: {title: Initial jobless claims, publisher: Labor Department}
+  CC4WSA: {title: Continued jobless claims, publisher: Labor Department}
+  AHETPI: {title: Average hourly earnings, publisher: BLS}
+  ECIALLCIV: {title: Employment cost index, publisher: BLS}
+  OPHNFB: {title: Labor productivity, publisher: BLS}
+  ULCNFB: {title: Unit labor costs, publisher: BLS}
+
+  # Consumer and housing
+  PCEC96: {title: Real consumer spending, publisher: BEA}
+  DSPIC96: {title: Real disposable income, publisher: BEA}
+  PSAVERT: {title: Saving rate, publisher: BEA}
+  TDSP: {title: Household debt payments, publisher: Federal Reserve}
+  CDSP: {title: Consumer debt payments, publisher: Federal Reserve}
+  DRCCLACBS: {title: Credit card delinquencies, publisher: Federal Reserve}
+  DRSFRMACBS: {title: Mortgage delinquencies, publisher: Federal Reserve}
+  HDTGPDUSQ163N: {title: Household debt to GDP, publisher: IMF, max_age: 330}
+  MEHOINUSA672N: {title: Real median household income, publisher: Census Bureau}
+  RSAFS: {title: Retail sales, publisher: Census Bureau}
+  RSFSXMV: {title: Retail sales except vehicles, publisher: Census Bureau}
+  RETAILIRSA: {title: Retail inventories to sales, publisher: Census Bureau}
+  CCLACBW027SBOG: {title: Credit card balances at banks, publisher: Federal Reserve}
+  UMCSENT: {title: Michigan consumer sentiment, publisher: University of Michigan}
+  OECD_CONFIDENCE: {source: oecd, title: OECD consumer confidence, publisher: OECD, key: "OECD.SDD.STES,DSD_STES@DF_CLI,/USA.M.CCICP...AA...H"}
+  PERMIT: {title: Housing permits, publisher: Census Bureau}
+  HOUST: {title: Housing starts, publisher: Census Bureau}
+  HSN1F: {title: New home sales, publisher: Census Bureau}
+  EXISTING_HOME_SALES: {source: fmp_calendar, title: Existing home sales, publisher: National Association of Realtors via FMP, event: Existing Home Sales, start: "2016-01"}
+  CSUSHPISA: {title: Home prices, publisher: S&P Cotality Case-Shiller}
+  SPCS20RSA: {title: "Home prices, 20 cities", publisher: S&P Cotality Case-Shiller}
+  USSTHPI: {title: FHFA house price index, publisher: FHFA}
+  MORTGAGE30US: {title: 30-year mortgage rate, publisher: Freddie Mac}
+  MEDLISPRIUS: {title: Median list price, publisher: Realtor.com}
+  ACTLISCOUUS: {title: Homes for sale, publisher: Realtor.com}
+  PENLISCOUUS: {title: Pending listings, publisher: Realtor.com}
+  RRVRUSQ156N: {title: Rental vacancy rate, publisher: Census Bureau}
+
+  # Fed and markets
+  DFEDTARU: {title: Fed target upper limit, publisher: Federal Reserve}
+  DFEDTARL: {title: Fed target lower limit, publisher: Federal Reserve}
+  DFF: {title: Fed funds rate, publisher: Federal Reserve}
+  FEDTARMD: {title: Fed median projection, publisher: Federal Reserve}
+  SOFR30DAYAVG: {title: 30-day average SOFR, publisher: New York Fed}
+  DTB3: {title: 3-month bill rate, publisher: Federal Reserve}
+  DGS1: {title: 1-year Treasury yield, publisher: Federal Reserve}
+  DGS2: {title: 2-year Treasury yield, publisher: Federal Reserve}
+  DGS5: {title: 5-year Treasury yield, publisher: Federal Reserve}
+  DGS10: {title: 10-year Treasury yield, publisher: Federal Reserve}
+  DGS30: {title: 30-year Treasury yield, publisher: Federal Reserve}
+  DFII10: {title: 10-year real yield, publisher: Federal Reserve}
+  T10Y2Y: {title: 10-year less 2-year yield, publisher: St. Louis Fed}
+  TREASURY_CURVE: {source: treasury, title: Treasury yield curve, publisher: US Treasury, curve: daily_treasury_yield_curve}
+  BAA10Y: {title: Baa corporate spread, publisher: Moody's}
+  GZ_SPREAD: {source: fed_ebp, title: Fed corporate bond spread, publisher: Federal Reserve, column: gz_spread}
+  BAMLH0A0HYM2: {title: High-yield spread, publisher: ICE BofA, accumulate: true}
+  NFCI: {title: Financial conditions index, publisher: Chicago Fed}
+  STLFSI4: {title: Financial stress index, publisher: St. Louis Fed}
+  KCFSI: {title: Financial stress index, publisher: Kansas City Fed}
+  BUSLOANS: {title: Business loans at banks, publisher: Federal Reserve}
+  WALCL: {title: Fed balance sheet, publisher: Federal Reserve}
+  M2SL: {title: M2 money supply, publisher: Federal Reserve}
+  SPX: {source: yahoo, title: S&P 500, publisher: Yahoo Finance, ticker: ^SPX}
+  VIXCLS: {title: VIX, publisher: Cboe}
+  SHILLER_PE: {source: shiller, title: Shiller price-earnings ratio, publisher: Robert Shiller, column: cape}
+  SP500_EARNINGS_YIELD: {source: shiller, title: S&P 500 earnings yield, publisher: Robert Shiller, column: earnings_yield, max_age: 230}
+  SP500_DIVIDEND_YIELD: {source: shiller, title: S&P 500 dividend yield, publisher: Robert Shiller, column: dividend_yield, max_age: 230}
+  GOLD: {source: yahoo, title: Gold, publisher: Yahoo Finance, ticker: GC=F}
+  BITCOIN: {source: yahoo, title: Bitcoin, publisher: Yahoo Finance, ticker: BTC-USD}
+
+  # Government, trade and the dollar
+  MTSDS133FMS: {title: Federal deficit, publisher: US Treasury}
+  GFDEGDQ188S: {title: Federal debt to GDP, publisher: St. Louis Fed}
+  GCEC1: {title: Real government spending, publisher: BEA}
+  FGCEC1: {title: Real federal spending, publisher: BEA}
+  SLCEC1: {title: Real state and local spending, publisher: BEA}
+  W006RC1Q027SBEA: {title: Federal tax receipts, publisher: BEA}
+  BOPGSTB: {title: Trade balance, publisher: Census Bureau and BEA}
+  BOPGTB: {title: Goods trade balance, publisher: Census Bureau and BEA}
+  IEABC: {title: Current account balance, publisher: BEA}
+  DTWEXBGS: {title: Broad dollar index, publisher: Federal Reserve}
+  DTWEXAFEGS: {title: Dollar against advanced economies, publisher: Federal Reserve}
+  RTWEXBGS: {title: Real broad dollar index, publisher: Federal Reserve}
+
+slides: []

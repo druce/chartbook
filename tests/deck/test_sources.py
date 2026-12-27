@@ -1,0 +1,276 @@
+import json
+from datetime import date
+
+import numpy as np
+import pandas as pd
+import pytest
+import requests
+
+from chartbook_deck import config, sources
+
+KEYS = {"FRED_API_KEY": "SECRET123fred", "FMP_API_KEY": "SECRET456fmp"}
+
+
+class Reply:
+    def __init__(self, body, status=200):
+        self.text = body if isinstance(body, str) else json.dumps(body)
+        self.content, self.status_code = self.text.encode(), status
+
+    def json(self):
+        return json.loads(self.text)
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(f"{self.status_code} for url: https://x?api_key={KEYS['FRED_API_KEY']}")
+
+
+class Web:
+    """Stands in for the network: answers by a piece of the URL, and records what was asked."""
+
+    def __init__(self, monkeypatch):
+        self.replies, self.calls = {}, []
+        monkeypatch.setattr(sources.requests, "get", self.get)
+        monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+
+    def get(self, url, params=None, **kwargs):
+        self.calls.append((url, params or {}))
+        # the longest match wins, so ".../series/observations" is not answered by ".../series"
+        part = max((p for p in self.replies if p in url), key=len)
+        reply = self.replies[part]
+        reply = reply(params) if callable(reply) else reply
+        if isinstance(reply, Exception):
+            raise reply
+        return reply if isinstance(reply, Reply) else Reply(reply)
+
+    def fred(self, values, freq="M"):
+        self.replies["fred/series"] = {"seriess": [{"frequency_short": freq, "title": "T"}]}
+        self.replies["fred/series/observations"] = {"observations": [{"date": d, "value": v} for d, v in values.items()]}
+
+
+@pytest.fixture
+def web(monkeypatch):
+    return Web(monkeypatch)
+
+
+def spec(id="X", source="fred", **params):
+    return config.SeriesSpec(id=id, source=source, title="T", units="", params=params, publisher="P")
+
+
+def fetch(tmp_path, s, today=date(2026, 12, 26)):
+    return sources.fetch_all({s.id: s}, tmp_path, KEYS, today=today)[s.id]
+
+
+def files(folder):
+    return {p.name: p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
+def test_frequency_comes_from_fred_metadata(web, tmp_path):
+    web.fred({"2026-10-01": "-5", "2026-11-01": "-7"}, freq="M")
+    r = fetch(tmp_path, spec("MTSDS133FMS"))
+    assert r.freq == "M" and r.error is None and not r.from_cache and r.fetched == date(2026, 12, 26)
+    assert r.data["2026-11-01"] == -7
+
+
+def test_missing_values_stay_missing(web, tmp_path):
+    web.fred({"2026-09-01": "1", "2026-10-01": ".", "2026-11-01": "3"})
+    assert np.isnan(fetch(tmp_path, spec()).data["2026-10-01"])
+
+
+def test_failed_source_uses_cache_and_says_so(web, tmp_path):
+    web.fred({"2026-11-01": "3.4"})
+    fetch(tmp_path, spec(), today=date(2026, 12, 1))
+    web.replies["observations"] = web.replies["fred/series/observations"] = requests.ConnectionError("down")
+    r = fetch(tmp_path, spec())
+    assert r.from_cache and r.error and r.freq == "M"
+    assert r.data["2026-11-01"] == 3.4 and r.fetched == date(2026, 12, 1)
+
+
+def test_failed_source_without_cache_returns_no_data(web, tmp_path):
+    web.replies["fred"] = requests.ConnectionError("down")
+    r = fetch(tmp_path, spec())
+    assert r.data is None and r.error and not r.from_cache
+
+
+def test_one_failure_does_not_stop_the_others(web, tmp_path):
+    web.fred({"2026-11-01": "3.4"})
+    web.replies["ebp_csv"] = Reply("gone", 404)
+    got = sources.fetch_all({"X": spec(), "GZ": spec("GZ", "fed_ebp", column="gz_spread")}, tmp_path, KEYS)
+    assert got["X"].error is None and got["GZ"].error
+
+
+@pytest.mark.parametrize("body", [{"observations": []}, {"observations": [{"date": "2026-11-01", "value": "."}]}])
+def test_empty_200_is_failure_and_keeps_cache(web, tmp_path, body):
+    web.fred({"2026-11-01": "3.4"})
+    fetch(tmp_path, spec())
+    before = files(tmp_path)
+    web.replies["fred/series/observations"] = body
+    r = fetch(tmp_path, spec())
+    assert r.error and r.from_cache and files(tmp_path) == before
+
+
+@pytest.mark.parametrize("message", [
+    "https://x?api_key=SECRET123fred&file_type=json", "https://x?from=1&apikey=SECRET456fmp", "odd SECRET456fmp text"])
+def test_key_is_redacted(web, tmp_path, message):
+    web.replies["fred"] = requests.ConnectionError(message)
+    r = fetch(tmp_path, spec())
+    assert r.error and "SECRET" not in r.error
+
+
+def test_http_error_with_key_in_url_is_redacted_everywhere(web, tmp_path, capsys):
+    web.replies["fred"] = Reply("no", 500)
+    r = fetch(tmp_path, spec())
+    out = capsys.readouterr()
+    assert "500" in r.error and "SECRET" not in r.error + out.out + out.err + repr(r)
+
+
+def test_rate_limit_is_retried(web, tmp_path):
+    web.fred({"2026-11-01": "3.4"})
+    good, tries = web.replies["fred/series/observations"], []
+    web.replies["fred/series/observations"] = lambda p: tries.append(1) or (Reply("slow down", 429) if len(tries) == 1 else Reply(good))
+    assert fetch(tmp_path, spec()).error is None and len(tries) == 2
+
+
+def test_limiter_spreads_requests_over_a_minute():
+    now = [0.0]
+    limiter = sources.Limiter(3, 60, clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
+    stamps = [limiter.wait() or now[0] for _ in range(7)]
+    assert stamps[2] == 0 and stamps[3] >= 60 and stamps[6] >= 120
+
+
+def test_metadata_is_not_downloaded_again_the_same_year(web, tmp_path):
+    web.fred({"2026-11-01": "3.4"})
+    fetch(tmp_path, spec(), today=date(2026, 12, 1))
+    web.calls.clear()
+    assert fetch(tmp_path, spec(), today=date(2027, 11, 20)).freq == "M"
+    assert [u for u, _ in web.calls if not u.endswith("observations")] == []
+
+
+def test_short_history_accumulates(web, tmp_path):
+    s = spec("BAMLH0A0HYM2", accumulate=True)
+    web.fred({"2023-12-20": "3.0", "2023-12-26": "3.1"}, "D")
+    fetch(tmp_path, s)
+    web.fred({"2023-12-26": "3.2", "2023-12-27": "3.3"}, "D")
+    r = fetch(tmp_path, s)
+    assert [f"{d:%Y-%m-%d}" for d in r.data.index] == ["2023-12-20", "2023-12-26", "2023-12-27"]
+    assert r.data["2023-12-26"] == 3.2  # the newer download wins
+    web.replies["fred/series/observations"] = requests.ConnectionError("down")
+    assert len(fetch(tmp_path, s).data) == 3
+
+
+def shiller_sheet():
+    nan = np.nan
+    return pd.DataFrame({
+        "Date": ["2026.08", "2026.09", "2026.1", "2026.11", None],
+        "P": [7000, 8000, 7500, 7600, "Nov price is a note"],
+        "D": [70, 80, nan, nan, nan], "E": [280, 240, nan, nan, nan], "CAPE": [40.0, 41.0, 39.0, 38.5, nan]})
+
+
+def test_shiller_yields_end_at_last_real_earnings(web, tmp_path, monkeypatch):
+    web.replies["shillerdata.com"] = '<a href="//img1.example.com/x/ie_data.xls?ver=1&amp;b=2">data</a>'
+    web.replies["ie_data.xls"] = "binary"
+    monkeypatch.setattr(sources, "read_shiller", lambda content: shiller_sheet())
+    specs = {c: spec(c, "shiller", column=c) for c in ("earnings_yield", "dividend_yield", "cape")}
+    got = sources.fetch_all(specs, tmp_path, KEYS)
+    yields = got["earnings_yield"].data
+    assert yields.index[-1] == pd.Timestamp("2026-09-01") and yields.notna().all() and yields.iloc[-1] == 3.0
+    assert got["dividend_yield"].data.iloc[-1] == 1.0
+    assert got["cape"].data["2026-10-01"] == 39.0  # 2026.1 is October, not January
+    assert got["cape"].data.index[-1] == pd.Timestamp("2026-11-01")
+    assert len([u for u, _ in web.calls if "ie_data" in u]) == 1  # one download feeds all three
+    assert [u for u, _ in web.calls if "ie_data" in u][0].endswith("ver=1&b=2")
+
+
+def home_sales(params):
+    month = params["from"][:7]
+    ev = lambda name, day, actual: {"event": name, "country": "US", "date": f"{month}-{day} 15:00:00", "actual": actual}
+    rows = {"2026-12": [ev("Existing Home Sales (Nov)", "09", 3.49), ev("Existing Home Sales MoM (Nov)", "09", -6.2)],
+            "2026-01": [ev("Existing Home Sales (Dec)", "14", 4.35)],
+            "2026-11": [ev("Existing Home Sales (Oct)", "20", None)]}
+    return Reply(rows.get(month, []) + [ev("GDP", "20", 1.0)])
+
+
+def test_existing_home_sales_parses_month_from_event(web, tmp_path):
+    web.replies["economic-calendar"] = home_sales
+    r = fetch(tmp_path, spec("EHS", "fmp_calendar", event="Existing Home Sales", start="2025-12"))
+    assert r.data["2026-11-01"] == 3.49 and r.freq == "M"
+    assert r.data["2025-12-01"] == 4.35  # released in January
+    assert list(r.data.index) == sorted(r.data.index) and pd.Timestamp("2026-10-01") not in r.data.dropna().index
+
+
+def test_only_uncached_months_are_requested(web, tmp_path):
+    web.replies["economic-calendar"] = home_sales
+    s = spec("EHS", "fmp_calendar", event="Existing Home Sales", start="2025-12")
+    fetch(tmp_path, s)
+    web.calls.clear()
+    fetch(tmp_path, s)
+    asked = {p["from"][:7] for _, p in web.calls}
+    assert "2026-12" not in asked and "2026-01" not in asked and "2026-11" in asked
+
+
+def test_empty_fmp_calendar_is_failure_and_keeps_cache(web, tmp_path):
+    web.replies["economic-calendar"] = home_sales
+    s = spec("EHS", "fmp_calendar", event="Existing Home Sales", start="2025-12")
+    fetch(tmp_path, s)
+    before = files(tmp_path)
+    web.replies["economic-calendar"] = []
+    r = fetch(tmp_path, s)
+    assert r.error and r.from_cache and files(tmp_path) == before
+
+
+def test_oecd_rows_are_sorted_by_month(web, tmp_path):
+    web.replies["sdmx.oecd.org"] = "REF_AREA,TIME_PERIOD,OBS_VALUE\nUSA,2026-11,96.5\nUSA,2026-10,96.1\n"
+    r = fetch(tmp_path, spec("OECD", "oecd", key="k"))
+    assert list(r.data) == [96.1, 96.5] and r.data.index[-1] == pd.Timestamp("2026-11-01")
+
+
+def test_treasury_curve_survives_the_cache(web, tmp_path):
+    csv = lambda p: Reply('Date,"1 Mo","1.5 Month","10 Yr"\n12/24/2026,4.35,4.44,5.04\n12/23/2026,4.35,,5.03\n')
+    web.replies["home.treasury.gov"] = csv
+    s = spec("CURVE", "treasury", curve="daily_treasury_yield_curve")
+    fresh = fetch(tmp_path, s)
+    web.replies["home.treasury.gov"] = Reply("no", 503)
+    saved = fetch(tmp_path, s)
+    assert saved.from_cache and list(saved.data.columns) == ["1 Mo", "1.5 Month", "10 Yr"]
+    assert saved.data.loc["2026-12-24", "10 Yr"] == 5.04
+    pd.testing.assert_frame_equal(fresh.data, saved.data, check_freq=False, check_names=False, check_index_type=False)
+
+
+def test_block_page_is_a_failure_not_data(web, tmp_path):
+    web.replies["ebp_csv"] = "<html>Access denied</html>"
+    r = fetch(tmp_path, spec("GZ", "fed_ebp", column="gz_spread"))
+    assert r.data is None and r.error
+
+
+def test_config_loads_series_and_slides(tmp_path):
+    path = tmp_path / "deck.yaml"
+    path.write_text("""
+series:
+  PCEPILFE: {title: Core PCE prices, publisher: BEA}
+  EHS: {source: fmp_calendar, title: Existing home sales, publisher: NAR via FMP, event: Existing Home Sales}
+slides:
+  - id: pce
+    section: Inflation
+    title: PCE inflation
+    takeaway: "Core PCE inflation is {last}%"
+    charts:
+      - {title: PCE inflation, units: percent, lines: {Core: {series: PCEPILFE, as: yoy}, Raw: EHS}}
+""")
+    c = config.load(path)
+    assert c.series["PCEPILFE"].source == "fred" and c.series["EHS"].params == {"event": "Existing Home Sales"}
+    lines = c.slides[0].charts[0].lines
+    assert (lines["Core"].series, lines["Core"].how, lines["Raw"].series, lines["Raw"].how) == ("PCEPILFE", "yoy", "EHS", "level")
+
+
+def test_config_rejects_unknown_fields(tmp_path):
+    path = tmp_path / "deck.yaml"
+    path.write_text("series: {}\nslides: [{id: a, section: s, title: t, takeaway: x, chart: []}]")
+    with pytest.raises(ValueError, match="slide a"):
+        config.load(path)
+
+
+def test_yahoo_days_after_today_are_left_out(tmp_path, monkeypatch):
+    import yfinance  # bitcoin trades around the clock, so in UTC its last day can be tomorrow
+    index = pd.DatetimeIndex(["2026-12-26", "2026-12-27"], tz="UTC")
+    fake = type("T", (), {"__init__": lambda s, t: None, "history": lambda s, **k: pd.DataFrame({"Close": [1.0, 2.0]}, index=index)})
+    monkeypatch.setattr(yfinance, "Ticker", fake)
+    assert list(fetch(tmp_path, spec("BTC", "yahoo", ticker="BTC-USD")).data) == [1.0]
