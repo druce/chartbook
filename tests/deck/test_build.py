@@ -277,3 +277,16 @@ def test_every_chart_has_an_image(run, tmp_path, monkeypatch):
     html = run(images=True).html.read_text()
     buttons = re.findall(r'class="save" data-name="([^"]+)"', html)
     assert set(saved) == set(buttons) and len(buttons) == sum(len(s.charts) for s in CONFIG.slides) == len(set(buttons))
+
+
+def test_failed_images_do_not_cost_the_deck_or_the_health_report(run, monkeypatch):
+    def fail(figures, out):
+        raise ValueError("Kaleido is missing at https://x?api_key=SECRET123fred")
+    monkeypatch.setattr(build.page, "export_images", fail)
+    report = run(images=True)
+    assert report.html.exists() and len(report.health) and "Kaleido is missing" in report.images_error and "SECRET" not in report.images_error
+
+
+def test_notebook_runs_in_the_project_environment():
+    kernel = lambda name: json.loads((ROOT / name).read_text())["metadata"]["kernelspec"]["name"]
+    assert kernel("chartbook_deck.ipynb") == kernel("chartbook.ipynb")

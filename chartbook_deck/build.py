@@ -39,6 +39,7 @@ class Report:
     html: Path
     health: pd.DataFrame
     seconds: float
+    images_error: str | None = None
 
 
 def load_keys(root):
@@ -292,6 +293,10 @@ def run(root, today=None, images=True):
     out.mkdir(parents=True, exist_ok=True)
     (out / "chartbook.html.part").write_text(html)
     path = (out / "chartbook.html.part").replace(out / "chartbook.html")
+    images_error = None
     if images:
-        page.export_images({f"{s.id}-{i}": f for s in slides for i, f in enumerate(s.figures, 1)}, out / "images")
-    return Report(path, health_table(cfg, results, today), time.monotonic() - began)
+        try:
+            page.export_images({f"{s.id}-{i}": f for s in slides for i, f in enumerate(s.figures, 1)}, out / "images")
+        except Exception as e:  # the deck is already written, so report this instead of losing it
+            images_error = sources.redact(f"{type(e).__name__}: {e}", keys)
+    return Report(path, health_table(cfg, results, today), time.monotonic() - began, images_error)
