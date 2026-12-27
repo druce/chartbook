@@ -26,6 +26,7 @@ class Slide:
     stats: list[tuple[str, str]] = field(default_factory=list)
     figures: list[go.Figure] = field(default_factory=list)
     tag: str | None = None
+    table: dict | None = None  # the "what changed" slide
 
 
 def _json(fig):

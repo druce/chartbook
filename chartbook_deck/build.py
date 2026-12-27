@@ -29,6 +29,11 @@ TRANSFORMS = {
 }
 
 
+# how a transformed series is named on the "what changed" slide
+HOW_NAMES = {"yoy": "one-year change", "ann3": "3-month pace", "diff": "monthly change", "diff_avg3": "3-month average change",
+             "avg3": "3-month average", "sum12": "12-month total", "monthly_yoy": "one-year change"}
+
+
 @dataclass
 class Report:
     html: Path
@@ -182,7 +187,7 @@ def make_slide(spec, cfg, results, today):
 
     stats = spec.stats
     if stats is None and len(spec.charts) == 1 and lines:
-        unit = "%" if "percent" in spec.charts[0].units and "percentage points" not in spec.charts[0].units else ""
+        unit = _unit(spec.charts[0].units)
         name = next(iter(spec.charts[0].lines))
         stats = [[f"{name}, latest" if len(spec.charts[0].lines) > 1 else "Latest", f"{{{name}.last}}{unit}"],
                  ["3 months earlier", f"{{{name}.ago:3m}}{unit}"], ["1 year earlier", f"{{{name}.ago:1y}}{unit}"]]
@@ -190,6 +195,74 @@ def make_slide(spec, cfg, results, today):
     tag = "; ".join(text for _, text in problems[:2]) + (f"; {len(problems) - 2} more" if len(problems) > 2 else "")
     return page.Slide(spec.id, spec.section, spec.title, say(spec.takeaway, f"{spec.title}: data unavailable"),
                       [(a, b) for a, b in filled if b.strip("%")], figures, tag or None)
+
+
+@dataclass
+class Measure:
+    name: str
+    section: str
+    slide: int
+    line: config.LineSpec
+    fmt: str
+    unit: str
+
+    def show(self, value):
+        return changes.number(value, self.fmt) + self.unit
+
+
+def _unit(units, spell_out=False):
+    """What to write after a number: %, or its magnitude where the units line is not beside it."""
+    if "percent" in units and "percentage points" not in units:
+        return "%"
+    sizes = {"thousands": ",000", "millions": " million", "billions": " billion", "trillions": " trillion"}
+    return next((word for key, word in sizes.items() if key in units), "") if spell_out else ""
+
+
+def measures(cfg):
+    """One entry per series drawn on a main slide, linked to the slide about it rather than to the overview."""
+    found = {}
+    main = [(n, s) for n, s in enumerate(cfg.slides, 1) if s.section != "Appendix"]
+    for n, slide in sorted(main, key=lambda m: m[1].section == "Overview"):
+        for chart in slide.charts:
+            for v in config.chart_lines(chart).values():
+                if chart.custom or v.after or v.how == "year_end" or v.series in found:
+                    continue
+                name = cfg.series[v.series].title + (f", {HOW_NAMES[v.how]}" if v.how in HOW_NAMES else "") + (f" less {cfg.series[v.less].title}" if v.less else "")
+                found[v.series] = Measure(name, slide.section, n, v, v.fmt or chart.fmt, _unit(chart.units, spell_out=True))
+    return found
+
+
+def make_changes(spec, cfg, results, base):
+    """Slide 2: the largest moves since the last review, what has new data, and what was revised."""
+    old = {id: sources.Result(base.values.get(id), r.freq) for id, r in results.items()}
+    known, now, then = measures(cfg), {}, {}
+    for id, m in known.items():
+        new_line, old_line = make_line(m.line, results), make_line(m.line, old)
+        if new_line and old_line:
+            digits = int(m.fmt[-2])  # judge changes by the digits shown
+            now[id], then[id] = new_line[0].round(digits), old_line[0].round(digits)
+    base = changes.Baseline(then, base.asof, base.first_run)
+    fresh = [id for id in now if now[id].last_valid_index() > then[id].last_valid_index()]
+    moves = [dict(name=known[m.id].name, slide=known[m.id].slide, before=known[m.id].show(m.before), after=known[m.id].show(m.after), size=f"{m.score:.1f}")
+             for m in changes.rank(now, base)]
+    revised = [] if base.first_run else [f"{known[r.id].name}, {_day(now[r.id][:pd.Timestamp(r.date)], make_line(known[r.id].line, results)[1])}: {known[r.id].show(r.before)} to {known[r.id].show(r.after)}"
+                                         for r in changes.revisions(now, base)]
+    day = f"{base.asof:%B} {base.asof.day}, {base.asof.year}"
+    if not fresh and not base.first_run:
+        headline = "No new data since your last review"
+    elif moves:
+        headline = f"Largest move: {moves[0]['name']}, from {moves[0]['before']} to {moves[0]['after']}"
+    else:
+        headline = "New data, but no change to report"
+    sections = {}
+    for id, m in known.items():
+        if id in now:
+            have = sections.setdefault(m.section, [0, 0])
+            have[0] += id in fresh
+            have[1] += 1
+    return page.Slide(spec.id, spec.section, spec.title, headline, table=dict(
+        since=f"First run: compared with data through {base.asof:%B %Y}." if base.first_run else f"Since your review on {day}.",
+        moves=moves, fresh=len(fresh), total=len(now), sections=[(k, a, b) for k, (a, b) in sections.items()], revised=revised[:8], more=max(0, len(revised) - 8)))
 
 
 def health_table(cfg, results, today):
@@ -208,7 +281,8 @@ def run(root, today=None, images=True):
     if missing := config.undeclared(cfg):
         raise ValueError(f"deck.yaml uses series it does not declare: {', '.join(sorted(missing))}")
     results = sources.fetch_all(cfg.series, root / "data" / "cache", keys, today=today)
-    slides = [make_slide(s, cfg, results, today) for s in cfg.slides]
+    base = changes.baseline(root / "data" / "snapshots", results, today)
+    slides = [make_changes(s, cfg, results, base) if s.id == "changes" else make_slide(s, cfg, results, today) for s in cfg.slides]
     changes.save_snapshot(results, root / "data" / "snapshots", today)
 
     html = page.render(slides, today)

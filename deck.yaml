@@ -437,3 +437,150 @@ slides:
       - {title: Trade balance, units: "goods and services, billions of dollars a month", fmt: ",.0f", lines: {Trade: {series: BOPGSTB, scale: 0.001}}}
       - {title: Broad dollar index, units: "January 2006 = 100", lines: {Dollar: DTWEXBGS}}
 
+  # ---------------------------------------------------------------- Appendix: four charts or fewer to a slide
+  - id: a-output
+    section: Appendix
+    title: Output
+    takeaway: "Appendix: output"
+    charts:
+      - {title: Real GDP, units: "one-year change, percent", lines: {Real GDP: {series: GDPC1, as: yoy}}}
+      - {title: Nominal GDP, units: "one-year change, percent", lines: {Nominal GDP: {series: GDP, as: yoy}}}
+      - {title: St. Louis Fed GDP estimate, units: "Economic News Index, annual rate, percent", y_range: [-10, 10], lines: {Estimate: STLENI}}
+      - {title: Chicago Fed activity diffusion index, units: "index, above zero means broad growth", fmt: ",.2f", lines: {Diffusion: CFNAIDIFF}}
+
+  - id: a-factories
+    section: Appendix
+    title: Factories
+    takeaway: "Appendix: factory orders and inventories"
+    charts:
+      - {title: Factory orders, units: billions of dollars a month, fmt: ",.0f", lines: {Orders: {series: AMTMNO, scale: 0.001}}}
+      - {title: Durable goods orders, units: billions of dollars a month, fmt: ",.0f", lines: {Orders: {series: DGORDER, scale: 0.001}}}
+      - {title: Factory inventories to sales, units: ratio, fmt: ",.2f", lines: {Ratio: MNFCTRIRSA}}
+      - {title: Retail inventories to sales, units: ratio, fmt: ",.2f", lines: {Ratio: RETAILIRSA}}
+
+  - id: a-sales
+    section: Appendix
+    title: Autos and retail
+    takeaway: "Appendix: vehicle and retail sales"
+    charts:
+      - {title: Light vehicle sales, units: "millions, annual rate", lines: {Sales: ALTSALES}}
+      - {title: Auto inventories to sales, units: ratio, fmt: ",.2f", lines: {Ratio: AISRSA}}
+      - {title: Retail sales, units: "one-year change, percent", lines: {Sales: {series: RSAFS, as: yoy}}, note: Not adjusted for inflation.}
+      - {title: Retail sales except vehicles, units: "one-year change, percent", lines: {Sales: {series: RSFSXMV, as: yoy}}, note: Not adjusted for inflation.}
+
+  - id: a-prices
+    section: Appendix
+    title: Other prices
+    takeaway: "Appendix: other price measures"
+    charts:
+      - {title: Core sticky-price CPI, units: "one-year change, percent", lines: {Sticky CPI: CORESTICKM159SFRBATL}, note: Prices that change rarely.}
+      - {title: Core processed materials, units: "producer prices, one-year change, percent", lines: {Materials: {series: WPUID69115, as: yoy}}}
+      - {title: 10-year breakeven inflation, units: percent a year, fmt: ",.2f", lines: {Breakeven: T10YIE}, note: Implied by Treasury prices.}
+      - {title: Export prices, units: "index, 2000 = 100", lines: {Export prices: IQ}}
+
+  - id: a-employment
+    section: Appendix
+    title: Employment
+    takeaway: "Appendix: employment and participation"
+    charts:
+      - {title: Manufacturing jobs, units: millions, lines: {Jobs: {series: MANEMP, scale: 0.001}}}
+      - {title: Factory workweek, units: "hours, production workers", lines: {Hours: AWHMAN}}
+      - {title: Labor force participation, units: percent of people 16 and over, lines: {Participation: CIVPART}}
+      - {title: Employment rate, units: percent of people 16 and over, lines: {Employment: EMRATIO}}
+
+  - id: a-productivity
+    section: Appendix
+    title: Productivity, costs and income
+    takeaway: "Appendix: productivity, labor costs and income"
+    charts:
+      - {title: Labor productivity, units: "one-year change, percent", lines: {Productivity: {series: OPHNFB, as: yoy}}}
+      - {title: Unit labor costs, units: "one-year change, percent", lines: {Unit costs: {series: ULCNFB, as: yoy}}}
+      - {title: Quits rate, units: percent of jobs a month, lines: {Quits: JTSQUR}}
+      - {title: Real median household income, units: "thousands of 2025 dollars, yearly", lines: {Income: {series: MEHOINUSA672N, scale: 0.001}}}
+
+  - id: a-credit
+    section: Appendix
+    title: Debt and bank lending
+    takeaway: "Appendix: household debt and bank lending"
+    charts:
+      - {title: Consumer debt payments, units: percent of after-tax income, fmt: ",.2f", lines: {Payments: CDSP}, note: Excludes mortgages.}
+      - {title: Household debt, units: percent of GDP, lines: {Debt: HDTGPDUSQ163N}}
+      - {title: Credit card balances at banks, units: "one-year change of monthly averages, percent", lines: {Balances: {series: CCLACBW027SBOG, as: monthly_yoy}}, note: "2010 jump: an accounting change, not new borrowing."}
+      - {title: Business loans at banks, units: "one-year change, percent", lines: {Loans: {series: BUSLOANS, as: yoy}}}
+
+  - id: a-homes
+    section: Appendix
+    title: Home prices and rentals
+    takeaway: "Appendix: home prices and rental vacancies"
+    charts:
+      - {title: FHFA house price index, units: "first quarter 1980 = 100", fmt: ",.0f", lines: {Index: USSTHPI}}
+      - {title: "Home prices, 20 cities", units: "January 2000 = 100", fmt: ",.0f", lines: {Index: SPCS20RSA}}
+      - {title: Median list price, units: thousands of dollars, fmt: ",.0f", lines: {List price: {series: MEDLISPRIUS, scale: 0.001}}, note: "Asking prices on Realtor.com, not sale prices."}
+      - {title: Rental vacancy rate, units: percent, lines: {Vacancy: RRVRUSQ156N}}
+
+  - id: a-listings
+    section: Appendix
+    title: Homes on the market
+    takeaway: "Appendix: homes on the market"
+    charts:
+      - {title: Homes for sale, units: "active listings, thousands", fmt: ",.0f", lines: {Active: {series: ACTLISCOUUS, scale: 0.001}}, note: Realtor.com listings. Not seasonally adjusted.}
+      - {title: Pending listings, units: thousands, fmt: ",.0f", lines: {Pending: {series: PENLISCOUUS, scale: 0.001}}, note: Realtor.com listings. Not seasonally adjusted.}
+
+  - id: a-short-rates
+    section: Appendix
+    title: Short-term rates
+    takeaway: "Appendix: short-term interest rates"
+    charts:
+      - {title: Fed funds rate, units: percent, fmt: ",.2f", lines: {Fed funds: DFF}}
+      - {title: 30-day average SOFR, units: percent, fmt: ",.2f", lines: {SOFR: SOFR30DAYAVG}}
+      - {title: 3-month Treasury bill, units: "discount rate, percent", fmt: ",.2f", lines: {Bill: DTB3}}
+      - {title: 1-year Treasury yield, units: percent, fmt: ",.2f", lines: {1-year: DGS1}}
+
+  - id: a-yields
+    section: Appendix
+    title: Treasury and dividend yields
+    takeaway: "Appendix: Treasury and dividend yields"
+    charts:
+      - {title: 5-year Treasury yield, units: percent, fmt: ",.2f", lines: {5-year: DGS5}}
+      - {title: 30-year Treasury yield, units: percent, fmt: ",.2f", lines: {30-year: DGS30}}
+      - {title: S&P 500 dividend yield, units: percent, fmt: ",.2f", lines: {Dividend yield: SP500_DIVIDEND_YIELD}}
+      - {title: S&P 500 earnings yield, units: percent, fmt: ",.2f", lines: {Earnings yield: SP500_EARNINGS_YIELD}}
+
+  - id: a-stress
+    section: Appendix
+    title: Financial stress
+    takeaway: "Appendix: financial conditions and stress"
+    charts:
+      - {title: Financial conditions, units: "Chicago Fed index, above zero is tighter than average", fmt: ",.2f", lines: {Conditions: NFCI}}
+      - {title: St. Louis Fed stress index, units: above zero is more stress than average, fmt: ",.2f", lines: {Stress: STLFSI4}}
+      - {title: Kansas City Fed stress index, units: above zero is more stress than average, fmt: ",.2f", lines: {Stress: KCFSI}}
+
+  - id: a-government
+    section: Appendix
+    title: Government spending and taxes
+    takeaway: "Appendix: government spending and taxes"
+    charts:
+      - {title: Real government spending, units: "one-year change, percent", lines: {All: {series: GCEC1, as: yoy}}, note: "Consumption and investment, without transfers such as Social Security."}
+      - {title: Real federal spending, units: "one-year change, percent", lines: {Federal: {series: FGCEC1, as: yoy}}}
+      - {title: Real state and local spending, units: "one-year change, percent", lines: {State and local: {series: SLCEC1, as: yoy}}}
+      - {title: Federal tax receipts, units: "one-year change, percent", lines: {Receipts: {series: W006RC1Q027SBEA, as: yoy}}}
+
+  - id: a-external
+    section: Appendix
+    title: Trade and the dollar
+    takeaway: "Appendix: trade and the dollar"
+    charts:
+      - {title: Goods trade balance, units: billions of dollars a month, fmt: ",.0f", lines: {Goods: {series: BOPGTB, scale: 0.001}}}
+      - {title: Current account balance, units: billions of dollars a quarter, fmt: ",.0f", lines: {Current account: {series: IEABC, scale: 0.001}}}
+      - {title: Dollar against advanced economies, units: "January 2006 = 100", lines: {Dollar: DTWEXAFEGS}}
+      - {title: Real broad dollar index, units: "January 2006 = 100, adjusted for inflation", lines: {Dollar: RTWEXBGS}}
+
+  - id: a-money
+    section: Appendix
+    title: "Money, gold and bitcoin"
+    takeaway: "Appendix: the Fed's balance sheet, money, gold and bitcoin"
+    charts:
+      - {title: Fed balance sheet, units: "total assets, trillions of dollars", fmt: ",.2f", lines: {Assets: {series: WALCL, scale: 0.000001}}}
+      - {title: M2 money supply, units: "one-year change, percent", lines: {M2: {series: M2SL, as: yoy}}}
+      - {title: Gold, units: "futures, dollars an ounce", fmt: ",.0f", lines: {Gold: GOLD}}
+      - {title: Bitcoin, units: "dollars, log scale", fmt: ",.0f", log: true, lines: {Bitcoin: BITCOIN}}

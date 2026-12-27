@@ -271,7 +271,7 @@ def build(title, panel, source, asof, accent, recessions=None, tag=None, note=No
                      separatethousands=True, type="log" if panel.log else None)
     if panel.log:
         low, high = (10**y for y in y_range)
-        ticks = [m * 10**p for p in range(-3, 9) for m in (1, 2, 5) if low <= m * 10**p <= high]
+        ticks = [m * 10**p for p in range(-3, 9) for m in ((1, 2, 5) if high < 100 * low else (1,)) if low <= m * 10**p <= high]
         fig.update_yaxes(tickvals=ticks, ticktext=[f"{v:,g}" for v in ticks])
     if panel.kind == "curve":
         names = list(max(panel.series.values(), key=len).index)

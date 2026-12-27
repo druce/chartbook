@@ -37,6 +37,15 @@
           border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; opacity:0; }
   figure:hover .save, .save:focus-visible, .n1 .save { opacity:1; }
   .save:hover { color:var(--ink); border-color:#c2c2c2; }
+  .changes { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(0,1fr); gap:48px; overflow:auto; font-size:clamp(13px,1.15vw,17px); line-height:1.4; }
+  .changes p { color:var(--ink2); margin:0 0 12px; max-width:70ch; }
+  .changes table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+  .changes th { text-align:left; font-weight:600; font-size:.85em; color:var(--ink2); }
+  .changes th, .changes td { padding:.55em 12px .55em 0; border-bottom:1px solid var(--line); }
+  .changes :is(th,td):not(:first-child) { text-align:right; white-space:nowrap; }
+  .changes a { color:inherit; text-decoration-color:#c2c2c2; text-underline-offset:3px; }
+  .changes h2 { font-size:1em; margin:0 0 6px; } .changes ul { list-style:none; margin:0 0 22px; padding:0; }
+  .changes li { display:flex; justify-content:space-between; gap:12px; padding:3px 0; color:var(--ink2); }
   dl { display:flex; gap:36px; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); }
   dt { font-size:12px; color:var(--ink2); } dd { margin:2px 0 0; font-size:20px; font-weight:600; }
   @media print {
@@ -60,6 +69,23 @@
 <section id="slide-{{ s.id }}" data-section="{{ s.section }}" style="--accent:{{ accents.get(s.section, '#666') }}">
   <div class="kicker">{{ s.section }}{% if s.tag %}<span class="tag">{{ s.tag }}</span>{% endif %}</div>
   <h1>{{ s.takeaway }}</h1>
+  {% if s.table %}{% set t = s.table %}
+  <div class="changes">
+    <div>
+      <p>{{ t.since }}{% if t.moves %} Moves are ranked by how unusual they are: the last column divides each change by its typical size over the past ten years.{% endif %}</p>
+      {% if t.moves %}<table>
+      <tr><th>Largest moves</th><th>Before</th><th>Now</th><th>Times normal</th></tr>
+      {% for m in t.moves %}<tr><td><a href="#{{ m.slide }}">{{ m.name }}</a></td><td>{{ m.before }}</td><td><b>{{ m.after }}</b></td><td>{{ m.size }}</td></tr>
+      {% endfor %}</table>{% endif %}
+    </div>
+    <aside>
+      <h2>New data: {{ t.fresh }} of {{ t.total }} charted measures</h2>
+      <ul>{% for name, have, all in t.sections %}<li>{{ name }} <span>{{ have }} of {{ all }}</span></li>{% endfor %}</ul>
+      {% if t.revised %}<h2>Revised</h2>
+      <ul>{% for line in t.revised %}<li>{{ line }}</li>{% endfor %}{% if t.more %}<li>and {{ t.more }} more</li>{% endif %}</ul>{% endif %}
+    </aside>
+  </div>
+  {% endif %}
   <div class="figs n{{ s.figures | length }}">
   {% for f in s.figures %}
     <figure><div class="plot"></div><button type="button" class="save" data-name="{{ s.id }}-{{ loop.index }}">Save image</button>

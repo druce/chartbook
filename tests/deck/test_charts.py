@@ -238,3 +238,7 @@ def test_curve_names_every_maturity():
     curve = pd.Series(np.linspace(4, 5, 11), index=tenors)
     fig = charts.build("T", charts.Panel({"Latest": curve, "1 year ago": curve - 1}, "curve", "percent"), source="S", asof="Dec 24, 2026", accent="#257de0")
     assert list(fig.layout.xaxis.tickvals) == tenors
+
+
+def test_wide_log_axis_shows_powers_of_ten_only():
+    assert list(one_line(monthly([200.0, 1000.0, 120000.0]), log=True).layout.yaxis.ticktext) == ["1,000", "10,000", "100,000"]

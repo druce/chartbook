@@ -1,3 +1,4 @@
+import json
 import re
 from datetime import date
 from pathlib import Path
@@ -173,3 +174,106 @@ def test_a_key_in_the_page_stops_the_build(run, everything, monkeypatch):
     with pytest.raises(RuntimeError) as e:
         run()
     assert "SECRET" not in str(e.value)
+
+
+# slide 2
+
+def changes_slide(report):
+    return " ".join(re.sub(r"<[^>]+>", " ", section(report.html.read_text(), "changes")).split())
+
+
+def cut(everything, day):
+    """What the data looked like on an earlier day."""
+    return {k: Result(r.data[:day], r.freq, date.fromisoformat(day)) for k, r in everything.items()}
+
+
+def review(run, everything, tmp_path, day, seen):
+    run(today=date.fromisoformat(day), **seen)
+    return build.changes.mark_reviewed(tmp_path / "data" / "snapshots")
+
+
+def test_first_run_explains_its_comparison(run):
+    assert "First run: compared with data through September 2026" in changes_slide(run())
+
+
+def test_later_run_names_the_review_date(run, everything, tmp_path):
+    review(run, everything, tmp_path, "2026-10-01", cut(everything, "2026-10-01"))
+    text = changes_slide(run())
+    assert "Since your review on October 1, 2026" in text and "First run" not in text
+
+
+def test_nothing_new(run, everything, tmp_path):
+    review(run, everything, tmp_path, "2026-12-26", {})
+    assert "No new data since your last review" in changes_slide(run())
+
+
+def test_moves_show_before_and_after_and_link_to_their_slide(run, everything):
+    jump = everything["UNRATE"].data.copy() / 20
+    jump.iloc[-1] += 3
+    html = section(run(UNRATE=Result(jump, "M", TODAY)).html.read_text(), "changes")
+    row = next(r for r in re.findall(r"<tr>.*?</tr>", html, re.S) if "Unemployment rate" in r)
+    before, after = f"{jump['2026-09-01']:.1f}", f"{jump.iloc[-1]:.1f}"
+    number = [s.id for s in CONFIG.slides].index("unemployment") + 1
+    assert before in row and after in row and f'href="#{number}"' in row
+    assert html.index("Unemployment rate") == min(html.index(t) for t in re.findall(r'<a href="#\d+">(.*?)</a>', html))
+    assert len(re.findall(r"<tr>", html.split("</table>")[0])) <= 9  # a heading and at most eight moves
+
+
+def test_revisions_are_listed_apart_from_moves(run, everything, tmp_path):
+    seen = cut(everything, "2026-12-26")
+    old = everything["UNRATE"].data.copy()
+    old["2026-08-01"] += 0.7
+    review(run, everything, tmp_path, "2026-12-20", {**seen, "UNRATE": Result(old, "M", date(2026, 12, 20))})
+    text = changes_slide(run())
+    assert "Revised" in text and "Unemployment rate, Aug 2026" in text.split("Revised")[1]
+
+
+def test_changes_too_small_to_show_are_not_revisions(run, everything, tmp_path):
+    old = everything["UNRATE"].data.copy()
+    old["2026-08-01"] += 0.0004
+    review(run, everything, tmp_path, "2026-12-20", {"UNRATE": Result(old, "M", date(2026, 12, 20))})
+    assert "Revised" not in changes_slide(run())
+
+
+def test_series_with_new_data_are_counted(run):
+    assert re.search(r"New data: \d+ of \d+ charted measures", changes_slide(run()))
+
+
+def test_large_units_are_spelled_out(run, everything):
+    known = build.measures(CONFIG)
+    assert known["PERMIT"].show(1.21) == "1.21 million" and known["USPRIV"].show(6) == "6,000"
+    assert known["UNRATE"].show(4) == "4.0%" and known["UMCSENT"].show(51.5) == "51.5"
+
+
+# appendix
+
+# the spec's dropped or replaced charts, each with what stands in for it
+REPLACED = {"FODSP": "TDSP", "CSCICP03USM665S": "OECD_CONFIDENCE", "EXHOSLUSM495S": "EXISTING_HOME_SALES", "HSFMEDUSM052N": "MEDLISPRIUS",
+            "HOSSUPUSM673N": "ACTLISCOUUS", "BAMLC0A4CBBB": "BAA10Y", "MULTPL_SP500_EARNINGS_YIELD_MONTH": "SP500_EARNINGS_YIELD",
+            "MULTPL_SP500_DIV_YIELD_MONTH": "SP500_DIVIDEND_YIELD", "MULTPL_SHILLER_PE_RATIO_MONTH": "SHILLER_PE"}
+
+
+def test_no_current_chart_is_lost():
+    cells = json.loads((ROOT / "chartbook.ipynb").read_text())["cells"]
+    code = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
+    current = set(re.findall(r'^chartbook_panel\("([^"]+)"\)', code, re.M))
+    drawn = {v.series for s in CONFIG.slides for c in s.charts for v in config.chart_lines(c).values()}
+    assert len(current) > 90
+    assert current - set(REPLACED) - drawn == set() and set(REPLACED.values()) - drawn == set()
+
+
+def test_every_declared_series_is_used():
+    assert set(CONFIG.series) - config.used(CONFIG) - {"USREC"} == set()
+
+
+def test_appendix_has_at_most_four_charts_per_slide():
+    sizes = [len(s.charts) for s in CONFIG.slides if s.section == "Appendix"]
+    assert sizes and max(sizes) <= 4 and min(sizes) >= 1
+
+
+def test_every_chart_has_an_image(run, tmp_path, monkeypatch):
+    saved = {}
+    monkeypatch.setattr(build.page, "export_images", lambda figures, out: saved.update(figures))
+    html = run(images=True).html.read_text()
+    buttons = re.findall(r'class="save" data-name="([^"]+)"', html)
+    assert set(saved) == set(buttons) and len(buttons) == sum(len(s.charts) for s in CONFIG.slides) == len(set(buttons))
