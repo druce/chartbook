@@ -242,3 +242,10 @@ def test_curve_names_every_maturity():
 
 def test_wide_log_axis_shows_powers_of_ten_only():
     assert list(one_line(monthly([200.0, 1000.0, 120000.0]), log=True).layout.yaxis.ticktext) == ["1,000", "10,000", "100,000"]
+
+
+def test_note_for_stacked_bars_gives_the_whole_stack():
+    a, b = monthly([100.0] * 96), monthly([10.0] * 96)
+    a["2020-04-01"], b["2020-04-01"] = -19551, -920
+    panel = charts.Panel({"Private": a, "Government": b}, "stacked", "thousands", total=a, y_range=(-1000, 1000), fmt=",.0f")
+    assert "\u221220,471 in Apr 2020" in note_of(charts.build("T", panel, source="S", asof="Nov 2026", accent="#257de0"))

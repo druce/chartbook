@@ -207,7 +207,9 @@ def _beyond(panel):
     """Name the values an axis cut leaves out, so a cut never hides them."""
     if not panel.y_range:
         return ""
-    everything = [*panel.series.values()] + ([panel.total] if panel.total is not None else [])
+    everything = list(panel.series.values())
+    if panel.kind == "stacked":
+        everything = [pd.DataFrame(panel.series).sum(axis=1)]
     out = []
     for pick, outside in (("idxmin", lambda s: s[s < panel.y_range[0]]), ("idxmax", lambda s: s[s > panel.y_range[1]])):
         found = [(s, outside(s)) for s in everything]
