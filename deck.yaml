@@ -90,7 +90,7 @@ series:
   DRCCLACBS: {title: Credit card delinquencies, publisher: Federal Reserve}
   DRSFRMACBS: {title: Mortgage delinquencies, publisher: Federal Reserve}
   HDTGPDUSQ163N: {title: Household debt to GDP, publisher: IMF, max_age: 330}
-  MEHOINUSA672N: {title: Real median household income, publisher: Census Bureau}
+  MEHOINUSA672N: {title: Real median household income, publisher: Census Bureau, max_age: 1010}
   RSAFS: {title: Retail sales, publisher: Census Bureau}
   RSFSXMV: {title: Retail sales except vehicles, publisher: Census Bureau}
   RETAILIRSA: {title: Retail inventories to sales, publisher: Census Bureau}
