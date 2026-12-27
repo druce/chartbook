@@ -47,7 +47,7 @@ def test_export_writes_one_png_per_figure(tmp_path):
 def test_dated_charts_export(tmp_path):
     # Kaleido cannot serialize pandas Timestamps, and write_images hides the error
     s = pd.Series([1.0, 2.0, 3.0], index=pd.date_range("2026-01-01", periods=3, freq="MS"))
-    fig = charts.build("T", [charts.Panel({"A": s}, "line", "percent")], source="S", asof="Mar 2026", accent="#257de0")
+    fig = charts.build("T", charts.Panel({"A": s}, "line", "percent"), source="S", asof="Mar 2026", accent="#257de0")
     assert page.export_images({"dated": fig}, tmp_path)[0].exists()
 
 

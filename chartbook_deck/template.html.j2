@@ -76,9 +76,10 @@ let at = 0;
 function draw(slide) {
   slide.querySelectorAll("figure").forEach(fig => {
     const plot = fig.querySelector(".plot");
-    if (plot.data) { Plotly.Plots.resize(plot); return; }
+    if (plot.data) return;  // the observer refits it when it becomes visible
     const spec = JSON.parse(fig.querySelector("script").textContent);
-    Plotly.newPlot(plot, spec.data, spec.layout, {responsive:true, displayModeBar:false});
+    Plotly.newPlot(plot, spec.data, spec.layout, {displayModeBar:false})
+      .then(() => new ResizeObserver(() => plot.offsetWidth && Plotly.Plots.resize(plot)).observe(plot));
   });
 }
 function show(n) {

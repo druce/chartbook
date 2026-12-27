@@ -56,7 +56,7 @@
 
 **Interfaces, produces:**
 - `charts.Panel(series: dict[str, pd.Series], kind: str, units: str, target: float | None = None)`, a dataclass; `kind` is `line`, `bar`, `stacked` or `curve`
-- `charts.build(title: str, panels: list[Panel], source: str, asof: str, accent: str, recessions: pd.Series | None = None, tag: str | None = None) -> go.Figure`
+- `charts.build(title: str, panel: Panel, source: str, asof: str, accent: str, recessions: pd.Series | None = None, tag: str | None = None) -> go.Figure`
 - `page.Slide(id, section, title, takeaway, stats: list[tuple[str, str]], figures: list[go.Figure], tag: str | None = None)`, a dataclass
 - `page.render(slides: list[Slide], built: date) -> str`
 - `page.export_images(figures: dict[str, go.Figure], outdir: Path) -> list[Path]`
@@ -237,6 +237,8 @@ def test_every_slide_series_is_declared(): assert undeclared(config) == set()
 def test_unavailable_source_still_builds():
     assert "data unavailable" in run_with_down("shiller").html.read_text()
 def test_stale_series_is_tagged(): assert "stale" in run_with_stale("UMCSENT").html.read_text()
+def test_values_beyond_the_axis_are_noted():         # payrolls, Apr 2020
+    assert "Apr 2020" in note_of(chart_with_y_range(-1000, 1000))
 def test_no_key_in_any_output(): assert not any(k in b for k in KEYS for b in all_output_bytes())
 ```
 

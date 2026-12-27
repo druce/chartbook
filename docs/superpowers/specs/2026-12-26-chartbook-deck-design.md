@@ -18,6 +18,9 @@ the current environment. Now and then a single chart gets shared.
   there is no good replacement. Short-history series get a better source.
 - Inspiration: Brian Dew's US Chartbook (185-page PDF, 2026-12-24).
 - All 50 leftover charts stay, in the appendix.
+- One long-history chart, not a long-history and recent-detail pair (decided on the
+  look sample). Slide 1's small charts keep their recent windows. Slide 5 shows GDP
+  contributions by year, with the latest quarter in the row of figures below.
 
 ## Not goals
 
@@ -38,7 +41,6 @@ We borrow ideas, not code or text.
 | Chart title says what, italic line says units | Every chart |
 | Last value and date labeled on the line | Every time series |
 | Gray recession bands | Every chart with long history |
-| Long history beside recent detail | Where COVID swings flatten the present |
 | Bars for changes, stacked bars for contributions | Payrolls, monthly inflation, GDP |
 | Direct labels instead of legends | Wherever lines are far enough apart |
 | One accent color per section | Section tag and navigation |
@@ -54,10 +56,10 @@ Slides are 16:9, with keyboard navigation and a clickable section index.
 
     INFLATION                                      data to Nov 2026
     Core PCE inflation is 3.4%, up 0.3 points in three months
-    +-----------------------------------------+  +---------------+
-    | since 1990, recessions shaded,          |  | last 24 months|
-    | 2% target line                          |  |               |
-    +-----------------------------------------+  +---------------+
+    +-----------------------------------------------------------+
+    | since 1990, recessions shaded, 2% target line             |
+    |                                                           |
+    +-----------------------------------------------------------+
     Latest 3.4   3 months ago 3.1   1 year ago 2.7
     Source: BEA via FRED                            [save image]
 
@@ -82,7 +84,7 @@ FRED IDs are in brackets. All were confirmed live on 2026-12-26 unless noted.
 **Inflation**
 9. Core and headline PCE against the 2% target [PCEPILFE, PCEPI]
 10. CPI and core CPI [CPIAUCSL, CPILFESL]
-11. Monthly core CPI and core PCE changes, last 24 months, as bars
+11. Core CPI and core PCE, three-month annualized rate, since 1990
 12. CPI by category: food, energy, core goods, shelter, core services [CPIUFDSL, CPIENGSL, CUSR0000SACL1E, CUSR0000SAH1, CUSR0000SASLE]
 13. Pipeline: core PPI, import prices, oil [PPICOR, IR, DCOILWTICO]
 14. Expected inflation: 5y and 5y5y breakevens, Michigan survey [T5YIE, T5YIFR, MICH]
@@ -152,9 +154,11 @@ Choices made here, open to correction:
 - **A review is marked explicitly.** Every run saves a snapshot, but the comparison point moves only when the owner runs the notebook's "mark as reviewed" cell. Refreshing twice, or while developing, never loses it.
 - **First run:** compares with today's data cut off three months ago. No historical vintages are downloaded.
 - **"Largest moves" are relative to each series' own normal.** Change since the last review, divided by the typical size of changes over the same span in the past 10 years, excluding 2020-21. Main-slide series only. Revisions to old values are listed separately, not ranked.
-- **The shared image is one chart, not the slide.** A long-history and recent-detail pair counts as one chart. Each image carries its own title, units, source, data date and any stale tag. Appendix charts export individually.
+- **The shared image is one chart, not the slide.** Each image carries its own title, units, source, data date and any stale tag. Appendix charts export individually.
 - **Takeaways use fixed sentence templates** filled from the data.
 - **History starts in 1990**, or at the first available date.
+- **COVID extremes:** where 2020-21 would flatten everything else, the axis is cut and a
+  note on the chart gives the date and value that runs off it.
 - **`data/` and `output/` are ignored by git.** API keys never reach the HTML, images or logs.
 - **New package:** `xlrd`, to read Shiller's file. `pytest` for tests.
 - **Refresh target: about two minutes.** The test run of the old notebook took almost seven. Downloads run in parallel within FRED's rate limit, and images render as a batch.

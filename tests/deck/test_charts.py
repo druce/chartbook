@@ -18,7 +18,7 @@ def recession_flags():
 def core_pce(values):
     return charts.build(
         "Core PCE inflation",
-        [charts.Panel({"Core PCE": monthly(values)}, "line", "one-year change, percent", target=2.0)],
+        charts.Panel({"Core PCE": monthly(values)}, "line", "one-year change, percent", target=2.0),
         source="BEA via FRED",
         asof="Nov 2026",
         accent="#c8442c",
@@ -65,7 +65,7 @@ def test_close_end_labels_do_not_overlap():
     panel = charts.Panel(
         {"A": monthly(np.linspace(0, 3.40, 24)), "B": monthly(np.linspace(0, 3.41, 24))}, "line", "percent"
     )
-    fig = charts.build("T", [panel], source="S", asof="Nov 2026", accent="#257de0")
+    fig = charts.build("T", panel, source="S", asof="Nov 2026", accent="#257de0")
     ends = [a for a in fig.layout.annotations if a.name == "end-label"]
     # both sit at nearly the same height, so their pixel offsets must separate them
     assert len(ends) == 2 and abs(ends[0].ay - ends[1].ay) >= 28
@@ -73,13 +73,13 @@ def test_close_end_labels_do_not_overlap():
 
 def test_stale_tag_travels_with_the_chart():
     panel = charts.Panel({"A": monthly(range(24))}, "line", "percent")
-    fig = charts.build("T", [panel], source="S", asof="Nov 2026", accent="#257de0", tag="stale")
+    fig = charts.build("T", panel, source="S", asof="Nov 2026", accent="#257de0", tag="stale")
     assert any("stale" in a.text.lower() for a in fig.layout.annotations)
 
 
 def quarterly_bars():
     s = pd.Series([2.0, -1.0, 0.8, 4.3], index=pd.to_datetime(["2025-10-01", "2026-01-01", "2026-04-01", "2026-07-01"]))
-    return charts.build("GDP", [charts.Panel({"GDP": s}, "bar", "percent")], source="S", asof="Q3 2026", accent="#257de0")
+    return charts.build("GDP", charts.Panel({"GDP": s}, "bar", "percent"), source="S", asof="Q3 2026", accent="#257de0")
 
 
 def test_quarters_are_named_as_quarters():
@@ -103,7 +103,7 @@ def test_market_holidays_do_not_break_daily_lines():
     days = pd.bdate_range("2026-01-01", periods=60)
     s = pd.Series(np.linspace(4, 5, 60), index=days)
     s.iloc[12] = np.nan
-    fig = charts.build("Y", [charts.Panel({"Y": s}, "line", "percent")], source="S", asof="Mar 2026", accent="#257de0")
+    fig = charts.build("Y", charts.Panel({"Y": s}, "line", "percent"), source="S", asof="Mar 2026", accent="#257de0")
     assert not np.isnan(np.asarray(fig.data[0].y, dtype=float)).any()
 
 
@@ -116,3 +116,23 @@ def test_title_sits_inside_the_top_margin(line_fig):
 def test_target_label_has_room_below_the_line(line_fig):
     low, high = line_fig.layout.yaxis.range
     assert (2.0 - low) / (high - low) >= 0.1
+
+
+def test_years_are_named_as_years():
+    s = pd.Series([2.9, 3.0, 2.3], index=pd.to_datetime(["2023-01-01", "2024-01-01", "2025-01-01"]))
+    fig = charts.build("GDP", charts.Panel({"GDP": s}, "bar", "percent"), source="S", asof="2025", accent="#257de0")
+    end = next(a for a in fig.layout.annotations if a.name == "end-label")
+    assert "2025" in end.text and "Jan" not in end.text
+
+
+def test_one_plot_per_chart(line_fig):
+    assert [k for k in line_fig.to_plotly_json()["layout"] if k.startswith("xaxis")] == ["xaxis"]
+
+
+def test_lines_are_named_at_their_ends():
+    names = ["Core", "A much longer series name"]
+    fig = charts.build("T", charts.Panel({n: monthly(np.linspace(0, i + 1, 24)) for i, n in enumerate(names)}, "line", "percent"),
+                       source="S", asof="Nov 2026", accent="#257de0")
+    ends = [a.text for a in fig.layout.annotations if a.name == "end-label"]
+    assert [n for n, t in zip(names, ends) if n in t] == names
+    assert fig.layout.margin.r > charts.MARGIN["r"]  # room for the long name
