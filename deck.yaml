@@ -156,4 +156,284 @@ series:
   DTWEXAFEGS: {title: Dollar against advanced economies, publisher: Federal Reserve}
   RTWEXBGS: {title: Real broad dollar index, publisher: Federal Reserve}
 
-slides: []
+# Slides. A line is a series name, or {series, as, scale, less, after, fmt}. `as` is one of
+#   level, yoy (change in a year, %), ann3 (3-month change at an annual rate, %), diff (change from the
+#   previous period), diff_avg3 (its 3-month average), avg3, sum12, monthly, monthly_yoy, year_end.
+# Sentences are filled from the data; the fields are listed in changes.takeaway.
+
+slides:
+  # ---------------------------------------------------------------- Overview
+  - id: indicators
+    section: Overview
+    title: Key indicators
+    takeaway: "Growth is {GDP.last}%, core inflation {Core PCE.last}% and unemployment {Unemployment.last}%"
+    charts:
+      - {title: Real GDP growth, units: "annual rate, percent", kind: bar, years: 3, lines: {GDP: A191RL1Q225SBEA}}
+      - {title: Core PCE inflation, units: "one-year change, percent", years: 5, lines: {Core PCE: {series: PCEPILFE, as: yoy}}, note: Core excludes food and energy.}
+      - {title: Unemployment rate, units: percent, years: 5, lines: {Unemployment: UNRATE}}
+      - {title: Payroll change, units: "one-month change, thousands", kind: bar, years: 2, fmt: ",.0f", lines: {Payrolls: {series: PAYEMS, as: diff}}}
+      - {title: 10-year Treasury yield, units: percent, years: 3, fmt: ",.2f", lines: {10-year: DGS10}}
+      - {title: S&P 500, units: index, years: 3, fmt: ",.0f", lines: {S&P 500: SPX}}
+
+  - {id: changes, section: Overview, title: What changed, takeaway: What changed since the last review}
+
+  - id: recession-watch
+    section: Overview
+    title: Recession watch
+    takeaway: "The Sahm rule reads {Sahm rule.last}, {Sahm rule.vs:0.5} its 0.5 recession trigger"
+    charts:
+      - {title: Sahm rule, units: percentage points, fmt: ",.2f", y_range: [-0.6, 5], lines: {Sahm rule: SAHMREALTIME}, note: 0.5 or more signals a recession.}
+      - {title: 10-year less 3-month yield, units: percentage points, fmt: ",.2f", lines: {Spread: T10Y3M}, note: Below zero has often preceded recessions.}
+      - {title: Recession probability, units: "smoothed model estimate, percent", lines: {Probability: RECPROUSM156N}}
+
+  # ---------------------------------------------------------------- Growth
+  - id: gdp
+    section: Growth
+    title: Real GDP growth
+    takeaway: "Real GDP {rose} at a {size}% annual rate in {when}; GDPNow puts {GDPNow estimate.when} at {GDPNow estimate.last}%"
+    charts:
+      - {title: Real GDP growth, units: "change from previous quarter, annual rate, percent", kind: bar, y_range: [-10, 10], lines: {Published: A191RL1Q225SBEA, GDPNow estimate: {series: GDPNOW, after: A191RL1Q225SBEA}}}
+
+  - id: gdp-contributions
+    section: Growth
+    title: Contributions to GDP growth
+    takeaway: "Consumer spending {Consumer spending.added} {Consumer spending.size} points in {Total.when}, when growth was {Total.last}%"
+    charts:
+      - title: Contributions to real GDP growth
+        units: by year, percentage points
+        kind: stacked
+        lines: {Consumer spending: DPCERY2A224NBEA, Investment: A006RY2A224NBEA, Government: A822RY2A224NBEA, Net exports: A019RY2A224NBEA}
+        total: A191RL1A225NBEA
+    facts: {C: DPCERY2Q224SBEA, I: A006RY2Q224SBEA, G: A822RY2Q224SBEA, X: A019RY2Q224SBEA, Q: A191RL1Q225SBEA}
+    stats:
+      - ["Growth, {Q.when}", "{Q.last}%"]
+      - [Consumer spending, "{C.last}"]
+      - [Investment, "{I.last}"]
+      - [Government, "{G.last}"]
+      - [Net exports, "{X.last}"]
+
+  - id: industry
+    section: Growth
+    title: Industrial production
+    takeaway: "Industrial production {rose} {size}% in a year; industry runs at {Capacity use.last}% of capacity"
+    charts:
+      - {title: Industrial production, units: "one-year change, percent", lines: {Production: {series: INDPRO, as: yoy}}}
+      - {title: Capacity use, units: percent of capacity, lines: {Capacity use: TCU}}
+
+  - id: capital-goods
+    section: Growth
+    title: Core capital goods orders
+    takeaway: "Core capital goods orders are {pct:1y}, at ${last} billion a month"
+    charts:
+      - {title: Core capital goods orders, units: "billions of dollars a month, not adjusted for inflation", lines: {Orders: {series: NEWORDER, scale: 0.001}}, note: "Nondefense, excluding aircraft."}
+
+  - id: regional-surveys
+    section: Growth
+    title: Regional factory and business surveys
+    takeaway: "Regional factory surveys average {Philadelphia.last} in Philadelphia, {New York.last} in New York and {Texas.last} in Texas"
+    charts:
+      - {title: Regional Fed factory surveys, units: "general activity index, 3-month average; above zero means growth", y_range: [-55, 50], lines: {Philadelphia: {series: GACDFSA066MSFRBPHI, as: avg3}, New York: {series: GACDISA066MSFRBNY, as: avg3}, Texas: {series: BACTSAMFRBDAL, as: avg3}}}
+
+  # ---------------------------------------------------------------- Inflation
+  - id: core-pce
+    section: Inflation
+    title: PCE inflation
+    takeaway: "Core PCE inflation is {last}%, {move}"
+    charts:
+      - {title: PCE inflation, units: "one-year change, percent", lines: {Core: {series: PCEPILFE, as: yoy}, Headline: {series: PCEPI, as: yoy}}, note: Core excludes food and energy.}
+
+  - id: cpi
+    section: Inflation
+    title: CPI inflation
+    takeaway: "CPI inflation is {Headline.last}%, and {Core.last}% without food and energy"
+    charts:
+      - {title: CPI inflation, units: "one-year change, percent", lines: {Core: {series: CPILFESL, as: yoy}, Headline: {series: CPIAUCSL, as: yoy}}, note: Core excludes food and energy.}
+
+  - id: inflation-pace
+    section: Inflation
+    title: Recent pace of core inflation
+    takeaway: "Over the past three months core PCE prices rose at a {Core PCE.last}% annual rate and core CPI at {Core CPI.last}%"
+    charts:
+      - {title: Recent pace of core inflation, units: "three-month change, annual rate, percent", lines: {Core PCE: {series: PCEPILFE, as: ann3}, Core CPI: {series: CPILFESL, as: ann3}}, note: Moves sooner than one-year inflation and is noisier.}
+
+  - id: cpi-categories
+    section: Inflation
+    title: CPI by category
+    takeaway: "Inflation is {Shelter.last}% for shelter, {Core goods.last}% for core goods and {Energy.last}% for energy"
+    charts:
+      - {title: "Food, goods, shelter and services", units: "one-year change, percent", lines: {Shelter: {series: CUSR0000SAH1, as: yoy}, Core services: {series: CUSR0000SASLE, as: yoy}, Core goods: {series: CUSR0000SACL1E, as: yoy}, Food: {series: CPIUFDSL, as: yoy}}, note: Core services include shelter.}
+      - {title: Energy, units: "one-year change, percent", lines: {Energy: {series: CPIENGSL, as: yoy}}}
+
+  - id: pipeline
+    section: Inflation
+    title: Pipeline prices
+    takeaway: "Core producer prices {Core PPI.rose} {Core PPI.size}% in a year; oil is ${Oil.last} a barrel"
+    charts:
+      - {title: Producer and import prices, units: "one-year change, percent", lines: {Core PPI: {series: PPICOR, as: yoy}, Imports: {series: IR, as: yoy}}, note: "Core PPI is final demand less food and energy, published from 2010."}
+      - {title: Crude oil, units: "West Texas Intermediate, dollars a barrel", y_range: [0, 150], fmt: ",.0f", lines: {Oil: DCOILWTICO}}
+
+  - id: expected-inflation
+    section: Inflation
+    title: Expected inflation
+    takeaway: "Bond markets expect {last}% inflation over five years; households expect {Households.last}% over the next year"
+    charts:
+      - {title: Expected inflation, units: percent a year, lines: {Next 5 years: T5YIE, 5 years after: T5YIFR, Households: MICH}, note: "First two are implied by Treasury prices; households is the Michigan survey, one year ahead."}
+
+  # ---------------------------------------------------------------- Labor
+  - id: payrolls
+    section: Labor
+    title: Payroll change
+    takeaway: "Payrolls {All.rose} by {All.size},000 in {All.when}; the three-month average is {3-month average.last},000"
+    charts:
+      - {title: Payroll change, units: "one-month change, thousands", kind: stacked, fmt: ",.0f", y_range: [-1000, 1000], lines: {Private: {series: USPRIV, as: diff}, Government: {series: USGOVT, as: diff}}, total: {series: PAYEMS, as: diff_avg3}, total_name: 3-month average}
+    facts: {All: {series: PAYEMS, as: diff, fmt: ",.0f"}}
+    stats:
+      - ["Total, {All.when}", "{All.last},000"]
+      - [Private, "{Private.last},000"]
+      - [Government, "{Government.last},000"]
+      - [3-month average, "{3-month average.last},000"]
+
+  - id: unemployment
+    section: Labor
+    title: Unemployment
+    takeaway: "Unemployment is {last}%, {move:1y}"
+    charts:
+      - {title: Unemployment, units: percent of the labor force, lines: {U-3: UNRATE, U-6: U6RATE}, note: "U-3 is the official rate. U-6 adds discouraged workers and people working part time who want full-time jobs."}
+
+  - id: prime-age
+    section: Labor
+    title: Prime-age work
+    takeaway: "{Employed.last}% of people aged 25 to 54 have a job, {Employed.move:1y}"
+    charts:
+      - {title: Prime-age employment and participation, units: "percent of people aged 25 to 54", lines: {Employed: LNS12300060, In labor force: LNS11300060}}
+
+  - id: job-turnover
+    section: Labor
+    title: Openings, hires, quits and layoffs
+    takeaway: "Job openings are {last} million, {pct:1y}; quits are {Quits.last} million"
+    charts:
+      - {title: "Job openings, hires, quits and layoffs", units: "millions, monthly", fmt: ",.1f", y_range: [0, 12.5], lines: {Openings: {series: JTSJOL, scale: 0.001}, Hires: {series: JTSHIL, scale: 0.001}, Quits: {series: JTSQUL, scale: 0.001}, Layoffs: {series: JTSLDL, scale: 0.001}}}
+
+  - id: jobless-claims
+    section: Labor
+    title: Jobless claims
+    takeaway: "New jobless claims average {New claims.last},000 a week, {New claims.pct}"
+    charts:
+      - {title: New jobless claims, units: "thousands a week, 4-week average", fmt: ",.0f", y_range: [100, 700], lines: {New claims: {series: IC4WSA, scale: 0.001}}}
+      - {title: People receiving benefits, units: "continued claims, millions, 4-week average", fmt: ",.2f", y_range: [1, 7], lines: {Continued: {series: CC4WSA, scale: 0.000001}}}
+
+  - id: wages
+    section: Labor
+    title: Wages against inflation
+    takeaway: "Hourly pay {rose} {size}% in a year, {vs:CPI} inflation of {CPI.last}%"
+    charts:
+      - {title: Wages against inflation, units: "one-year change, percent", lines: {Hourly pay: {series: AHETPI, as: yoy}, Labor cost: {series: ECIALLCIV, as: yoy}, CPI: {series: CPIAUCSL, as: yoy}}, note: "Hourly pay is for production and nonsupervisory workers. Labor cost is the employment cost index, with benefits."}
+
+  # ---------------------------------------------------------------- Consumer and housing
+  - id: spending-income
+    section: Consumer and housing
+    title: Spending, income and saving
+    takeaway: "Real spending {Spending.rose} {Spending.size}% in a year and real income {Income.rose} {Income.size}%; households save {Saving.last}% of income"
+    charts:
+      - {title: Real spending and income, units: "one-year change, percent", y_range: [-10, 15], lines: {Spending: {series: PCEC96, as: yoy}, Income: {series: DSPIC96, as: yoy}}, note: Income is after taxes.}
+      - {title: Saving rate, units: percent of after-tax income, lines: {Saving: PSAVERT}}
+
+  - id: household-debt
+    section: Consumer and housing
+    title: Household debt burden
+    takeaway: "Debt payments take {Debt payments.last}% of income; {Credit cards.last}% of card balances are delinquent"
+    charts:
+      - {title: Household debt payments, units: percent of after-tax income, lines: {Debt payments: TDSP}, note: Mortgage and consumer debt.}
+      - {title: Delinquency rates at banks, units: "percent of loan balances, 30 days or more late", lines: {Credit cards: DRCCLACBS, Mortgages: DRSFRMACBS}}
+
+  - id: sentiment
+    section: Consumer and housing
+    title: Consumer sentiment
+    takeaway: "Michigan consumer sentiment is {Michigan.last}, {Michigan.move}"
+    charts:
+      - {title: Michigan consumer sentiment, units: "index, 1966 = 100", lines: {Michigan: UMCSENT}, note: FRED carries this survey one month late.}
+      - {title: OECD consumer confidence, units: "index, 100 = long-run average", lines: {OECD: OECD_CONFIDENCE}}
+
+  - id: construction
+    section: Consumer and housing
+    title: Home construction
+    takeaway: "Housing starts run at {Starts.last} million a year, {Starts.pct:1y}"
+    charts:
+      - {title: Home construction, units: "millions, annual rate", fmt: ",.2f", lines: {Permits: {series: PERMIT, scale: 0.001}, Starts: {series: HOUST, scale: 0.001}}}
+
+  - id: home-sales
+    section: Consumer and housing
+    title: Home sales
+    takeaway: "Existing homes sell at a rate of {Existing.last} million a year, {Existing.pct:1y}"
+    charts:
+      - {title: Existing home sales, units: "millions, annual rate", fmt: ",.2f", lines: {Existing: EXISTING_HOME_SALES}, note: "First-reported values, not later revisions."}
+      - {title: New home sales, units: "thousands, annual rate", fmt: ",.0f", lines: {New: HSN1F}}
+
+  - id: home-prices
+    section: Consumer and housing
+    title: Home prices and mortgage rates
+    takeaway: "Home prices {Prices.rose} {Prices.size}% in a year; a 30-year mortgage costs {Mortgage.last}%"
+    charts:
+      - {title: Home prices, units: "one-year change, percent", lines: {Prices: {series: CSUSHPISA, as: yoy}}}
+      - {title: 30-year mortgage rate, units: percent, fmt: ",.2f", lines: {Mortgage: MORTGAGE30US}}
+
+  # ---------------------------------------------------------------- Fed and markets
+  - id: fed-policy
+    section: Fed and markets
+    title: Fed policy
+    takeaway: "The Fed targets {Target low.last} to {Target high.last}%; the 2-year yield is {2-year yield.last}%"
+    charts:
+      - {title: Fed target and 2-year yield, units: percent, fmt: ",.2f", lines: {Target high: DFEDTARU, Target low: DFEDTARL, 2-year yield: DGS2, Fed projection: {series: FEDTARMD, as: year_end}}, dashed: [Fed projection], note: "The Fed has set a target range since December 2008. Projection: officials' median for each year end."}
+    stats:
+      - [Target range, "{Target low.last} to {Target high.last}%"]
+      - [2-year yield, "{2-year yield.last}%"]
+      - [2-year yield 3 months earlier, "{2-year yield.ago:3m}%"]
+      - [2-year yield 1 year earlier, "{2-year yield.ago:1y}%"]
+
+  - id: yield-curve
+    section: Fed and markets
+    title: Yield curve
+    takeaway: "Ten-year Treasuries yield {10 Yr.last}% against {3 Mo.last}% for three-month bills"
+    charts:
+      - {title: Treasury yield curve, units: "yield by maturity, percent", fmt: ",.2f", custom: yield_curve, lines: {Curve: TREASURY_CURVE}}
+    stats:
+      - [3-month, "{3 Mo.last}%"]
+      - [2-year, "{2 Yr.last}%"]
+      - [10-year, "{10 Yr.last}%"]
+      - [30-year, "{30 Yr.last}%"]
+
+  - id: long-rates
+    section: Fed and markets
+    title: Long-term rates
+    takeaway: "The 10-year yield is {last}%, {move}; after inflation it is {Real.last}%"
+    charts:
+      - {title: 10-year Treasury yield, units: percent, fmt: ",.2f", lines: {Nominal: DGS10, Real: DFII10}, note: "Real is the yield on inflation-protected securities, published from 2003."}
+      - {title: 10-year less 2-year yield, units: percentage points, fmt: ",.2f", lines: {Spread: T10Y2Y}}
+
+  - id: credit-spreads
+    section: Fed and markets
+    title: Credit spreads
+    takeaway: "Baa corporate bonds yield {last} points more than Treasuries, {move}; high yield pays {High yield.last}"
+    charts:
+      - {title: Credit spreads, units: "percentage points over Treasuries", fmt: ",.2f", lines: {Baa: BAA10Y, Fed measure: GZ_SPREAD, High yield: BAMLH0A0HYM2}, note: "Fed measure is the Gilchrist-Zakrajsek spread. High yield is free only for recent years; its history builds up here."}
+
+  - id: stocks
+    section: Fed and markets
+    title: Stocks
+    takeaway: "The S&P 500 is {S&P 500.pct:1y}, at {Shiller PE.last} times ten-year average earnings"
+    charts:
+      - {title: S&P 500, units: "index, log scale", fmt: ",.0f", log: true, lines: {S&P 500: SPX}}
+      - {title: VIX, units: "expected volatility, percent a year", lines: {VIX: VIXCLS}}
+      - {title: Shiller price-earnings ratio, units: price to 10-year average real earnings, lines: {Shiller PE: SHILLER_PE}}
+      - {title: Earnings yield less real 10-year yield, units: percentage points, lines: {Gap: {series: SP500_EARNINGS_YIELD, less: DFII10}}, note: Higher means stocks are cheaper relative to bonds.}
+
+  - id: deficits-dollar
+    section: Fed and markets
+    title: "Government, trade and the dollar"
+    takeaway: "The federal deficit is ${Budget.size} trillion over the past year and debt is {Debt.last}% of GDP"
+    charts:
+      - {title: Federal budget balance, units: "12-month total, trillions of dollars", fmt: ",.2f", lines: {Budget: {series: MTSDS133FMS, as: sum12, scale: 0.000001}}}
+      - {title: Federal debt, units: percent of GDP, fmt: ",.0f", lines: {Debt: GFDEGDQ188S}}
+      - {title: Trade balance, units: "goods and services, billions of dollars a month", fmt: ",.0f", lines: {Trade: {series: BOPGSTB, scale: 0.001}}}
+      - {title: Broad dollar index, units: "January 2006 = 100", lines: {Dollar: DTWEXBGS}}
+

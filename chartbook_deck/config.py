@@ -22,6 +22,8 @@ class LineSpec:
     how: str = "level"
     scale: float = 1
     less: str | None = None  # another series, subtracted
+    after: str | None = None  # only dates after this series ends, for estimates of unpublished periods
+    fmt: str | None = None
 
 
 @dataclass
@@ -33,8 +35,11 @@ class ChartSpec:
     total: LineSpec | None = None
     note: str | None = None
     fmt: str = ",.1f"
-    start: str | None = None
+    years: int | None = None  # show only the most recent years; None for everything since 1990
     y_range: list[float] | None = None
+    log: bool = False
+    dashed: list[str] = field(default_factory=list)
+    total_name: str = "Total"
     custom: str | None = None  # name of a builder in build.py, for charts that are not plain lines or bars
 
 
@@ -45,7 +50,8 @@ class SlideSpec:
     title: str
     takeaway: str
     charts: list[ChartSpec] = field(default_factory=list)
-    stats: list[list[str]] | None = None
+    stats: list[list[str]] | None = None  # [label, template]; None for the first line now, 3 months and a year ago
+    facts: dict[str, LineSpec] = field(default_factory=dict)  # named in sentences and stats but not drawn
 
 
 @dataclass
@@ -91,5 +97,21 @@ def load(path):
     slides = []
     for value in raw["slides"]:
         where = f"slide {value.get('id')}"
-        slides.append(_make(SlideSpec, {**value, "charts": [_chart(c, where) for c in value.get("charts", [])]}, where))
+        charts = [_chart(c, where) for c in value.get("charts", [])]
+        facts = {name: _line(v, where) for name, v in value.get("facts", {}).items()}
+        slides.append(_make(SlideSpec, {**value, "charts": charts, "facts": facts}, where))
     return Config(series, slides)
+
+
+def chart_lines(chart):
+    return {**chart.lines, **({chart.total_name: chart.total} if chart.total else {})}
+
+
+def used(config):
+    """Every series some slide needs."""
+    lines = [v for s in config.slides for group in [s.facts, *map(chart_lines, s.charts)] for v in group.values()]
+    return {id for v in lines for id in (v.series, v.less, v.after) if id}
+
+
+def undeclared(config):
+    return used(config) - set(config.series)

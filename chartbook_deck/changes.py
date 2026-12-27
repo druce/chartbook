@@ -148,6 +148,9 @@ def _fact(field, arg, line, lines):
     if field == "vs":
         other = shown(lines[arg][0].dropna().iloc[-1]) if arg in lines else float(arg)
         return "level with" if shown(last) == other else "above" if shown(last) > other else "below"
+    if field == "ago":
+        then = value_before(s, freq, SPANS[arg][0])
+        return "" if then is None else number(then, fmt)
     if field in ("move", "pct"):
         months, words = SPANS[arg or "3m"]
         then = value_before(s, freq, months)
@@ -165,7 +168,7 @@ def _fact(field, arg, line, lines):
 def takeaway(template, s, freq="M", fmt=",.1f"):
     """Fill a sentence from the data. `{last}` reads the first line, `{Name.last}` a named one.
 
-    Fields: last, size (no sign), when, rose, added, move and pct (with :3m or :1y), vs:number or vs:line name.
+    Fields: last, size (no sign), when, rose, added, move, pct and ago (with :3m or :1y), vs:number or vs:line name.
     """
     lines = s if isinstance(s, dict) else {"": (s, freq, fmt)}
 

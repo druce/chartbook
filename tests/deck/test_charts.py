@@ -169,3 +169,72 @@ def test_shading_and_notes_are_explained_only_when_present(line_fig):
     fig = charts.build("T", charts.Panel({"A": monthly(range(24))}, "line", "percent"), source="S", asof="Nov 2026",
                        accent="#257de0", note="Core excludes food and energy.")
     assert "Core excludes food and energy." in text(fig)
+
+
+def one_line(s, **panel):
+    return charts.build("T", charts.Panel({"A": s}, panel.pop("kind", "line"), "thousands", **panel), source="S", asof="Nov 2026", accent="#257de0")
+
+
+def note_of(fig):
+    return next(a.text for a in fig.layout.annotations if a.name == "source")
+
+
+def test_values_beyond_the_axis_are_noted():
+    s = monthly([100.0] * 96)
+    s["2020-04-01"], s["2020-06-01"] = -20471, 4631
+    note = note_of(one_line(s, kind="bar", y_range=(-1000, 1000), fmt=",.0f"))
+    assert "\u221220,471 in Apr 2020" in note and "4,631 in Jun 2020" in note
+    assert "axis" not in note_of(one_line(monthly([100.0] * 96), y_range=(-1000, 1000)))
+
+
+def test_log_axis_places_labels_by_ratio():
+    fig = one_line(monthly([100.0, 1000.0, 10000.0]), log=True)
+    assert fig.layout.yaxis.type == "log"
+    lo, hi = fig.layout.yaxis.range  # Plotly wants powers of ten here
+    assert lo < 2 and 4 < hi < 5
+    assert [a for a in fig.layout.annotations if a.name == "end-label"][0].y == 4  # also in powers of ten
+
+
+def test_many_bars_are_not_hidden_by_their_outlines():
+    fig = one_line(monthly([100.0] * 400), kind="bar")
+    assert fig.data[0].marker.line.width == 0
+    assert one_line(monthly([100.0] * 12), kind="bar").data[0].marker.line.width == 1
+
+
+def test_total_over_many_bars_is_a_line():
+    s = monthly([100.0] * 400)
+    panel = charts.Panel({"A": s, "B": s}, "stacked", "thousands", total=s * 2, total_name="3-month average")
+    fig = charts.build("T", panel, source="S", asof="Nov 2026", accent="#257de0")
+    assert fig.data[-1].mode == "lines" and fig.data[-1].name == "3-month average"
+
+
+def test_bars_from_different_periods_are_not_squeezed_side_by_side():
+    q = pd.Series([2.0, 3.0], index=pd.to_datetime(["2026-04-01", "2026-07-01"]))
+    e = pd.Series([0.8], index=pd.to_datetime(["2026-10-01"]))
+    fig = charts.build("T", charts.Panel({"GDP": q, "Estimate": e}, "bar", "percent"), source="S", asof="Q3 2026", accent="#257de0")
+    assert fig.layout.barmode == "relative"
+    assert pd.Timestamp(fig.layout.xaxis.range[1]) == pd.Timestamp("2027-01-01")
+
+
+def test_projection_is_dashed():
+    fig = charts.build("T", charts.Panel({"A": monthly([1, 2, 3]), "Plan": monthly([3, 4], "2029-01-01")}, "line", "percent", dashed=("Plan",)),
+                       source="S", asof="Nov 2026", accent="#257de0")
+    assert [t.line.dash for t in fig.data if t.name] == [None, "dot"]
+
+
+def test_unavailable_chart_says_so():
+    fig = charts.unavailable("Shiller PE", "ratio", "Robert Shiller")
+    text = fig.to_json()
+    assert "data unavailable" in text and "Shiller PE" in text
+
+
+def test_log_axis_ticks_are_plain_numbers():
+    axis = one_line(monthly([350.0, 1000.0, 7431.0]), log=True).layout.yaxis
+    assert list(axis.tickvals) == [500, 1000, 2000, 5000] and list(axis.ticktext) == ["500", "1,000", "2,000", "5,000"]
+
+
+def test_curve_names_every_maturity():
+    tenors = ["1 Mo", "3 Mo", "6 Mo", "1 Yr", "2 Yr", "3 Yr", "5 Yr", "7 Yr", "10 Yr", "20 Yr", "30 Yr"]
+    curve = pd.Series(np.linspace(4, 5, 11), index=tenors)
+    fig = charts.build("T", charts.Panel({"Latest": curve, "1 year ago": curve - 1}, "curve", "percent"), source="S", asof="Dec 24, 2026", accent="#257de0")
+    assert list(fig.layout.xaxis.tickvals) == tenors

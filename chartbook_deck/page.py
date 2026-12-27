@@ -9,7 +9,7 @@ import plotly.io as pio
 from jinja2 import Environment, FileSystemLoader
 from plotly.offline import get_plotlyjs
 
-from .charts import HEIGHT, WIDTH
+from .charts import AXIS, HEIGHT, LABEL_GAP, WIDTH
 
 ACCENTS = {
     "Overview": "#191919", "Growth": "#1b64be", "Inflation": "#c8442c", "Labor": "#00755f",
@@ -41,6 +41,7 @@ def render(slides, built):
     return env.get_template("template.html.j2").render(
         slides=slides, sections=sections, accents=ACCENTS, built=f"{built:%B} {built.day}, {built.year}",
         plotlyjs=get_plotlyjs(), figure_json=_json, width=WIDTH, height=HEIGHT,
+        label_gap=LABEL_GAP, axis_color=AXIS,
     )
 
 

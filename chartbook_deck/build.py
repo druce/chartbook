@@ -1,0 +1,223 @@
+"""Refresh the data and build the whole deck. The notebook calls run()."""
+import os
+import time
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+from dotenv import dotenv_values
+
+from . import changes, charts, checks, config, page, sources
+from .transforms import annualized, diff, growth, regular, rolling_mean, rolling_sum, to_monthly
+
+START = "1990-01-01"
+KEYS = ("FRED_API_KEY", "FMP_API_KEY")
+CURVE_TENORS = ["1 Mo", "2 Mo", "3 Mo", "6 Mo", "1 Yr", "2 Yr", "3 Yr", "5 Yr", "7 Yr", "10 Yr", "20 Yr", "30 Yr"]
+
+TRANSFORMS = {
+    "level": lambda s, f: (regular(s, f), f),
+    "yoy": lambda s, f: (growth(s, f, 12), f),
+    "ann3": lambda s, f: (annualized(s, f, 3), f),
+    "diff": lambda s, f: (diff(s, f), f),
+    "diff_avg3": lambda s, f: (rolling_mean(diff(s, f), 3), f),
+    "avg3": lambda s, f: (rolling_mean(s, 3), f),
+    "sum12": lambda s, f: (rolling_sum(s, 12), f),
+    "monthly": lambda s, f: (to_monthly(s), "M"),
+    "monthly_yoy": lambda s, f: (growth(to_monthly(s), "M", 12), "M"),
+    "year_end": lambda s, f: (s.set_axis(s.index + pd.offsets.YearEnd(0)), f),
+}
+
+
+@dataclass
+class Report:
+    html: Path
+    health: pd.DataFrame
+    seconds: float
+
+
+def load_keys(root):
+    found = dotenv_values(root / ".env")
+    return {k: v for k in KEYS if (v := found.get(k) or os.environ.get(k))}
+
+
+def make_line(spec, results):
+    """(values, frequency, untransformed values), or None when a series it needs is unavailable."""
+    got = [results[id] for id in (spec.series, spec.less, spec.after) if id]
+    if any(r.data is None for r in got):
+        return None
+    raw, freq = got[0].data, got[0].freq
+    s, freq = TRANSFORMS[spec.how](raw, freq)
+    if spec.less:
+        other = results[spec.less]
+        s = s - (to_monthly(other.data) if freq == "M" else other.data).reindex(s.index)
+    if spec.after:
+        s = s[s.index > results[spec.after].data.dropna().index[-1]]
+    s = s * spec.scale
+    return (s, freq, raw) if s.notna().any() else None
+
+
+def source_text(specs):
+    groups = {}
+    for s in specs:
+        names = groups.setdefault(" via FRED" if s.source == "fred" else "", [])
+        if s.publisher not in names:
+            names.append(s.publisher)
+    return "; ".join(", ".join(names) + suffix for suffix, names in groups.items())
+
+
+def _day(s, freq):
+    last = s.dropna().index[-1]
+    return checks.day_name(last) if freq in "DW" else charts.date_label(last, pd.date_range(last, periods=3, freq={"M": "MS", "Q": "QS", "A": "YS"}[freq]))
+
+
+def asof_text(lines):
+    """The newest date shown; line by line when the lines end at different times."""
+    days = {}
+    for name, (s, freq, *_) in lines.items():
+        days.setdefault(_day(s, freq), []).append(name)
+    return next(iter(days)) if len(days) == 1 else ", ".join(f"{day} ({', '.join(names)})" for day, names in days.items())
+
+
+def _gap_note(lines, start):
+    """Recent periods the publisher skipped, which leave a break in the line."""
+    missing = set()
+    for s, _, raw in lines.values():
+        freq = {1: "M", 3: "Q"}.get(round(charts._spacing(raw.index) / 30.4)) if isinstance(raw, pd.Series) else None
+        if freq:
+            seen = regular(raw.dropna(), freq)
+            missing |= {charts.date_label(d, seen.index) for d in seen.index[seen.isna()] if d >= seen.index[-1] - pd.DateOffset(years=3) and d >= start}
+    return f"No {' or '.join(sorted(missing))} value was published." if 0 < len(missing) <= 3 else None
+
+
+def _yield_curve(chart, cfg, results, today):
+    """Yields by maturity on the latest day and three earlier ones."""
+    frame = results["TREASURY_CURVE"].data
+    frame = frame[[t for t in CURVE_TENORS if t in frame]].dropna(how="all")
+    last = frame.index[-1]
+    curves = {}
+    for name, day in (("Latest", last), ("1 week ago", last - pd.DateOffset(weeks=1)), ("3 months ago", last - pd.DateOffset(months=3)), ("1 year ago", last - pd.DateOffset(years=1))):
+        near = frame[day - pd.Timedelta(days=7):day]
+        if len(near):
+            curves[name] = near.iloc[-1].dropna()
+    panel = charts.Panel(curves, "curve", chart.units, fmt=chart.fmt)
+    facts = {t: (frame[t], "D", frame[t]) for t in frame}
+    return panel, facts, checks.day_name(last)
+
+
+CUSTOM = {"yield_curve": _yield_curve}
+
+
+def _problems(ids, cfg, results, today):
+    """What a reader must know about these series before trusting them: (chart tag, slide text)."""
+    found = []
+    for id in ids:
+        health, title, result = checks.check(results[id], today, cfg.series[id].params.get("max_age")), cfg.series[id].title, results[id]
+        if health.status == "stale":
+            found.append(("Stale", f"Stale: {title}, last value {_day(result.data, result.freq)}"))
+        elif health.status == "broken":
+            found.append(("Check data", f"Check data: {title}, {health.message}"))
+        elif result.from_cache:
+            found.append(("Saved copy", f"Saved copy from {checks.day_name(result.fetched)}: {title}"))
+    return found
+
+
+def _between(s):
+    """Drop blanks before the first value and after the last; blanks inside stay."""
+    return s[s.first_valid_index():s.last_valid_index()] if s.notna().any() else s[:0]
+
+
+def make_chart(chart, cfg, results, today, accent="#666666"):
+    """(figure, lines by name, problems). A line that is missing is named; a chart with no lines says so."""
+    specs = config.chart_lines(chart)
+    ids = list(dict.fromkeys(id for v in specs.values() for id in (v.series, v.less) if id))
+    source = source_text([cfg.series[i] for i in ids])
+    if chart.custom:
+        ready = all(results[i].data is not None for i in ids)
+        panel, lines, asof = CUSTOM[chart.custom](chart, cfg, results, today) if ready else (None, {}, "")
+    else:
+        lines = {name: line for name, v in specs.items() if (line := make_line(v, results))}
+    gone = [] if chart.custom else [n for n in specs if n not in lines and not (specs[n].after and results[specs[n].series].data is not None)]
+    problems = _problems(ids, cfg, results, today) + [(f"{n} unavailable",) * 2 for n in gone]
+    if not lines or (chart.kind == "stacked" and gone):
+        return charts.unavailable(chart.title, chart.units, source), lines or {}, problems
+    if chart.custom:
+        return charts.build(chart.title, panel, source, asof, accent, tag=problems[0][0] if problems else None, note=chart.note), lines, problems
+
+    start = pd.Timestamp(START)
+    if chart.years:
+        start = pd.Timestamp(today) - pd.DateOffset(years=chart.years)
+    shown = {name: _between(s[start:]) for name, (s, *_) in lines.items()}
+    shown = {name: s for name, s in shown.items() if len(s)}
+    total = shown.pop(chart.total_name, None) if chart.total else None
+    panel = charts.Panel(shown, chart.kind, chart.units, total=total, fmt=chart.fmt, y_range=tuple(chart.y_range) if chart.y_range else None,
+                         total_name=chart.total_name, log=chart.log, dashed=tuple(chart.dashed))
+    note = " ".join(filter(None, [chart.note, _gap_note(lines, start)])) or None
+    dated = {n: v for n, v in lines.items() if n not in chart.dashed}
+    recessions = results["USREC"].data
+    fig = charts.build(chart.title, panel, source, asof_text(dated), accent, recessions, tag=problems[0][0] if problems else None, note=note)
+    return fig, lines, problems
+
+
+def make_slide(spec, cfg, results, today):
+    accent = page.ACCENTS[spec.section]
+    figures, lines, problems = [], {}, []
+    for chart in spec.charts:
+        fig, found, bad = make_chart(chart, cfg, results, today, accent)
+        figures.append(fig)
+        problems += [b for b in bad if b not in problems]
+        lines = {**{n: (s, f, config.chart_lines(chart)[n].fmt or chart.fmt if n in config.chart_lines(chart) else chart.fmt) for n, (s, f, _) in found.items()}, **lines}
+    if spec.charts and len(spec.charts) > 1:  # the first chart's first line leads
+        order = [n for c in spec.charts for n in config.chart_lines(c) if n in lines]
+        lines = {n: lines[n] for n in dict.fromkeys([*order, *lines])}
+    for name, v in spec.facts.items():
+        if line := make_line(v, results):
+            lines[name] = (line[0], line[1], v.fmt or ",.1f")
+
+    def say(template, otherwise):
+        try:
+            return changes.takeaway(template, lines) if "{" in template else template
+        except (ValueError, StopIteration):
+            return otherwise
+
+    stats = spec.stats
+    if stats is None and len(spec.charts) == 1 and lines:
+        unit = "%" if "percent" in spec.charts[0].units and "percentage points" not in spec.charts[0].units else ""
+        name = next(iter(spec.charts[0].lines))
+        stats = [[f"{name}, latest" if len(spec.charts[0].lines) > 1 else "Latest", f"{{{name}.last}}{unit}"],
+                 ["3 months earlier", f"{{{name}.ago:3m}}{unit}"], ["1 year earlier", f"{{{name}.ago:1y}}{unit}"]]
+    filled = [(say(label, label), say(value, "")) for label, value in stats or []]
+    tag = "; ".join(text for _, text in problems[:2]) + (f"; {len(problems) - 2} more" if len(problems) > 2 else "")
+    return page.Slide(spec.id, spec.section, spec.title, say(spec.takeaway, f"{spec.title}: data unavailable"),
+                      [(a, b) for a, b in filled if b.strip("%")], figures, tag or None)
+
+
+def health_table(cfg, results, today):
+    rows = []
+    for id, s in cfg.series.items():
+        h = checks.check(results[id], today, s.params.get("max_age"))
+        rows.append(dict(series=id, title=s.title, status=h.status, newest=h.last, message=h.message))
+    frame = pd.DataFrame(rows)
+    urgency = frame["status"].map(dict(unavailable=0, broken=1, stale=2, ok=4)).where((frame["status"] != "ok") | (frame["message"] == ""), 3)
+    return frame.loc[urgency.sort_values(kind="stable").index].reset_index(drop=True)
+
+
+def run(root, today=None, images=True):
+    began, root, today = time.monotonic(), Path(root), today or date.today()
+    cfg, keys = config.load(root / "deck.yaml"), load_keys(root)
+    if missing := config.undeclared(cfg):
+        raise ValueError(f"deck.yaml uses series it does not declare: {', '.join(sorted(missing))}")
+    results = sources.fetch_all(cfg.series, root / "data" / "cache", keys, today=today)
+    slides = [make_slide(s, cfg, results, today) for s in cfg.slides]
+    changes.save_snapshot(results, root / "data" / "snapshots", today)
+
+    html = page.render(slides, today)
+    if any(k in html for k in keys.values()):
+        raise RuntimeError("an API key reached the page; nothing was written")
+    out = root / "output"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "chartbook.html.part").write_text(html)
+    path = (out / "chartbook.html.part").replace(out / "chartbook.html")
+    if images:
+        page.export_images({f"{s.id}-{i}": f for s in slides for i, f in enumerate(s.figures, 1)}, out / "images")
+    return Report(path, health_table(cfg, results, today), time.monotonic() - began)

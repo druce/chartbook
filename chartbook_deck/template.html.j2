@@ -73,13 +73,49 @@
 <script>
 const slides = [...document.querySelectorAll("section")], count = document.querySelector(".count");
 let at = 0;
+// The figures are laid out for the exported image. Fit years, footnotes and line-end labels to the size on screen.
+function fit(layout, plot) {
+  const w = plot.offsetWidth, h = plot.offsetHeight, notes = layout.annotations || [];
+  if (layout.xaxis && !layout.xaxis.tickvals) layout.xaxis.nticks = Math.max(3, Math.floor((w - layout.margin.l - layout.margin.r) / 48));
+  const source = notes.find(a => a.name === "source");
+  if (source) {
+    const most = Math.floor(w / 5.5), before = source.text.split("<br>");
+    const after = before.flatMap(line => line.split(" ").reduce((rows, word) => {
+      const last = rows[rows.length - 1];
+      if (last !== undefined && (last + " " + word).length <= most) rows[rows.length - 1] = last + " " + word; else rows.push(word);
+      return rows;
+    }, []));
+    source.text = after.join("<br>");
+    layout.margin.b += 14 * (after.length - before.length);
+  }
+  const ends = notes.filter(a => a.name === "end-label");
+  if (ends.length > 1) {
+    const [lo, hi] = layout.yaxis.range, tall = h - layout.margin.t - layout.margin.b, gap = {{ label_gap }};
+    const rows = ends.map(a => ({a, at: -(a.y - lo) / (hi - lo) * tall})).sort((p, q) => p.at - q.at);
+    rows.forEach(r => r.to = r.at);
+    for (let pass = 0; pass < 50; pass++)
+      for (let i = 1; i < rows.length; i++) {
+        const short = gap - (rows[i].to - rows[i-1].to);
+        if (short > 0) { rows[i-1].to -= short / 2; rows[i].to += short / 2; }
+      }
+    rows.forEach(r => { r.a.ay = r.to - r.at; r.a.arrowcolor = Math.abs(r.a.ay) > 4 ? "{{ axis_color }}" : "rgba(0,0,0,0)"; });
+  }
+  return layout;
+}
 function draw(slide) {
   slide.querySelectorAll("figure").forEach(fig => {
     const plot = fig.querySelector(".plot");
     if (plot.data) return;  // the observer refits it when it becomes visible
-    const spec = JSON.parse(fig.querySelector("script").textContent);
-    Plotly.newPlot(plot, spec.data, spec.layout, {displayModeBar:false})
-      .then(() => new ResizeObserver(() => plot.offsetWidth && Plotly.Plots.resize(plot)).observe(plot));
+    const text = fig.querySelector("script").textContent, spec = JSON.parse(text);
+    Plotly.newPlot(plot, spec.data, fit(spec.layout, plot), {displayModeBar:false}).then(() => {
+      let size = `${plot.offsetWidth}x${plot.offsetHeight}`;
+      new ResizeObserver(() => {
+        const now = `${plot.offsetWidth}x${plot.offsetHeight}`;
+        if (!plot.offsetWidth || now === size) return;
+        size = now;
+        Plotly.react(plot, plot.data, fit(JSON.parse(text).layout, plot), {displayModeBar:false});
+      }).observe(plot);
+    });
   });
 }
 function show(n) {

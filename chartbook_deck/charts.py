@@ -16,6 +16,7 @@ FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif"
 WIDTH, HEIGHT = 960, 540
 MARGIN = dict(l=48, r=76, t=66, b=62)
 LABEL_GAP = 19
+DENSE = 60  # more bars than this: no outlines, and the total becomes a line
 
 
 @dataclass
@@ -26,6 +27,9 @@ class Panel:
     total: pd.Series | None = None  # stacked: the net, drawn as a marker
     fmt: str = ",.1f"
     y_range: tuple[float, float] | None = None
+    total_name: str = "Total"
+    log: bool = False
+    dashed: tuple[str, ...] = ()  # projections
 
 
 def colors_for(names, accent):
@@ -135,12 +139,14 @@ def _y_range(panel):
         frame = pd.DataFrame(panel.series)
         lo, hi = frame.clip(upper=0).sum(axis=1).min(), frame.clip(lower=0).sum(axis=1).max()
     else:
-        values = pd.concat([s.dropna() for s in panel.series.values()])
+        values = np.concatenate([s.dropna().to_numpy() for s in panel.series.values()])
         lo, hi = values.min(), values.max()
     if panel.total is not None:
         lo, hi = min(lo, panel.total.min()), max(hi, panel.total.max())
     if panel.kind in ("bar", "stacked"):
         lo, hi = min(lo, 0), max(hi, 0)
+    if panel.log:
+        lo, hi = np.log10(lo), np.log10(hi)
     pad = (hi - lo or 1) * 0.08
     return (lo if lo == 0 else lo - pad, hi if hi == 0 else hi + pad)
 
@@ -156,16 +162,17 @@ def _draw(fig, panel, accent):
     for (name, s), color in zip(panel.series.items(), colors_for(list(panel.series), accent)):
         common = dict(name=name, x=s.index, y=s.to_numpy(dtype=float), hovertemplate=hover, **_period(panel, s.index))
         if panel.kind in ("bar", "stacked"):
-            fig.add_bar(marker=dict(color=color, line=dict(color="white", width=1)), **common)
+            fig.add_bar(marker=dict(color=color, line=dict(color="white", width=1 if len(s) <= DENSE else 0)), **common)
         else:
             mode = "lines+markers" if panel.kind == "curve" else "lines"
-            fig.add_scatter(mode=mode, line=dict(color=color, width=2), marker=dict(size=8), **common)
+            fig.add_scatter(mode=mode, line=dict(color=color, width=2, dash="dot" if name in panel.dashed else None), marker=dict(size=8), **common)
             ends = s.dropna()[-1:]
             if mode == "lines" and len(ends):
                 fig.add_scatter(x=ends.index, y=ends.to_numpy(dtype=float), mode="markers", marker=dict(color=color, size=7),
                                 cliponaxis=False, hoverinfo="skip", showlegend=False)
     if panel.total is not None:
-        fig.add_scatter(name="Total", x=panel.total.index, y=panel.total.to_numpy(dtype=float), mode="markers",
+        fig.add_scatter(name=panel.total_name, x=panel.total.index, y=panel.total.to_numpy(dtype=float),
+                        mode="markers" if len(panel.total) <= DENSE else "lines", line=dict(color=INK, width=2),
                         hovertemplate=hover, marker=dict(size=9, color=INK, line=dict(color="white", width=2)),
                         **_period(panel, panel.total.index))
 
@@ -174,13 +181,14 @@ def _end_labels(fig, panel, y_range, edge):
     """Value at the right end of each line, moved apart where lines converge."""
     ends = [(name, s.dropna()) for name, s in panel.series.items() if s.notna().any()]
     if panel.total is not None:
-        ends = [("Total", panel.total.dropna())]
+        ends = [(panel.total_name, panel.total.dropna())]
     elif panel.kind == "stacked":
         return
     lo, hi = y_range
     plot_height = HEIGHT - MARGIN["t"] - MARGIN["b"]
-    at = [-(s.iloc[-1] - lo) / (hi - lo) * plot_height for _, s in ends]
-    for (name, s), dy in zip(ends, spread(at) - np.array(at)):
+    height = [np.log10(s.iloc[-1]) if panel.log else s.iloc[-1] for _, s in ends]  # annotations on a log axis use powers of ten
+    at = [-(y - lo) / (hi - lo) * plot_height for y in height]
+    for (name, s), y, dy in zip(ends, height, spread(at) - np.array(at)):
         if len(ends) > 1:
             join, small, drop = " ", name, 0  # one line; the shared date is in the source line
         else:
@@ -188,11 +196,45 @@ def _end_labels(fig, panel, y_range, edge):
             join, drop = ("<br>", 9) if small else ("", 0)  # half a line down, so the value is level with the end
         value = format(s.iloc[-1], panel.fmt).replace("-", "\u2212")
         fig.add_annotation(
-            name="end-label", x=s.index[-1] if edge is None else edge, y=s.iloc[-1],
+            name="end-label", x=s.index[-1] if edge is None else edge, y=y,
             text=f"<b>{value}</b>{join}<span style='font-size:11px;color:{INK_2}'>{small}</span>",
             showarrow=True, arrowhead=0, arrowwidth=1, arrowcolor=AXIS if abs(dy) > 4 else "rgba(0,0,0,0)",
             ax=12, ay=dy + drop, xanchor="left", yanchor="middle", align="left", font=dict(size=14, color=INK),
         )
+
+
+def _beyond(panel):
+    """Name the values an axis cut leaves out, so a cut never hides them."""
+    if not panel.y_range:
+        return ""
+    everything = [*panel.series.values()] + ([panel.total] if panel.total is not None else [])
+    out = []
+    for pick, outside in (("idxmin", lambda s: s[s < panel.y_range[0]]), ("idxmax", lambda s: s[s > panel.y_range[1]])):
+        found = [(s, outside(s)) for s in everything]
+        found = [(getattr(o, pick)(), o.min() if pick == "idxmin" else o.max(), s.index) for s, o in found if len(o)]
+        if found:
+            day, value, index = (min if pick == "idxmin" else max)(found, key=lambda f: f[1])
+            out.append(f"{format(value, panel.fmt)} in {date_label(day, index)}".replace("-", "\u2212"))
+    return f"Off the axis: {' and '.join(out)}." if out else ""
+
+
+def unavailable(title, units, source):
+    """Stands in for a chart whose data could not be downloaded."""
+    fig = go.Figure()
+    fig.update_layout(font=dict(family=FONT, color=INK), paper_bgcolor="white", plot_bgcolor="white", margin=MARGIN)
+    fig.update_xaxes(visible=False).update_yaxes(visible=False)
+    _title(fig, title, units)
+    fig.add_annotation(text="data unavailable", x=0.5, y=0.5, xref="paper", yref="paper", showarrow=False, font=dict(size=16, color=INK_2))
+    fig.add_annotation(name="source", text=f"Source: {source}.", x=0, y=0, xref="paper", yref="paper", xshift=-34, yshift=-40,
+                       xanchor="left", yanchor="top", showarrow=False, font=dict(size=11, color=INK_2))
+    return fig
+
+
+def _title(fig, title, units):
+    # an annotation, not layout.title: Plotly clips a two-line title pinned to the top edge
+    fig.add_annotation(name="title", text=f"<b>{title}</b><br><span style='font-size:13px;color:{INK_2}'>{units}</span>",
+                       x=0, y=1, xref="paper", yref="paper", xshift=-34, yshift=MARGIN["t"] - 6, xanchor="left", yanchor="top",
+                       align="left", showarrow=False, font=dict(size=17, color=INK))
 
 
 def build(title, panel, source, asof, accent, recessions=None, tag=None, note=None):
@@ -223,21 +265,26 @@ def build(title, panel, source, asof, accent, recessions=None, tag=None, note=No
         fig.add_hline(y=0, line=dict(color=AXIS, width=1))
     _end_labels(fig, panel, y_range, edge)
 
-    fig.update_xaxes(showgrid=False, linecolor=AXIS, tickfont=dict(size=12, color=INK_2), nticks=10, tickangle=0)
+    longest_bars = max(map(len, panel.series.values())) if bars else 0
+    fig.update_xaxes(showgrid=False, linecolor=AXIS, ticks="outside", ticklen=5, tickcolor=AXIS, tickfont=dict(size=12, color=INK_2), nticks=10, tickangle=0)
     fig.update_yaxes(range=y_range, gridcolor=GRID, zeroline=False, tickfont=dict(size=12, color=INK_2), nticks=7,
-                     separatethousands=True)
+                     separatethousands=True, type="log" if panel.log else None)
+    if panel.log:
+        low, high = (10**y for y in y_range)
+        ticks = [m * 10**p for p in range(-3, 9) for m in (1, 2, 5) if low <= m * 10**p <= high]
+        fig.update_yaxes(tickvals=ticks, ticktext=[f"{v:,g}" for v in ticks])
+    if panel.kind == "curve":
+        names = list(max(panel.series.values(), key=len).index)
+        fig.update_xaxes(tickvals=names, range=[-0.3, len(names) - 0.8])
     fig.update_layout(
         font=dict(family=FONT, color=INK), paper_bgcolor="white", plot_bgcolor="white", margin=margin,
-        barmode="relative" if panel.kind == "stacked" else "group", bargap=0.28, barcornerradius=3,
+        barmode="relative", bargap=0.28 if longest_bars <= DENSE else 0.1, barcornerradius=3,
         hovermode="x unified", hoverlabel=dict(bgcolor="white", font_size=13), showlegend=bars and len(panel.series) > 1,  # lines are named at their ends
         legend=dict(orientation="h", x=1, xanchor="right", y=1, yref="container", yanchor="top",
                     font=dict(size=12, color=INK_2)),
     )
-    # an annotation, not layout.title: Plotly clips a two-line title pinned to the top edge
-    fig.add_annotation(name="title", text=f"<b>{title}</b><br><span style='font-size:13px;color:{INK_2}'>{panel.units}</span>",
-                       x=0, y=1, xref="paper", yref="paper", xshift=-34, yshift=MARGIN["t"] - 6, xanchor="left", yanchor="top",
-                       align="left", showarrow=False, font=dict(size=17, color=INK))
-    notes = " ".join(filter(None, ["Shaded: recessions." if shaded else "", note]))
+    _title(fig, title, panel.units)
+    notes = " ".join(filter(None, ["Shaded: recessions." if shaded else "", _beyond(panel), note]))
     if notes:
         fig.update_layout(margin_b=MARGIN["b"] + 14)
     fig.add_annotation(name="source", text=f"Source: {source}. Data to {asof}." + (f"<br>{notes}" if notes else ""), align="left", x=0, y=0, xref="paper", yref="paper", xshift=-34,
