@@ -17,6 +17,9 @@ import requests
 FRED = "https://api.stlouisfed.org/fred"
 HISTORY = "1988-01-01"  # charts start in 1990; growth needs earlier values
 METADATA_DAYS = 365
+REUSE_MINUTES = 60  # a series downloaded this recently is not asked for again
+FRED_GAP = 0.6  # seconds between requests: FRED allows about 100 a minute, and blocks an address that sends bursts
+FRED_AT_ONCE = 4
 TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
                 "{year}/all?type={curve}&field_tdr_date_value={year}&page&_format=csv")
 OECD_URL = "https://sdmx.oecd.org/public/rest/data/{key}?startPeriod=1988-01&format=csvfile"
@@ -56,23 +59,41 @@ def redact(text, keys):
     return text
 
 
+class Refused(Exception):
+    """FRED has blocked this address for a while. Asking again only makes the block last longer."""
+
+
 class Web:
     """HTTP for one refresh: retries, FRED's rate limit, and one download per shared file."""
 
     def __init__(self, keys):
-        self.keys, self.limiter = keys, Limiter(100, 60)
+        self.keys, self.limiter = keys, Limiter(1, FRED_GAP)
+        self.fred_slots, self.refused = threading.Semaphore(FRED_AT_ONCE), False
         self.shared, self.lock = {}, threading.Lock()
 
     def get(self, url, params=None):
+        if not url.startswith(FRED):
+            return self._get(url, params)
+        with self.fred_slots:
+            return self._get(url, params, self._wait_for_fred)
+
+    def _wait_for_fred(self, reply=None):
+        self.refused = self.refused or (reply is not None and reply.status_code == 403)
+        if self.refused:
+            raise Refused("FRED is refusing requests from this address. Wait 15 minutes or more, then run again")
+        if reply is None:
+            self.limiter.wait()
+
+    def _get(self, url, params, check=lambda reply=None: None):
         for attempt in range(4):
-            if url.startswith(FRED):
-                self.limiter.wait()
+            check()
             try:
                 reply = requests.get(url, params=params, timeout=(10, 45))
             except requests.ConnectionError:
                 if attempt:
                     raise
                 continue
+            check(reply)
             if reply.status_code != 429 or attempt == 3:
                 break
             time.sleep(10 * (attempt + 1))
@@ -210,6 +231,8 @@ def merge(old, new):
 @dataclass
 class Saved(Result):
     checked: date | None = None  # when the metadata was last read
+    at: float = 0  # when it was downloaded, in seconds
+    asked: str = ""  # what was asked for, to notice an edited series
 
 
 def _load(cache, id):
@@ -220,15 +243,20 @@ def _load(cache, id):
         info = json.loads(about.read_text())
         frame = pd.read_csv(data, index_col=0, parse_dates=True)
         return Saved(frame if info["table"] else frame.iloc[:, 0].rename(None), info["freq"], date.fromisoformat(info["fetched"]),
-                     checked=date.fromisoformat(info["checked"]))
+                     checked=date.fromisoformat(info["checked"]), at=info.get("at", 0), asked=info.get("asked", ""))
     except (ValueError, KeyError, IndexError):
         return None  # a damaged copy is no copy
 
 
-def _save(cache, id, data, freq, fetched, checked):
+def _asked(spec):
+    return json.dumps([spec.source, spec.params], sort_keys=True, default=str)
+
+
+def _save(cache, spec, data, freq, fetched, checked):
+    id = spec.id
     cache.mkdir(parents=True, exist_ok=True)
     table = isinstance(data, pd.DataFrame)
-    info = dict(freq=freq, fetched=fetched.isoformat(), checked=checked.isoformat(), table=table)
+    info = dict(freq=freq, fetched=fetched.isoformat(), checked=checked.isoformat(), table=table, at=time.time(), asked=_asked(spec))
     for name, text in ((f"{id}.csv", (data if table else data.to_frame("value")).to_csv(index_label="date")), (f"{id}.json", json.dumps(info))):
         part = cache / f"{name}.part"
         part.write_text(text)
@@ -240,6 +268,8 @@ def fetch_all(specs, cache, keys, today=None):
 
     def one(spec):
         saved = _load(cache, spec.id)
+        if saved and saved.asked == _asked(spec) and time.time() - saved.at < REUSE_MINUTES * 60:
+            return Result(saved.data, saved.freq, saved.fetched)
         try:
             data, freq = DOWNLOADERS[spec.source](web, spec, saved, today)
             if data.empty or not data.notna().to_numpy().any():
@@ -247,7 +277,7 @@ def fetch_all(specs, cache, keys, today=None):
             if spec.params.get("accumulate") and saved:
                 data = merge(saved.data, data)
             fresh = saved and saved.checked and (today - saved.checked).days < METADATA_DAYS
-            _save(cache, spec.id, data, freq, today, saved.checked if fresh else today)
+            _save(cache, spec, data, freq, today, saved.checked if fresh else today)
             return Result(data, freq, today)
         except Exception as e:  # any source can fail in its own way; the deck goes on without it
             error = redact(f"{type(e).__name__}: {e}", keys)[:300]

@@ -31,6 +31,7 @@ class Web:
         self.replies, self.calls = {}, []
         monkeypatch.setattr(sources.requests, "get", self.get)
         monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+        monkeypatch.setattr(sources, "REUSE_MINUTES", 0)  # most tests ask twice in a row on purpose
 
     def get(self, url, params=None, **kwargs):
         self.calls.append((url, params or {}))
@@ -274,3 +275,50 @@ def test_yahoo_days_after_today_are_left_out(tmp_path, monkeypatch):
     fake = type("T", (), {"__init__": lambda s, t: None, "history": lambda s, **k: pd.DataFrame({"Close": [1.0, 2.0]}, index=index)})
     monkeypatch.setattr(yfinance, "Ticker", fake)
     assert list(fetch(tmp_path, spec("BTC", "yahoo", ticker="BTC-USD")).data) == [1.0]
+
+
+def test_a_series_downloaded_within_the_hour_is_not_asked_for_again(web, tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "REUSE_MINUTES", 60)
+    web.fred({"2026-11-01": "3.4"})
+    fetch(tmp_path, spec())
+    web.calls.clear()
+    r = fetch(tmp_path, spec())
+    assert web.calls == [] and r.data["2026-11-01"] == 3.4 and r.error is None and not r.from_cache
+    about = tmp_path / "X.json"
+    about.write_text(json.dumps({**json.loads(about.read_text()), "at": 0}))  # as if long ago
+    fetch(tmp_path, spec())
+    assert web.calls
+
+
+def test_a_rerun_asks_only_for_what_failed(web, tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "REUSE_MINUTES", 60)
+    web.fred({"2026-11-01": "3.4"})
+    web.replies["ebp_csv"] = Reply("gone", 404)
+    specs = {"X": spec(), "GZ": spec("GZ", "fed_ebp", column="gz_spread")}
+    sources.fetch_all(specs, tmp_path, KEYS)
+    web.calls.clear()
+    sources.fetch_all(specs, tmp_path, KEYS)
+    assert {u for u, _ in web.calls} == {sources.EBP_URL}
+
+
+def test_after_fred_refuses_nothing_more_is_sent_to_it(web, tmp_path):
+    web.replies["fred"] = Reply("<H1>Access Denied</H1>", 403)
+    web.replies["ebp_csv"] = "date,gz_spread\n2026-11-01,1.08\n"
+    specs = {f"S{i}": spec(f"S{i}") for i in range(40)}
+    got = sources.fetch_all({**specs, "GZ": spec("GZ", "fed_ebp", column="gz_spread")}, tmp_path, KEYS)
+    assert len([u for u, _ in web.calls if "stlouisfed" in u]) <= sources.FRED_AT_ONCE
+    assert all("FRED is refusing requests" in got[i].error for i in specs) and got["GZ"].error is None
+
+
+def test_fred_requests_are_spread_out_not_sent_in_a_burst():
+    web = sources.Web(KEYS)
+    assert web.limiter.most == 1 and web.limiter.seconds >= 0.6  # at most 100 a minute, evenly
+
+
+def test_a_series_edited_in_the_config_is_downloaded_again(web, tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "REUSE_MINUTES", 60)
+    web.fred({"2026-11-01": "3.4"})
+    fetch(tmp_path, spec())
+    web.calls.clear()
+    fetch(tmp_path, spec(fred_id="OTHER"))
+    assert web.calls

@@ -12,7 +12,7 @@ indicators.yaml has a list of indicators to download from those services.
 
 **Set up:** `pip install -r requirements.txt`, then put `FRED_API_KEY` and `FMP_API_KEY` in a file named `.env` here. FMP is used only for existing home sales; without its key that chart says "data unavailable".
 
-**Refresh:** run the notebook's first two code cells. They write `output/chartbook.html` and one image per chart in `output/images/`. The second cell lists any series that is stale, broken or could not be downloaded. If a source is down, the last saved copy is used and the chart is tagged.
+**Refresh:** run the notebook's first two code cells. They write `output/chartbook.html` and one image per chart in `output/images/`. The second cell lists any series that is stale, broken or could not be downloaded. If a source is down, the last saved copy is used and the chart is tagged. Run it again to fetch only what is missing: anything downloaded in the past hour is reused. If the report says FRED is refusing requests, wait 15 minutes first.
 
 **Read:** arrow keys move between slides, the section names jump, and "Save image" downloads a chart.
 
