@@ -8,7 +8,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from .transforms import STEP
+from .transforms import MONTHS, STEP
 
 KEEP_YEARS = 5  # history kept in each snapshot; enough for growth rates and revisions
 SPANS = {"3m": (3, "in three months"), "1y": (12, "in a year")}
@@ -69,7 +69,9 @@ def baseline(dir, results, today):
         values = {k: g.set_index("date")["value"] for k, g in frame.groupby("id")}
         return Baseline(values, date.fromisoformat(json.loads(marker.read_text())["date"]), False)
     cut = pd.Timestamp(today) - pd.DateOffset(months=3)
-    return Baseline({k: s[s.index <= cut] for k, s in _single(results).items()}, cut.date(), True)
+    # a month or quarter is dated by its first day, so count it only once it had ended
+    ended = {k: s.index + pd.DateOffset(months=MONTHS.get(results[k].freq, 0)) <= cut for k, s in _single(results).items()}
+    return Baseline({k: s[ended[k]] for k, s in _single(results).items()}, cut.date(), True)
 
 
 def _typical(s, steps):
@@ -77,17 +79,19 @@ def _typical(s, steps):
     s = s[s.index >= s.index[-1] - pd.DateOffset(years=10)]
     covid = pd.Series((s.index.year == 2020) | (s.index.year == 2021), index=s.index)
     changes = s.diff(steps)[~(covid | covid.shift(steps, fill_value=False))].dropna()
-    return changes.std() if len(changes) >= 24 else np.nan
+    return changes.std() if len(changes) >= 12 else np.nan
 
 
-def rank(now, base, n=8):
+def rank(now, base, n=8, relative=()):
+    """Largest moves for their size. Series in `relative` (prices, dollar amounts) are judged by percent, not points."""
     moves = []
     for id, s in now.items():
         s, old = s.dropna(), base.values.get(id, pd.Series(dtype=float)).dropna()
         if s.empty or old.empty or s.index[-1] <= old.index[-1]:
             continue
-        normal = _typical(s, int((s.index > old.index[-1]).sum()))
-        change = s.iloc[-1] - old.iloc[-1]
+        scale = np.log if id in relative and s.min() > 0 and old.iloc[-1] > 0 else (lambda v: v)
+        normal = _typical(scale(s), int((s.index > old.index[-1]).sum()))
+        change = scale(s.iloc[-1]) - scale(old.iloc[-1])
         if normal > 1e-9 and change:
             moves.append(Move(id, old.iloc[-1], s.iloc[-1], abs(change) / normal))
     return sorted(moves, key=lambda m: -m.score)[:n]
@@ -165,19 +169,32 @@ def _fact(field, arg, line, lines):
     raise ValueError(field)
 
 
-def takeaway(template, s, freq="M", fmt=",.1f"):
-    """Fill a sentence from the data. `{last}` reads the first line, `{Name.last}` a named one.
+def takeaway(template, s, freq="M", fmt=",.1f", first=None):
+    """Fill a sentence from the data. `{last}` reads the main line (`first`), `{Name.last}` a named one.
 
     Fields: last, size (no sign), when, rose, added, move, pct and ago (with :3m or :1y), vs:number or vs:line name.
     """
     lines = s if isinstance(s, dict) else {"": (s, freq, fmt)}
+    main = next(iter(lines), "") if first is None else first
 
     def fill(match):
         lead, name, field, arg = match.groups()
         try:
-            text = _fact(field, arg, lines[name] if name else next(iter(lines.values())), lines)
+            text = _fact(field, arg, lines[name or main], lines)
         except (ValueError, KeyError) as e:
             raise ValueError(f"cannot fill {match.group().strip(', ')} in {template!r}: {e}") from None
         return lead + text if text else ""
 
     return re.sub(r"(,? ?)\{(?:([^{}.:]+)\.)?(\w+)(?::([^{}]+))?\}", fill, template)
+
+
+def sentence(template, lines, first=None):
+    """A takeaway from the clauses, separated by "; ", that can be filled. None if none can."""
+    said = []
+    for clause in template.split("; "):
+        try:
+            said.append(takeaway(clause, lines, first=first))
+        except ValueError:
+            continue  # its series is missing; the rest still holds
+    text = "; ".join(said)
+    return text[0].upper() + text[1:] if text else None

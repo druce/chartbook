@@ -322,3 +322,36 @@ def test_a_series_edited_in_the_config_is_downloaded_again(web, tmp_path, monkey
     web.calls.clear()
     fetch(tmp_path, spec(fred_id="OTHER"))
     assert web.calls
+
+
+def test_much_shorter_history_is_a_failure_and_keeps_the_cache(web, tmp_path):
+    days = [f"{d:%Y-%m-%d}" for d in pd.date_range("2010-01-01", periods=120, freq="MS")]
+    web.fred({d: "1" for d in days})
+    fetch(tmp_path, spec())
+    before = files(tmp_path)
+    web.fred({d: "1" for d in days[-15:]})
+    r = fetch(tmp_path, spec())
+    assert r.from_cache and "15 values" in r.error and len(r.data) == 120 and files(tmp_path) == before
+
+
+def treasury_files(web, published):
+    def reply(year):
+        if year not in published:
+            return Reply("<html>none</html>")
+        days = pd.bdate_range(f"{year}-01-02", min(pd.Timestamp(f"{year}-12-31"), pd.Timestamp("2027-01-05")))
+        return Reply("Date,10 Yr\n" + "".join(f"{d:%m/%d/%Y},5.0\n" for d in days))
+    for year in (2024, 2025, 2026, 2027):
+        web.replies[f"csv/{year}/all"] = reply(year)
+
+
+@pytest.mark.parametrize("published,last", [((2025, 2026), "2026-12-31"), ((2025, 2026, 2027), "2027-01-05")])
+def test_yield_curve_reaches_back_a_year_in_early_january(web, tmp_path, published, last):
+    treasury_files(web, published)
+    r = fetch(tmp_path, spec("CURVE", "treasury", curve="c"), today=date(2027, 1, 5))
+    assert r.error is None and str(r.data.index[-1].date()) == last
+    assert r.data.index[0] <= r.data.index[-1] - pd.DateOffset(years=1)
+
+
+def test_a_missing_treasury_year_is_a_failure_later_on(web, tmp_path):
+    treasury_files(web, (2025, 2026))
+    assert fetch(tmp_path, spec("CURVE", "treasury", curve="c"), today=date(2027, 3, 5)).error

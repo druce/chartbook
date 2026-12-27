@@ -56,3 +56,9 @@ def test_missing_image_is_an_error_even_if_an_old_one_exists(tmp_path, monkeypat
     monkeypatch.setattr(page.pio, "write_images", lambda *a, **k: None)
     with pytest.raises(RuntimeError, match="a.png"):
         page.export_images({"a": go.Figure()}, tmp_path)
+
+
+def test_no_half_working_print_layout(html):
+    # charts on hidden slides have no size, so a print layout of the whole deck came out unreadable
+    ours = html.replace(get_plotlyjs(), "")
+    assert "@media print" not in ours and "beforeprint" not in ours

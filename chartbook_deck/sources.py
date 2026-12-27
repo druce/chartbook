@@ -7,7 +7,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
@@ -144,8 +144,14 @@ def fred(web, spec, saved, today):
 
 
 def treasury(web, spec, saved, today):
-    frames = [_csv(web.get(TREASURY_URL.format(year=y, curve=spec.params["curve"])), "Date") for y in (today.year - 1, today.year)
-              if y < today.year or today.timetuple().tm_yday > 7]  # no rates yet in the first days of a year
+    frames = []
+    # one file per calendar year, far enough back to compare with a year ago
+    for year in range((today - timedelta(days=380)).year, today.year + 1):
+        try:
+            frames.append(_csv(web.get(TREASURY_URL.format(year=year, curve=spec.params["curve"])), "Date"))
+        except (ValueError, requests.HTTPError):
+            if year < today.year or today.timetuple().tm_yday > 10:
+                raise  # only a brand-new year may have no rates yet
     frame = pd.concat(frames)
     frame["Date"] = pd.to_datetime(frame["Date"], format="%m/%d/%Y")
     frame = frame.drop_duplicates("Date").set_index("Date").sort_index()
@@ -276,6 +282,8 @@ def fetch_all(specs, cache, keys, today=None):
                 raise ValueError("the source answered but sent no data")
             if spec.params.get("accumulate") and saved:
                 data = merge(saved.data, data)
+            elif saved and saved.asked == _asked(spec) and isinstance(data, pd.Series) and len(data) < 0.9 * len(saved.data):
+                raise ValueError(f"the source sent only {len(data)} values where it used to send {len(saved.data):,}")
             fresh = saved and saved.checked and (today - saved.checked).days < METADATA_DAYS
             _save(cache, spec, data, freq, today, saved.checked if fresh else today)
             return Result(data, freq, today)

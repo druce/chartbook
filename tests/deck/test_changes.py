@@ -167,3 +167,28 @@ def test_minus_sign_is_typographic():
 def test_unknown_field_names_the_template():
     with pytest.raises(ValueError, match="nonsense"):
         takeaway("{nonsense}", rising, "M")
+
+
+def test_first_run_counts_a_period_only_once_it_has_ended(tmp_path):
+    # by September 26 neither September nor the third quarter was over, so neither can have been seen
+    q = pd.Series([1.0, 2, 3], index=pd.to_datetime(["2026-01-01", "2026-04-01", "2026-07-01"]))
+    d = pd.Series([1.0, 2], index=pd.to_datetime(["2026-09-25", "2026-10-01"]))
+    b = baseline(tmp_path, dict(Q=Result(q, "Q", TODAY), M=Result(monthly(range(24)), "M", TODAY), D=Result(d, "D", TODAY)), TODAY)
+    assert [str(b.values[k].index[-1].date()) for k in "QMD"] == ["2026-04-01", "2026-08-01", "2026-09-25"]
+
+
+def test_quarterly_series_are_still_ranked_after_a_long_gap():
+    q = pd.Series(100 + np.random.default_rng(1).normal(0, 1, 60), index=pd.date_range(end="2026-07-01", periods=60, freq="QS"))
+    assert rank(dict(q=q), Baseline(dict(q=q[:"2025-01-01"]), date(2025, 6, 1), False))
+
+
+def test_unnamed_fields_mean_the_main_line_or_nothing():
+    lines = {"U-6": (monthly([7.5]), "M", ",.1f")}
+    with pytest.raises(ValueError, match="last"):
+        takeaway("Unemployment is {last}%", lines, first="U-3")
+
+
+def test_clauses_that_cannot_be_filled_are_dropped():
+    lines = {"A": (monthly([1.0]), "M", ",.1f")}
+    assert changes.sentence("Growth is {G.last}%; inflation is {A.last}%; jobs {J.last}", lines) == "Inflation is 1.0%"
+    assert changes.sentence("Growth is {G.last}%", lines) is None

@@ -53,6 +53,8 @@ def make_line(spec, results):
     if any(r.data is None for r in got):
         return None
     raw, freq = got[0].data, got[0].freq
+    if not raw.notna().any():
+        return None
     s, freq = TRANSFORMS[spec.how](raw, freq)
     if spec.less:
         other = results[spec.less]
@@ -155,9 +157,15 @@ def make_chart(chart, cfg, results, today, accent="#666666"):
         start = pd.Timestamp(today) - pd.DateOffset(years=chart.years)
     shown = {name: _between(s[start:]) for name, (s, *_) in lines.items()}
     shown = {name: s for name, s in shown.items() if len(s)}
+    if not shown:  # a saved copy older than the chart's window
+        return charts.unavailable(chart.title, chart.units, source), {}, problems
     total = shown.pop(chart.total_name, None) if chart.total else None
     panel = charts.Panel(shown, chart.kind, chart.units, total=total, fmt=chart.fmt, y_range=tuple(chart.y_range) if chart.y_range else None,
                          total_name=chart.total_name, log=chart.log, dashed=tuple(chart.dashed))
+    for name in panel.dashed:  # a projection's last value belongs to a year far from "now"
+        if name in shown:
+            panel.series = {f"{n}, {s.index[-1].year}" if n == name else n: s for n, s in panel.series.items()}
+            panel.dashed = tuple(f"{n}, {shown[n].index[-1].year}" if n == name else n for n in panel.dashed)
     note = " ".join(filter(None, [chart.note, _gap_note(lines, start)])) or None
     dated = {n: v for n, v in lines.items() if n not in chart.dashed}
     recessions = results["USREC"].data
@@ -176,15 +184,15 @@ def make_slide(spec, cfg, results, today):
     if spec.charts and len(spec.charts) > 1:  # the first chart's first line leads
         order = [n for c in spec.charts for n in config.chart_lines(c) if n in lines]
         lines = {n: lines[n] for n in dict.fromkeys([*order, *lines])}
+    problems += [b for b in _problems(dict.fromkeys(v.series for v in spec.facts.values()), cfg, results, today) if b not in problems]
     for name, v in spec.facts.items():
         if line := make_line(v, results):
             lines[name] = (line[0], line[1], v.fmt or ",.1f")
 
+    first = next(iter(spec.charts[0].lines)) if spec.charts else None
+
     def say(template, otherwise):
-        try:
-            return changes.takeaway(template, lines) if "{" in template else template
-        except (ValueError, StopIteration):
-            return otherwise
+        return changes.sentence(template, lines, None if spec.charts and spec.charts[0].custom else first) or otherwise if "{" in template else template
 
     stats = spec.stats
     if stats is None and len(spec.charts) == 1 and lines:
@@ -206,6 +214,7 @@ class Measure:
     line: config.LineSpec
     fmt: str
     unit: str
+    relative: bool  # a price or an amount, whose moves are judged in percent
 
     def show(self, value):
         return changes.number(value, self.fmt) + self.unit
@@ -229,7 +238,7 @@ def measures(cfg):
                 if chart.custom or v.after or v.how == "year_end" or v.series in found:
                     continue
                 name = cfg.series[v.series].title + (f", {HOW_NAMES[v.how]}" if v.how in HOW_NAMES else "") + (f" less {cfg.series[v.less].title}" if v.less else "")
-                found[v.series] = Measure(name, slide.section, n, v, v.fmt or chart.fmt, _unit(chart.units, spell_out=True))
+                found[v.series] = Measure(name, slide.section, n, v, v.fmt or chart.fmt, _unit(chart.units, spell_out=True), v.how == "level" and "percent" not in chart.units)
     return found
 
 
@@ -245,7 +254,7 @@ def make_changes(spec, cfg, results, base):
     base = changes.Baseline(then, base.asof, base.first_run)
     fresh = [id for id in now if now[id].last_valid_index() > then[id].last_valid_index()]
     moves = [dict(name=known[m.id].name, slide=known[m.id].slide, before=known[m.id].show(m.before), after=known[m.id].show(m.after), size=f"{m.score:.1f}")
-             for m in changes.rank(now, base)]
+             for m in changes.rank(now, base, relative={id for id in now if known[id].relative})]
     revised = [] if base.first_run else [f"{known[r.id].name}, {_day(now[r.id][:pd.Timestamp(r.date)], make_line(known[r.id].line, results)[1])}: {known[r.id].show(r.before)} to {known[r.id].show(r.after)}"
                                          for r in changes.revisions(now, base)]
     day = f"{base.asof:%B} {base.asof.day}, {base.asof.year}"

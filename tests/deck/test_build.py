@@ -1,3 +1,4 @@
+import html as html_module
 import json
 import re
 from datetime import date
@@ -6,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
 from chartbook_deck import build, config
 from chartbook_deck.sources import Result
@@ -53,7 +55,11 @@ def run(everything, tmp_path, monkeypatch):
     (tmp_path / "deck.yaml").write_text((ROOT / "deck.yaml").read_text())
     (tmp_path / ".env").write_text("".join(f"{k}={v}\n" for k, v in KEYS.items()))
 
-    def go(images=False, today=TODAY, **replaced):
+    def go(images=False, today=TODAY, only=None, **replaced):
+        if only:  # just the slides a test looks at; building all of them takes over a second
+            deck = yaml.safe_load((ROOT / "deck.yaml").read_text())
+            deck["slides"] = [s for s in deck["slides"] if s["id"] in only]
+            (tmp_path / "deck.yaml").write_text(yaml.safe_dump(deck, sort_keys=False))
         monkeypatch.setattr(build.sources, "fetch_all", lambda *a, **k: {**everything, **replaced})
         return build.run(tmp_path, today=today, images=images)
 
@@ -101,33 +107,33 @@ def test_everything_down_still_builds(run):
 
 
 def test_one_missing_line_does_not_blank_the_chart(run):
-    html = section(run(U6RATE=Result(None, error="down")).html.read_text(), "unemployment")
+    html = section(run(only=["unemployment"], U6RATE=Result(None, error="down")).html.read_text(), "unemployment")
     assert "U-6 unavailable" in html and '"name":"U-3"' in html
 
 
 def test_stale_series_is_tagged(run, everything):
     old = Result(everything["UMCSENT"].data[:"2026-05-01"], "M", TODAY)
-    html = run(UMCSENT=old).html.read_text()
+    html = run(only=["sentiment", "core-pce"], UMCSENT=old).html.read_text()
     assert re.search(r'class="tag">Stale: Michigan consumer sentiment', section(html, "sentiment"))
     assert "STALE" in section(html, "sentiment") and "Stale" not in section(html, "core-pce")
 
 
 def test_saved_copy_is_tagged_with_its_date(run, everything):
     saved = Result(everything["UNRATE"].data, "M", date(2026, 12, 1), "ConnectionError: down", True)
-    report = run(UNRATE=saved)
+    report = run(only=["unemployment"], UNRATE=saved)
     assert "Saved copy from Dec 1, 2026" in section(report.html.read_text(), "unemployment")
     assert "Dec 1, 2026" in report.health.set_index("series").loc["UNRATE", "message"]
 
 
 def test_problems_come_first_in_the_health_report(run):
-    health = run(VIXCLS=Result(None, error="down")).health
+    health = run(only=["stocks"], VIXCLS=Result(None, error="down")).health
     assert health.iloc[0]["series"] == "VIXCLS" and health.iloc[0]["status"] == "unavailable"
 
 
 def test_missing_month_is_explained_on_the_chart(run, everything):
     cpi = everything["CPIAUCSL"].data.copy()
     cpi["2025-10-01"] = np.nan
-    html = section(run(CPIAUCSL=Result(cpi, "M", TODAY)).html.read_text(), "cpi")
+    html = section(run(only=["cpi"], CPIAUCSL=Result(cpi, "M", TODAY)).html.read_text(), "cpi")
     assert "No Oct 2025 value was published" in html
 
 
@@ -290,3 +296,81 @@ def test_failed_images_do_not_cost_the_deck_or_the_health_report(run, monkeypatc
 def test_notebook_runs_in_the_project_environment():
     kernel = lambda name: json.loads((ROOT / name).read_text())["metadata"]["kernelspec"]["name"]
     assert kernel("chartbook_deck.ipynb") == kernel("chartbook.ipynb")
+
+
+# from the final review: missing, late or partial data must never read as something else
+
+DOWN = Result(None, error="ConnectionError: down")
+
+
+def heading(report, id):
+    return html_module.unescape(re.search(r"<h1>(.*?)</h1>", section(report.html.read_text(), id))[1])
+
+
+@pytest.mark.parametrize("series,slide,label", [
+    ("DGS10", "long-rates", "The 10-year yield is"), ("UNRATE", "unemployment", "Unemployment is"), ("PCEPILFE", "core-pce", "Core PCE inflation is"),
+    ("JTSJOL", "job-turnover", "Job openings are"), ("BAA10Y", "credit-spreads", "Baa corporate"), ("INDPRO", "industry", "Industrial production")])
+def test_a_missing_main_series_is_never_replaced_by_another(run, series, slide, label):
+    text = heading(run(only=[slide], **{series: DOWN}), slide)
+    assert label not in text or "data unavailable" in text
+
+
+def test_every_headline_without_its_first_series(everything):
+    for s in CONFIG.slides:
+        if s.charts and "{" in s.takeaway and not s.charts[0].custom:
+            first = next(iter(s.charts[0].lines.values())).series
+            built = build.make_slide(s, CONFIG, {**everything, first: DOWN}, TODAY)
+            full = build.make_slide(s, CONFIG, everything, TODAY)
+            clauses = {c.lower() for c in full.takeaway.split("; ")}
+            assert built.takeaway.endswith("data unavailable") or {c.lower() for c in built.takeaway.split("; ")} <= clauses, s.id
+
+
+def test_only_the_clause_without_data_is_dropped(run, everything):
+    no_estimate = Result(everything["GDPNOW"].data[:"2026-07-01"], "Q", TODAY)
+    text = heading(run(only=["gdp"], GDPNOW=no_estimate), "gdp")
+    assert "third quarter" in text and "GDPNow" not in text and "unavailable" not in text
+    text = heading(run(only=["indicators"], UNRATE=DOWN), "indicators")
+    assert "core inflation is" in text and "unemployment" not in text
+
+
+def test_saved_copies_behind_the_figures_row_are_tagged(run, everything):
+    old = Result(everything["DPCERY2Q224SBEA"].data[:"2025-01-01"], "Q", date(2025, 5, 1), "ConnectionError: down", True)
+    assert 'class="tag"' in section(run(only=["gdp-contributions"], DPCERY2Q224SBEA=old).html.read_text(), "gdp-contributions")
+
+
+@pytest.mark.parametrize("day", ["2026-11-20", "2026-12-17", "2027-02-20"])
+def test_late_quarterly_publishers_are_not_called_stale_before_their_next_release(day):
+    newest = "2026-04-01" if day < "2027" else "2026-07-01"
+    for id in ("TDSP", "CDSP", "IEABC", "GFDEGDQ188S", "DRCCLACBS", "DRSFRMACBS", "USSTHPI"):
+        r = Result(pd.Series(1.0, index=pd.date_range(end=newest, periods=30, freq="QS")), "Q", TODAY)
+        assert build.checks.check(r, date.fromisoformat(day), CONFIG.series[id].params.get("max_age")).status == "ok", id
+
+
+def test_a_series_too_old_for_its_chart_window_does_not_stop_the_build(run, everything):
+    old = Result(everything["PAYEMS"].data[:"2024-06-01"], "M", date(2024, 7, 5), "ConnectionError: down", True)
+    assert "data unavailable" in section(run(only=["indicators"], PAYEMS=old).html.read_text(), "indicators")
+
+
+def test_a_series_newer_than_the_comparison_does_not_stop_the_build(run, everything):
+    new = Result(everything["UNRATE"].data["2026-10-01":], "M", TODAY)
+    assert "First run" in changes_slide(run(UNRATE=new))
+
+
+def test_growing_prices_are_ranked_by_percent_moves():
+    index = pd.bdate_range("2015-01-01", periods=3000)
+    price = pd.Series(100 * np.exp(np.cumsum(np.random.default_rng(3).normal(0.0006, 0.01, 3000))), index=index)
+    base = build.changes.Baseline({"P": price[:-60]}, TODAY, False)
+    points, percent = (build.changes.rank({"P": price}, base, relative=r)[0].score for r in (set(), {"P"}))
+    logs = np.log(price)
+    assert percent == pytest.approx(abs(logs.iloc[-1] - logs.iloc[-61]) / build.changes._typical(logs, 60)) and percent != pytest.approx(points)
+
+
+def test_dollar_levels_are_relative_and_rates_are_not():
+    relative = {id for id, m in build.measures(CONFIG).items() if m.relative}
+    assert {"SPX", "NEWORDER", "DTWEXBGS", "PERMIT"} <= relative
+    assert not relative & {"UNRATE", "DGS10", "T10Y2Y", "BAA10Y", "CPIAUCSL", "MTSDS133FMS", "GACDISA066MSFRBNY", "SAHMREALTIME"}
+
+
+def test_projection_label_names_its_year(run):
+    html = section(run(only=["fed-policy"]).html.read_text(), "fed-policy")
+    assert "Fed projection, 2029" in html
