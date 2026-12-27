@@ -18,7 +18,7 @@ def recession_flags():
 def core_pce(values):
     return charts.build(
         "Core PCE inflation",
-        charts.Panel({"Core PCE": monthly(values)}, "line", "one-year change, percent", target=2.0),
+        charts.Panel({"Core PCE": monthly(values)}, "line", "one-year change, percent"),
         source="BEA via FRED",
         asof="Nov 2026",
         accent="#c8442c",
@@ -67,8 +67,9 @@ def test_close_end_labels_do_not_overlap():
     )
     fig = charts.build("T", panel, source="S", asof="Nov 2026", accent="#257de0")
     ends = [a for a in fig.layout.annotations if a.name == "end-label"]
-    # both sit at nearly the same height, so their pixel offsets must separate them
-    assert len(ends) == 2 and abs(ends[0].ay - ends[1].ay) >= 28
+    # both sit at nearly the same height, so their pixel offsets must separate them; with the 1px between the values that is a line of text
+    assert len(ends) == 2 and abs(ends[0].ay - ends[1].ay) >= 17
+    assert all("<br>" not in a.text for a in ends)
 
 
 def test_stale_tag_travels_with_the_chart():
@@ -113,11 +114,6 @@ def test_title_sits_inside_the_top_margin(line_fig):
     assert title.yanchor == "top" and 0 < title.yshift < line_fig.layout.margin.t
 
 
-def test_target_label_has_room_below_the_line(line_fig):
-    low, high = line_fig.layout.yaxis.range
-    assert (2.0 - low) / (high - low) >= 0.1
-
-
 def test_years_are_named_as_years():
     s = pd.Series([2.9, 3.0, 2.3], index=pd.to_datetime(["2023-01-01", "2024-01-01", "2025-01-01"]))
     fig = charts.build("GDP", charts.Panel({"GDP": s}, "bar", "percent"), source="S", asof="2025", accent="#257de0")
@@ -136,3 +132,40 @@ def test_lines_are_named_at_their_ends():
     ends = [a.text for a in fig.layout.annotations if a.name == "end-label"]
     assert [n for n, t in zip(names, ends) if n in t] == names
     assert fig.layout.margin.r > charts.MARGIN["r"]  # room for the long name
+
+
+def annual_stack():
+    years = pd.date_range("1990-01-01", "2025-01-01", freq="YS")
+    names = ["Consumer spending", "Investment", "Government", "Net exports"]
+    flags = pd.Series(0.0, index=pd.date_range("1990-01-01", "2026-11-01", freq="MS"))
+    flags["2001-04":"2001-11"] = 1.0
+    panel = charts.Panel({n: pd.Series(0.5, index=years) for n in names}, "stacked", "points", total=pd.Series(2.0, index=years))
+    return charts.build("GDP", panel, source="S", asof="2025", accent="#257de0", recessions=flags)
+
+
+def test_bars_sit_on_the_period_they_measure():
+    fig = annual_stack()
+    # bars and the total marker cover the calendar year, so a 2001 recession falls inside the 2001 bar
+    assert {(t.xperiod, t.xperiodalignment) for t in fig.data} == {("M12", "middle")}
+    low, high = map(pd.Timestamp, fig.layout.xaxis.range)
+    assert (low, high) == (pd.Timestamp("1990-01-01"), pd.Timestamp("2026-01-01"))
+    ticks = dict(zip(fig.layout.xaxis.ticktext, map(pd.Timestamp, fig.layout.xaxis.tickvals)))
+    assert ticks["2000"].month in (6, 7) and ticks["2000"].year == 2000
+    assert {t.xperiod for t in quarterly_bars().data} == {"M3"}
+
+
+def test_line_ends_have_a_dot_and_no_legend():
+    fig = charts.build("T", charts.Panel({"A": monthly(range(24)), "B": monthly(range(1, 25))}, "line", "percent"),
+                       source="S", asof="Nov 2026", accent="#257de0")
+    dots = [t for t in fig.data if t.mode == "markers"]
+    assert [(len(t.x), t.y[0], t.cliponaxis) for t in dots] == [(1, 23, False), (1, 24, False)]
+    assert fig.layout.showlegend is False and annual_stack().layout.showlegend is True
+
+
+def test_shading_and_notes_are_explained_only_when_present(line_fig):
+    text = lambda f: " ".join(a.text for a in f.layout.annotations)
+    assert "Shaded: recessions." in text(line_fig)
+    assert "Shaded" not in text(quarterly_bars())
+    fig = charts.build("T", charts.Panel({"A": monthly(range(24))}, "line", "percent"), source="S", asof="Nov 2026",
+                       accent="#257de0", note="Core excludes food and energy.")
+    assert "Core excludes food and energy." in text(fig)

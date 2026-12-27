@@ -7,14 +7,15 @@ import plotly.graph_objects as go
 
 INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 RECESSION, CONTEXT = "#ececec", "#8f8f8f"
-# fixed order, validated for color-vision deficiency on white
-CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+# fixed order, validated for color-vision deficiency on white. Any two of the first four can touch
+# in a stack with negatives, so those are checked in every pairing, not only as neighbors.
+CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#c43d8a", "#f2a600", "#6a4ce2", "#008a17", "#ec4647"]
 FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif"
 
 # height used to work out label spacing; also the exported image size
 WIDTH, HEIGHT = 960, 540
 MARGIN = dict(l=48, r=76, t=66, b=62)
-LABEL_GAP = 36
+LABEL_GAP = 19
 
 
 @dataclass
@@ -22,7 +23,6 @@ class Panel:
     series: dict[str, pd.Series]
     kind: str  # line | bar | stacked | curve
     units: str
-    target: float | None = None
     total: pd.Series | None = None  # stacked: the net, drawn as a marker
     fmt: str = ",.1f"
     y_range: tuple[float, float] | None = None
@@ -82,10 +82,19 @@ def is_quarterly(index):
     return 80 < _spacing(index) < 100
 
 
+def _period_months(index):
+    """Months each observation covers, for data slow enough to draw as bars; None for weekly or faster."""
+    return 12 if is_annual(index) else 3 if is_quarterly(index) else 1 if _spacing(index) > 27 else None
+
+
 def date_label(day, index):
     if is_annual(index):
         return str(day.year)
     return f"Q{day.quarter} {day.year}" if is_quarterly(index) else f"{day:%b %Y}"
+
+
+def _hover_date(index):
+    return "%Y" if is_annual(index) else "Q%q %Y" if is_quarterly(index) else "%b %Y" if _spacing(index) > 27 else "%b %-d, %Y"
 
 
 def _clean(s):
@@ -94,9 +103,13 @@ def _clean(s):
 
 
 def _short_ticks(index):
-    """Tick positions and labels for spans under about five years; None for longer ones."""
+    """Tick positions and labels for annual data and spans under about five years; else None."""
     first, last = index[0], index[-1]
     days = (last - first).days
+    if is_annual(index):
+        step = 1 if len(index) <= 10 else 2 if len(index) <= 20 else 5
+        ticks = index[index.year % step == 0]
+        return ticks, [str(d.year) for d in ticks]
     if days > 1900:
         return None
     if is_quarterly(index):
@@ -126,27 +139,35 @@ def _y_range(panel):
         lo, hi = values.min(), values.max()
     if panel.total is not None:
         lo, hi = min(lo, panel.total.min()), max(hi, panel.total.max())
-    if panel.target is not None:
-        lo, hi = min(lo, panel.target), max(hi, panel.target)
     if panel.kind in ("bar", "stacked"):
         lo, hi = min(lo, 0), max(hi, 0)
     pad = (hi - lo or 1) * 0.08
-    low_pad = pad * 2 if panel.target == lo else pad  # the target's label sits under its line
-    return (lo if lo == 0 else lo - low_pad, hi if hi == 0 else hi + pad)
+    return (lo if lo == 0 else lo - pad, hi if hi == 0 else hi + pad)
+
+
+def _period(panel, index):
+    """Center bars on the period they measure, so they line up with recession bands."""
+    months = _period_months(index) if panel.kind in ("bar", "stacked") and isinstance(index, pd.DatetimeIndex) else None
+    return dict(xperiod=f"M{months}", xperiodalignment="middle") if months else {}
 
 
 def _draw(fig, panel, accent):
     hover = f"%{{y:{panel.fmt}}}"
     for (name, s), color in zip(panel.series.items(), colors_for(list(panel.series), accent)):
-        common = dict(name=name, x=s.index, y=s.to_numpy(dtype=float), hovertemplate=hover)
+        common = dict(name=name, x=s.index, y=s.to_numpy(dtype=float), hovertemplate=hover, **_period(panel, s.index))
         if panel.kind in ("bar", "stacked"):
             fig.add_bar(marker=dict(color=color, line=dict(color="white", width=1)), **common)
         else:
             mode = "lines+markers" if panel.kind == "curve" else "lines"
             fig.add_scatter(mode=mode, line=dict(color=color, width=2), marker=dict(size=8), **common)
+            ends = s.dropna()[-1:]
+            if mode == "lines" and len(ends):
+                fig.add_scatter(x=ends.index, y=ends.to_numpy(dtype=float), mode="markers", marker=dict(color=color, size=7),
+                                cliponaxis=False, hoverinfo="skip", showlegend=False)
     if panel.total is not None:
         fig.add_scatter(name="Total", x=panel.total.index, y=panel.total.to_numpy(dtype=float), mode="markers",
-                        hovertemplate=hover, marker=dict(size=9, color=INK, line=dict(color="white", width=2)))
+                        hovertemplate=hover, marker=dict(size=9, color=INK, line=dict(color="white", width=2)),
+                        **_period(panel, panel.total.index))
 
 
 def _end_labels(fig, panel, y_range, edge):
@@ -161,43 +182,43 @@ def _end_labels(fig, panel, y_range, edge):
     at = [-(s.iloc[-1] - lo) / (hi - lo) * plot_height for _, s in ends]
     for (name, s), dy in zip(ends, spread(at) - np.array(at)):
         if len(ends) > 1:
-            under = name  # the shared date is in the source line
+            join, small, drop = " ", name, 0  # one line; the shared date is in the source line
         else:
-            under = date_label(s.index[-1], s.index) if isinstance(s.index, pd.DatetimeIndex) else ""
+            small = date_label(s.index[-1], s.index) if isinstance(s.index, pd.DatetimeIndex) else ""
+            join, drop = ("<br>", 9) if small else ("", 0)  # half a line down, so the value is level with the end
         value = format(s.iloc[-1], panel.fmt).replace("-", "\u2212")
         fig.add_annotation(
             name="end-label", x=s.index[-1] if edge is None else edge, y=s.iloc[-1],
-            text=f"<b>{value}</b><br><span style='font-size:11px;color:{INK_2}'>{under}</span>",
+            text=f"<b>{value}</b>{join}<span style='font-size:11px;color:{INK_2}'>{small}</span>",
             showarrow=True, arrowhead=0, arrowwidth=1, arrowcolor=AXIS if abs(dy) > 4 else "rgba(0,0,0,0)",
-            ax=8, ay=dy, xanchor="left", yanchor="middle", align="left", font=dict(size=14, color=INK),
+            ax=12, ay=dy + drop, xanchor="left", yanchor="middle", align="left", font=dict(size=14, color=INK),
         )
 
 
-def build(title, panel, source, asof, accent, recessions=None, tag=None):
+def build(title, panel, source, asof, accent, recessions=None, tag=None, note=None):
     fig = go.Figure()
     panel = replace(panel, series={name: _clean(s) for name, s in panel.series.items()})
     bars = panel.kind in ("bar", "stacked")
-    y_range, edge = _y_range(panel), None
+    y_range, edge, shaded = _y_range(panel), None, False
     _draw(fig, panel, accent)
     longest = max(map(len, panel.series)) if len(panel.series) > 1 and panel.kind != "stacked" else 0
-    margin = dict(MARGIN, r=max(MARGIN["r"], 6 * longest + 22))
+    margin = dict(MARGIN, r=max(MARGIN["r"], 6 * longest + 56))  # value and name share a line
     dated = [s for s in panel.series.values() if isinstance(s.index, pd.DatetimeIndex)]
     if dated:
         start, end = min(s.index[0] for s in dated), max(s.index[-1] for s in dated)
-        half = (end - start) / max(len(dated[0]) - 1, 1) / 2 if bars else pd.Timedelta(0)
-        edge = end + half
-        fig.update_xaxes(range=[start - half, edge])
+        months = _period_months(dated[0].index) if bars else None
+        edge = end + pd.DateOffset(months=months) if months else end
+        fig.update_xaxes(range=[start, edge], hoverformat=_hover_date(dated[0].index))
         ticks = _short_ticks(dated[0].index)
         if ticks:
+            if months:
+                ticks = [d + (d + pd.DateOffset(months=months) - d) / 2 for d in ticks[0]], ticks[1]
             fig.update_xaxes(tickvals=ticks[0], ticktext=ticks[1])
         for x0, x1 in recession_bands(recessions) if recessions is not None else []:
-            if x1 > start and x0 < end:
-                fig.add_shape(type="rect", x0=max(x0, start), x1=min(x1, end), y0=0, y1=1, yref="y domain",
+            if x1 > start and x0 < edge:
+                shaded = True
+                fig.add_shape(type="rect", x0=max(x0, start), x1=min(x1, edge), y0=0, y1=1, yref="y domain",
                               fillcolor=RECESSION, line_width=0, layer="below")
-    if panel.target is not None:
-        fig.add_hline(y=panel.target, line=dict(color=INK_2, width=1.5, dash="6px,4px"),
-                      annotation=dict(text=f"{panel.target:g}% target", font=dict(size=11, color=INK_2)),
-                      annotation_position="bottom left")
     if bars:
         fig.add_hline(y=0, line=dict(color=AXIS, width=1))
     _end_labels(fig, panel, y_range, edge)
@@ -208,7 +229,7 @@ def build(title, panel, source, asof, accent, recessions=None, tag=None):
     fig.update_layout(
         font=dict(family=FONT, color=INK), paper_bgcolor="white", plot_bgcolor="white", margin=margin,
         barmode="relative" if panel.kind == "stacked" else "group", bargap=0.28, barcornerradius=3,
-        hovermode="x unified", hoverlabel=dict(bgcolor="white", font_size=13), showlegend=len(panel.series) > 1,
+        hovermode="x unified", hoverlabel=dict(bgcolor="white", font_size=13), showlegend=bars and len(panel.series) > 1,  # lines are named at their ends
         legend=dict(orientation="h", x=1, xanchor="right", y=1, yref="container", yanchor="top",
                     font=dict(size=12, color=INK_2)),
     )
@@ -216,7 +237,10 @@ def build(title, panel, source, asof, accent, recessions=None, tag=None):
     fig.add_annotation(name="title", text=f"<b>{title}</b><br><span style='font-size:13px;color:{INK_2}'>{panel.units}</span>",
                        x=0, y=1, xref="paper", yref="paper", xshift=-34, yshift=MARGIN["t"] - 6, xanchor="left", yanchor="top",
                        align="left", showarrow=False, font=dict(size=17, color=INK))
-    fig.add_annotation(text=f"Source: {source}. Data to {asof}.", x=0, y=0, xref="paper", yref="paper", xshift=-34,
+    notes = " ".join(filter(None, ["Shaded: recessions." if shaded else "", note]))
+    if notes:
+        fig.update_layout(margin_b=MARGIN["b"] + 14)
+    fig.add_annotation(name="source", text=f"Source: {source}. Data to {asof}." + (f"<br>{notes}" if notes else ""), align="left", x=0, y=0, xref="paper", yref="paper", xshift=-34,
                        yshift=-40, xanchor="left", yanchor="top", showarrow=False, font=dict(size=11, color=INK_2))
     if tag:
         fig.add_annotation(text=f"<b>{tag.upper()}</b>", x=1, y=0, xref="paper", yref="paper", yshift=-38, xshift=60,

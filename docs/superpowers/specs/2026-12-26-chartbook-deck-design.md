@@ -57,7 +57,7 @@ Slides are 16:9, with keyboard navigation and a clickable section index.
     INFLATION                                      data to Nov 2026
     Core PCE inflation is 3.4%, up 0.3 points in three months
     +-----------------------------------------------------------+
-    | since 1990, recessions shaded, 2% target line             |
+    | since 1990, recessions shaded                             |
     |                                                           |
     +-----------------------------------------------------------+
     Latest 3.4   3 months ago 3.1   1 year ago 2.7
@@ -82,7 +82,7 @@ FRED IDs are in brackets. All were confirmed live on 2026-12-26 unless noted.
 8. Regional Fed surveys: Philadelphia, New York, Dallas
 
 **Inflation**
-9. Core and headline PCE against the 2% target [PCEPILFE, PCEPI]
+9. Core and headline PCE [PCEPILFE, PCEPI]
 10. CPI and core CPI [CPIAUCSL, CPILFESL]
 11. Core CPI and core PCE, three-month annualized rate, since 1990
 12. CPI by category: food, energy, core goods, shelter, core services [CPIUFDSL, CPIENGSL, CUSR0000SACL1E, CUSR0000SAH1, CUSR0000SASLE]

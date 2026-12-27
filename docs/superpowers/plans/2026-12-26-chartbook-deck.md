@@ -55,8 +55,8 @@
 **Files:** Create `chartbook_deck/{__init__,charts,page}.py`, `chartbook_deck/template.html.j2`, `tests/deck/test_charts.py`, `tests/deck/test_page.py`. Modify `.gitignore`, `requirements.txt` (add `xlrd`, `jinja2`, `pytest`).
 
 **Interfaces, produces:**
-- `charts.Panel(series: dict[str, pd.Series], kind: str, units: str, target: float | None = None)`, a dataclass; `kind` is `line`, `bar`, `stacked` or `curve`
-- `charts.build(title: str, panel: Panel, source: str, asof: str, accent: str, recessions: pd.Series | None = None, tag: str | None = None) -> go.Figure`
+- `charts.Panel(series: dict[str, pd.Series], kind: str, units: str)`, a dataclass; `kind` is `line`, `bar`, `stacked` or `curve`
+- `charts.build(title: str, panel: Panel, source: str, asof: str, accent: str, recessions: pd.Series | None = None, tag: str | None = None, note: str | None = None) -> go.Figure`
 - `page.Slide(id, section, title, takeaway, stats: list[tuple[str, str]], figures: list[go.Figure], tag: str | None = None)`, a dataclass
 - `page.render(slides: list[Slide], built: date) -> str`
 - `page.export_images(figures: dict[str, go.Figure], outdir: Path) -> list[Path]`
