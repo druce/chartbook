@@ -21,11 +21,17 @@ class LineSpec:
     series: str
     how: str = "level"
     scale: float = 1
-    less: str | None = None  # another series, subtracted
+    less: str | None = None  # another series, subtracted before the transform
+    over: str | None = None  # another series; the line is a percent of it, before the transform
+    of: str | None = None  # contrib12: the total this is a part of
     against: str | None = None  # another series; the line is their ratio, 100 at the first shared date
     after: str | None = None  # only dates after this series ends, for estimates of unpublished periods
     fmt: str | None = None
     units: str | None = None  # needed for figures in `facts`, which have no chart to name them
+
+    def drawn_from(self):
+        """Every series behind the values of this line."""
+        return [id for id in (self.series, self.less, self.over, self.of, self.against) if id]
 
 
 @dataclass
@@ -94,7 +100,10 @@ def _line(value, where):
     value = dict(value)
     if "as" in value:
         value["how"] = value.pop("as")
-    return _make(LineSpec, value, where)
+    line = _make(LineSpec, value, where)
+    if (line.how == "contrib12") != bool(line.of):
+        raise ValueError(f"{where}: {line.series}: contrib12 and `of` go together")
+    return line
 
 
 def _chart(value, where):
@@ -153,7 +162,7 @@ def used(config):
     """Every series some slide needs."""
     lines = [v for s in config.slides for group in [s.facts, *map(chart_lines, s.charts)] for v in group.values()]
     listed = {id for s in config.slides for rows in s.groups.values() for id in rows.values()}
-    return listed | {id for v in lines for id in (v.series, v.less, v.against, v.after) if id}
+    return listed | {id for v in lines for id in [*v.drawn_from(), *([v.after] if v.after else [])]}
 
 
 def undeclared(config):

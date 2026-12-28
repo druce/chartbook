@@ -397,3 +397,74 @@ def test_yield_curve_reaches_back_a_year_in_early_january(web, tmp_path, publish
 def test_a_missing_treasury_year_is_a_failure_later_on(web, tmp_path):
     treasury_files(web, (2025, 2026))
     assert fetch(tmp_path, spec("CURVE", "treasury", curve="c"), today=date(2027, 3, 5)).error
+
+
+# several surveys from one calendar
+
+def surveys(rows):
+    """Answers a month's request from {day released: [(event, value)]}."""
+    def answer(params):
+        month = params["from"][:7]
+        found = [{"event": e, "country": "US", "date": f"{day} 15:00:00", "actual": v} for day, events in rows.items() if day[:7] == month for e, v in events]
+        return Reply(found + [{"event": "GDP", "country": "US", "date": f"{month}-20", "actual": 1.0}])
+    return answer
+
+
+DECEMBER = {"2026-10-01": [("ISM Services PMI (Sep)", 52.0), ("Michigan Consumer Expectations (Oct)", 50.0)],
+            "2026-11-04": [("ISM Services PMI (Oct)", 54.5), ("ISM Services Prices (Oct)", 73.0), ("S&P Global Services PMI (Oct)", 55.1)],
+            "2026-11-20": [("Michigan Consumer Expectations (Nov)", 52.9)],
+            "2026-12-03": [("ISM Services PMI (Nov)", 53.0)],
+            "2026-12-11": [("Michigan Consumer Expectations (Dec)", 51.0)]}
+ISM = lambda **k: spec("ISM", "fmp_calendar", event="ISM Services PMI", start="2026-10", **k)
+EXPECT = lambda **k: spec("EXPECT", "fmp_calendar", event="Michigan Consumer Expectations", start="2026-10", dated="same month", **k)
+
+
+def test_surveys_share_each_months_calendar(web, tmp_path):
+    web.replies["economic-calendar"] = surveys(DECEMBER)
+    got = sources.fetch_all({"ISM": ISM(), "EXPECT": EXPECT()}, tmp_path, KEYS, today=date(2026, 12, 26))
+    assert len(web.calls) == 3 and all(r.error is None for r in got.values())
+    assert got["ISM"].data["2026-10-01"] == 54.5  # not the prices index or the other firm's survey
+
+
+def test_surveys_are_dated_to_the_month_they_measure(web, tmp_path):
+    web.replies["economic-calendar"] = surveys({**DECEMBER, "2026-11-20": [("Michigan Consumer Expectations (Oct)", 52.9)]})  # FMP mislabels some
+    got = sources.fetch_all({"ISM": ISM(), "EXPECT": EXPECT()}, tmp_path, KEYS, today=date(2026, 12, 26))
+    assert got["ISM"].data.index[-1] == pd.Timestamp("2026-11-01")
+    assert got["EXPECT"].data["2026-11-01"] == 52.9 and got["EXPECT"].data["2026-10-01"] == 50.0
+
+
+def test_the_final_survey_replaces_the_preliminary_one(web, tmp_path):
+    web.replies["economic-calendar"] = surveys(DECEMBER)
+    run = lambda day: sources.fetch_all({"EXPECT": EXPECT()}, tmp_path, KEYS, today=day)["EXPECT"].data["2026-12-01"]
+    assert run(date(2026, 12, 12)) == 51.0
+    web.replies["economic-calendar"] = surveys({"2026-12-23": [("Michigan Consumer Expectations (Dec)", 53.5)], **DECEMBER})
+    assert run(date(2027, 1, 4)) == 53.5  # the last release of the month counts, whatever the order of the reply
+
+
+def test_a_renamed_survey_leaves_a_gap_and_listed_names_fill_it(web, tmp_path):
+    web.replies["economic-calendar"] = surveys({**DECEMBER, "2026-11-04": [("ISM Non-Manufacturing PMI (Oct)", 54.5)]})
+    get = lambda event, id: sources.fetch_all({id: spec(id, "fmp_calendar", event=event, start="2026-10")}, tmp_path, KEYS, today=date(2026, 12, 26))[id].data
+    assert pd.Timestamp("2026-10-01") not in get("ISM Services PMI", "A").index
+    assert get(["ISM Services PMI", "ISM Non-Manufacturing PMI"], "B")["2026-10-01"] == 54.5
+
+
+def test_old_gaps_are_not_asked_for_again(web, tmp_path):
+    months = {f"2026-{m:02d}-03": [("ISM Services PMI", 50.0 + m)] for m in range(1, 13) if m != 3}
+    web.replies["economic-calendar"] = surveys(months)
+    s = spec("ISM", "fmp_calendar", event="ISM Services PMI", start="2026-01")
+    sources.fetch_all({"ISM": s}, tmp_path, KEYS, today=date(2026, 12, 26))
+    web.calls.clear()
+    sources.fetch_all({"ISM": s}, tmp_path, KEYS, today=date(2026, 12, 26))
+    assert "2026-03" not in {p["from"][:7] for _, p in web.calls}
+    longer = spec("ISM", "fmp_calendar", event="ISM Services PMI", start="2025-12")  # an edited series looks everywhere
+    sources.fetch_all({"ISM": longer}, tmp_path, KEYS, today=date(2026, 12, 26))
+    assert {"2025-12", "2026-03"} <= {p["from"][:7] for _, p in web.calls}
+
+
+def test_adding_a_series_downloads_only_that_series(web, tmp_path, monkeypatch):
+    monkeypatch.setattr(sources, "REUSE_HOURS", 24)
+    web.fred({"2026-10-01": "1", "2026-11-01": "2"})
+    sources.fetch_all({"A": spec("A")}, tmp_path, KEYS)
+    web.calls.clear()
+    sources.fetch_all({"A": spec("A"), "B": spec("B")}, tmp_path, KEYS)
+    assert {p["series_id"] for _, p in web.calls} == {"B"}

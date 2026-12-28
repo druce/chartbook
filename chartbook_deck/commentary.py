@@ -135,7 +135,7 @@ def facts(section_id, cfg, results, today):
             s, freq, _ = line
             unit, digits = build._unit(units, spell_out=True), int(fmt[-2])
             show = lambda value, fmt=fmt, unit=unit: changes.number(value, fmt) + build.spelled(unit, fmt)
-            flag = "; ".join(text for _, text in build._problems([v.series], cfg, results, today))
+            flag = "; ".join(text for _, text in build._problems(v.drawn_from(), cfg, results, today))
             change = lambda months: _change(s, freq, months, show, digits, units, v.how)
             found.append(Fact(slide.id, measure, show(s.dropna().iloc[-1]), build._day(s, freq), change(3), change(12), _position(s, freq), flag))
     return list({(f.slide, f.measure): f for f in found}.values())

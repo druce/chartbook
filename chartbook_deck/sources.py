@@ -21,6 +21,7 @@ REUSE_HOURS = 24  # a series downloaded this recently is not asked for again, un
 FRED_GAP = 0.6  # seconds between requests: FRED allows about 100 a minute, and blocks an address that sends bursts
 FRED_AT_ONCE = 4
 YAHOO_AT_ONCE = 2
+FMP_AT_ONCE = 6
 TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
                 "{year}/all?type={curve}&field_tdr_date_value={year}&page&_format=csv")
 OECD_URL = "https://sdmx.oecd.org/public/rest/data/{key}?startPeriod=1988-01&format=csvfile"
@@ -70,6 +71,7 @@ class Web:
     def __init__(self, keys):
         self.keys, self.limiter = keys, Limiter(1, FRED_GAP)
         self.fred_slots, self.refused = threading.Semaphore(FRED_AT_ONCE), False
+        self.fmp_slots = threading.Semaphore(FMP_AT_ONCE)
         self.yahoo_slots = threading.Semaphore(YAHOO_AT_ONCE)
         self.shared, self.lock = {}, threading.Lock()
 
@@ -202,29 +204,47 @@ def fed_ebp(web, spec, saved, today):
     return _series(frame[spec.params["column"]], pd.to_datetime(frame["date"]))[HISTORY:], "M"
 
 
+def _calendar_month(web, first, today):
+    """Every US release of one month. Surveys share it, so each month is asked for once in a refresh."""
+    last = first + pd.offsets.MonthEnd(0)
+    with web.fmp_slots:
+        events = web.get(FMP_URL, {"from": f"{first:%Y-%m-%d}", "to": f"{last:%Y-%m-%d}", "apikey": web.keys.get("FMP_API_KEY", "")}).json()
+    if not events and (last.date() < today or today.day > 5):
+        raise ValueError(f"empty calendar for {first:%B %Y}")
+    return sorted((e for e in events if e.get("country") == "US" and e.get("actual") is not None), key=lambda e: e["date"])
+
+
 def fmp_calendar(web, spec, saved, today):
-    """First-reported values from a calendar of releases, asked for one month at a time."""
-    name = re.compile(re.escape(spec.params["event"]) + r"(?: \((\w{3})\))?")
-    have = set() if saved is None else set(saved.data.dropna().index)
+    """First-reported values from a calendar of releases, asked for one month at a time.
+
+    `event` is the exact name, or a list where FMP renamed it. A release is dated by the month in its name, else the
+    month before; `dated: same month` is for surveys released in the month they measure, whose names FMP sometimes gets wrong.
+    """
+    events, same = spec.params["event"], spec.params.get("dated") == "same month"
+    name = re.compile("(?:" + "|".join(map(re.escape, [events] if isinstance(events, str) else events)) + r")(?: \((\w{3})\))?")
+    lag = pd.DateOffset(months=0 if same else 1)
     releases = pd.date_range(spec.params["start"], today, freq="MS")
-    wanted = [m for m in releases if m - pd.DateOffset(months=1) not in have]
+    have, recent = set(), releases[0]
+    if saved is not None and len(seen := saved.data.dropna()):
+        have = set(seen.index)
+        if getattr(saved, "asked", "") == _asked(spec):  # older gaps were looked at before, and are gaps in the calendar
+            recent = seen.index[-1] - pd.DateOffset(months=3)
+        if same:
+            have.discard(seen.index[-1])  # it may be the preliminary figure
+    wanted = [m for m in releases if m - lag not in have and m >= recent]
 
     def month(first):
-        last = first + pd.offsets.MonthEnd(0)
-        events = web.get(FMP_URL, {"from": f"{first:%Y-%m-%d}", "to": f"{last:%Y-%m-%d}", "apikey": web.keys.get("FMP_API_KEY", "")}).json()
-        if not events and (last.date() < today or today.day > 5):
-            raise ValueError(f"empty calendar for {first:%B %Y}")
         found = {}
-        for e in events:
+        for e in web.once(f"fmp {first:%Y-%m}", lambda: _calendar_month(web, first, today)):
             match = name.fullmatch(e["event"])
-            if not match or e.get("country") != "US" or e.get("actual") is None:
+            if not match:
                 continue
             released = pd.Timestamp(e["date"])
-            number = pd.to_datetime(match[1], format="%b").month if match[1] else (first - pd.DateOffset(months=1)).month
+            number = released.month if same else pd.to_datetime(match[1], format="%b").month if match[1] else (first - pd.DateOffset(months=1)).month
             found[pd.Timestamp(released.year - (number > released.month), number, 1)] = float(e["actual"])
         return found
 
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(FMP_AT_ONCE) as pool:
         found = {k: v for part in pool.map(month, wanted) for k, v in part.items()}
     new = pd.Series(found, dtype=float, index=pd.DatetimeIndex(found))
     return (new if saved is None else merge(saved.data, new)).sort_index(), "M"

@@ -156,6 +156,210 @@ series:
   DTWEXAFEGS: {title: Dollar against advanced economies, publisher: Federal Reserve}
   RTWEXBGS: {title: Real broad dollar index, publisher: Federal Reserve}
 
+  # ---------------- added for the 12 sections
+  # Growth and what drives it
+  WEI: {title: Weekly Economic Index, publisher: Dallas Fed}
+  DDURRY2A224NBEA: {title: "Durable goods contribution, yearly", publisher: BEA}
+  DDURRY2Q224SBEA: {title: Durable goods contribution, publisher: BEA}
+  DNDGRY2A224NBEA: {title: "Nondurable goods contribution, yearly", publisher: BEA}
+  DNDGRY2Q224SBEA: {title: Nondurable goods contribution, publisher: BEA}
+  DSERRY2A224NBEA: {title: "Services contribution, yearly", publisher: BEA}
+  DSERRY2Q224SBEA: {title: Services contribution, publisher: BEA}
+  A009RY2A224NBEA: {title: "Structures contribution, yearly", publisher: BEA}
+  A009RY2Q224SBEA: {title: Structures contribution, publisher: BEA}
+  Y033RY2A224NBEA: {title: "Equipment contribution, yearly", publisher: BEA}
+  Y033RY2Q224SBEA: {title: Equipment contribution, publisher: BEA}
+  Y001RY2A224NBEA: {title: "Intellectual property contribution, yearly", publisher: BEA}
+  Y001RY2Q224SBEA: {title: Intellectual property contribution, publisher: BEA}
+  A011RY2A224NBEA: {title: "Home building contribution, yearly", publisher: BEA}
+  A011RY2Q224SBEA: {title: Home building contribution, publisher: BEA}
+  A014RY2A224NBEA: {title: "Inventories contribution, yearly", publisher: BEA}
+  A014RY2Q224SBEA: {title: Inventories contribution, publisher: BEA}
+  A824RY2A224NBEA: {title: "Defense contribution, yearly", publisher: BEA}
+  A824RY2Q224SBEA: {title: Defense contribution, publisher: BEA}
+  A825RY2A224NBEA: {title: "Nondefense contribution, yearly", publisher: BEA}
+  A825RY2Q224SBEA: {title: Nondefense contribution, publisher: BEA}
+  A829RY2A224NBEA: {title: "State and local contribution, yearly", publisher: BEA}
+  A829RY2Q224SBEA: {title: State and local contribution, publisher: BEA}
+  A020RY2A224NBEA: {title: "Exports contribution, yearly", publisher: BEA}
+  A020RY2Q224SBEA: {title: Exports contribution, publisher: BEA}
+  A021RY2A224NBEA: {title: "Imports contribution, yearly", publisher: BEA}
+  A021RY2Q224SBEA: {title: Imports contribution, publisher: BEA}
+  # Consumer spending
+  PCEDGC96: {title: Real spending on durable goods, publisher: BEA}
+  PCENDC96: {title: Real spending on nondurable goods, publisher: BEA}
+  PCESC96: {title: Real spending on services, publisher: BEA}
+  RSMVPD: {title: Vehicle and parts dealers' sales, publisher: Census Bureau}
+  RSNSR: {title: Online and other nonstore sales, publisher: Census Bureau}
+  RSFSDP: {title: Restaurant and bar sales, publisher: Census Bureau}
+  RSGASS: {title: Gas station sales, publisher: Census Bureau}
+  RSGMS: {title: General merchandise store sales, publisher: Census Bureau}
+  RSBMGESD: {title: Building material and garden sales, publisher: Census Bureau}
+  # Income and household finances
+  W875RX1: {title: Real income without transfers, publisher: BEA}
+  PI: {title: Personal income, publisher: BEA}
+  W209RC1: {title: Pay and benefits, publisher: BEA}
+  A041RC1: {title: Business owners' income, publisher: BEA}
+  A048RC1: {title: Rental income, publisher: BEA}
+  PIROA: {title: Interest and dividend income, publisher: BEA}
+  PCTR: {title: Transfers, publisher: BEA}
+  A061RC1: {title: Social insurance contributions, publisher: BEA}
+  HNONWPDPI: {title: Household net worth to income, publisher: Federal Reserve}
+  OEHRENWBSHNO: {title: Home equity, publisher: Federal Reserve}
+  REVOLSL: {title: Revolving consumer credit, publisher: Federal Reserve}
+  NONREVSL: {title: Other consumer credit, publisher: Federal Reserve}
+  DRCLACBS: {title: Consumer loan delinquencies, publisher: Federal Reserve}
+  DRTSCLCC: {title: Banks tightening card lending, publisher: Federal Reserve}
+  # Business investment and profits
+  ANXAVS: {title: Core capital goods shipments, publisher: Census Bureau}
+  ADXTNO: {title: Durable goods orders except transportation, publisher: Census Bureau}
+  TTLCONS: {title: Construction spending, publisher: Census Bureau}
+  TLRESCONS: {title: Residential construction, publisher: Census Bureau}
+  TLNRESCONS: {title: Nonresidential construction, publisher: Census Bureau}
+  TLPBLCONS: {title: Public construction, publisher: Census Bureau}
+  PNRESCONS: {title: Private nonresidential construction, publisher: Census Bureau}
+  TLMFGCONS: {title: Factory construction, publisher: Census Bureau}
+  TLOFCONS: {title: Office construction, publisher: Census Bureau}
+  TLPWRCONS: {title: Power construction, publisher: Census Bureau}
+  TLCOMCONS: {title: Commercial construction, publisher: Census Bureau}
+  TLHLTHCONS: {title: Health care construction, publisher: Census Bureau}
+  ISRATIO: {title: Business inventories to sales, publisher: Census Bureau}
+  CBIC1: {title: Change in real inventories, publisher: BEA}
+  CPATAX: {title: Corporate profits after tax, publisher: BEA}
+  A587RC1Q027SBEA: {title: Financial company profits, publisher: BEA}
+  A463RC1Q027SBEA: {title: Nonfinancial company profits, publisher: BEA}
+  # Housing
+  HOUST1F: {title: Single-family starts, publisher: Census Bureau}
+  HOUST5F: {title: Apartment starts, publisher: Census Bureau}
+  UNDCONTSA: {title: Homes under construction, publisher: Census Bureau}
+  COMPUTSA: {title: Homes completed, publisher: Census Bureau}
+  MSACSR: {title: Months' supply of new homes, publisher: Census Bureau}
+  MSPUS: {title: Median price of new homes sold, publisher: Census Bureau}
+  CUSR0000SEHA: {title: CPI rent, publisher: BLS}
+  CUSR0000SEHC: {title: CPI owners' equivalent rent, publisher: BLS}
+  RHORUSQ156N: {title: Homeownership rate, publisher: Census Bureau}
+  # Government
+  A955RC1Q027SBEA: {title: Government consumption, publisher: BEA}
+  A782RC1Q027SBEA: {title: Government investment, publisher: BEA}
+  MTSR133FMS: {title: Federal receipts, publisher: US Treasury}
+  MTSO133FMS: {title: Federal outlays, publisher: US Treasury}
+  W823RC1: {title: Social Security benefits, publisher: BEA}
+  W824RC1: {title: Medicare benefits, publisher: BEA}
+  W729RC1: {title: Medicaid benefits, publisher: BEA}
+  A091RC1Q027SBEA: {title: Federal interest payments, publisher: BEA}
+  FYFRGDA188S: {title: Federal receipts to GDP, publisher: OMB}
+  FYONGDA188S: {title: Federal outlays to GDP, publisher: OMB}
+  FYOIGDA188S: {title: Federal interest to GDP, publisher: OMB}
+  B235RC1Q027SBEA: {title: Tariff receipts, publisher: BEA}
+  CES9091000001: {title: Federal jobs, publisher: BLS}
+  CES9092000001: {title: State jobs, publisher: BLS}
+  CES9093000001: {title: Local jobs, publisher: BLS}
+  # Trade and the dollar
+  BOPSTB: {title: Services trade balance, publisher: Census Bureau and BEA}
+  BOPTEXP: {title: Exports, publisher: Census Bureau and BEA}
+  BOPTIMP: {title: Imports, publisher: Census Bureau and BEA}
+  EXPCH: {title: Goods exports to China, publisher: Census Bureau}
+  IMPCH: {title: Goods imports from China, publisher: Census Bureau}
+  EXPMX: {title: Goods exports to Mexico, publisher: Census Bureau}
+  IMPMX: {title: Goods imports from Mexico, publisher: Census Bureau}
+  EXPCA: {title: Goods exports to Canada, publisher: Census Bureau}
+  IMPCA: {title: Goods imports from Canada, publisher: Census Bureau}
+  EXP0003: {title: Goods exports to the EU, publisher: Census Bureau}
+  IMP0003: {title: Goods imports from the EU, publisher: Census Bureau}
+  IIPUSNETIQ: {title: Net international investment position, publisher: BEA}
+  DEXUSEU: {title: Dollars per euro, publisher: Federal Reserve}
+  DEXJPUS: {title: Yen per dollar, publisher: Federal Reserve}
+  DEXCHUS: {title: Yuan per dollar, publisher: Federal Reserve}
+  DEXMXUS: {title: Pesos per dollar, publisher: Federal Reserve}
+  FDHBFIN: {title: Federal debt held abroad, publisher: US Treasury, max_age: 330}
+  # Labor
+  USMINE: {title: Mining and logging jobs, publisher: BLS}
+  USCONS: {title: Construction jobs, publisher: BLS}
+  USTPU: {title: "Trade, transport and utilities jobs", publisher: BLS}
+  USINFO: {title: Information jobs, publisher: BLS}
+  USFIRE: {title: Financial jobs, publisher: BLS}
+  USPBS: {title: Professional and business jobs, publisher: BLS}
+  USEHS: {title: Education and health jobs, publisher: BLS}
+  USLAH: {title: Leisure and hospitality jobs, publisher: BLS}
+  USSERV: {title: Other services jobs, publisher: BLS}
+  ADPMNUSNERSA: {title: ADP private payrolls, publisher: ADP}
+  TEMPHELPS: {title: Temporary help jobs, publisher: BLS}
+  UNEMPLOY: {title: Unemployed people, publisher: BLS}
+  LNS12032194: {title: Part-time for economic reasons, publisher: BLS}
+  LNS14000003: {title: White unemployment, publisher: BLS}
+  LNS14000006: {title: Black unemployment, publisher: BLS}
+  LNS14000009: {title: Hispanic unemployment, publisher: BLS}
+  LNS14032183: {title: Asian unemployment, publisher: BLS}
+  LNS14027659: {title: "Unemployment, no high school diploma", publisher: BLS}
+  LNS14027660: {title: "Unemployment, high school diploma", publisher: BLS}
+  LNS14027662: {title: "Unemployment, bachelor's degree", publisher: BLS}
+  LNU04073395: {title: "Unemployment, born abroad", publisher: BLS}
+  LNU04073413: {title: "Unemployment, born in the US", publisher: BLS}
+  LNS11324230: {title: Participation over 55, publisher: BLS}
+  UEMPMED: {title: Median weeks unemployed, publisher: BLS}
+  LNS13025703: {title: Share unemployed over 27 weeks, publisher: BLS}
+  CES0500000003: {title: "Hourly pay, all private workers", publisher: BLS}
+  FRBATLWGT3MMAUMHWGO: {title: Wage growth tracker, publisher: Atlanta Fed}
+  # Prices
+  DGDSRG3M086SBEA: {title: PCE goods prices, publisher: BEA}
+  DSERRG3M086SBEA: {title: PCE services prices, publisher: BEA}
+  IA001260M: {title: PCE services prices without energy and housing, publisher: BEA}
+  CUSR0000SAF11: {title: CPI groceries, publisher: BLS}
+  CUSR0000SETA02: {title: CPI used cars and trucks, publisher: BLS}
+  MEDCPIM158SFRBCLE: {title: Median CPI, publisher: Cleveland Fed}
+  TRMMEANCPIM158SFRBCLE: {title: Trimmed-mean CPI, publisher: Cleveland Fed}
+  PCETRIM12M159SFRBDAL: {title: Trimmed-mean PCE inflation, publisher: Dallas Fed}
+  PPIFIS: {title: Final demand producer prices, publisher: BLS}
+  EXPINF1YR: {title: "Model of expected inflation, 1 year", publisher: Cleveland Fed}
+  EXPINF10YR: {title: "Model of expected inflation, 10 years", publisher: Cleveland Fed}
+  GASREGW: {title: Gasoline price, publisher: EIA}
+  DHHNGSP: {title: Natural gas price, publisher: EIA}
+  PCOPPUSDM: {title: Copper price, publisher: IMF}
+  PFOODINDEXM: {title: Food commodity prices, publisher: IMF}
+  PALLFNFINDEXM: {title: All commodity prices, publisher: IMF}
+  # Fed, bonds and credit
+  EFFR: {title: Effective Fed funds rate, publisher: New York Fed}
+  SOFR: {title: SOFR, publisher: New York Fed}
+  IORB: {title: Interest on reserves, publisher: Federal Reserve}
+  TREAST: {title: Fed Treasury holdings, publisher: Federal Reserve}
+  WSHOMCB: {title: Fed mortgage holdings, publisher: Federal Reserve}
+  WRESBAL: {title: Bank reserves, publisher: Federal Reserve}
+  RRPONTSYD: {title: Reverse repo balances, publisher: New York Fed}
+  THREEFYTP10: {title: 10-year term premium, publisher: Federal Reserve}
+  AAA10Y: {title: Aaa corporate spread, publisher: Moody's}
+  ANFCI: {title: Adjusted financial conditions index, publisher: Chicago Fed}
+  NFCIRISK: {title: "Financial conditions, risk", publisher: Chicago Fed}
+  NFCICREDIT: {title: "Financial conditions, credit", publisher: Chicago Fed}
+  NFCILEVERAGE: {title: "Financial conditions, leverage", publisher: Chicago Fed}
+  DRTSCILM: {title: Banks tightening business lending, publisher: Federal Reserve}
+  DRCRELEXFACBS: {title: Commercial property delinquencies, publisher: Federal Reserve}
+  # Surveys and leading indicators
+  BACDINA066MNFRBNY: {title: New York services survey, publisher: New York Fed}
+  TSSOSBACTSAMFRBDAL: {title: Texas services survey, publisher: Dallas Fed}
+  NOCDFSA066MSFRBPHI: {title: Philadelphia new orders, publisher: Philadelphia Fed}
+  PPCDFSA066MSFRBPHI: {title: Philadelphia prices paid, publisher: Philadelphia Fed}
+  USALOLITOAASTSAM: {title: OECD leading index, publisher: OECD}
+  BBKMLEIX: {title: Brave-Butters-Kelley leading index, publisher: Chicago Fed}
+  USEPUINDXD: {title: Economic policy uncertainty, publisher: "Baker, Bloom and Davis"}
+  # Bond volatility, and surveys from FMP's calendar of releases (first-reported values)
+  MOVE: {source: yahoo, title: Bond volatility index, publisher: ICE BofA via Yahoo Finance, ticker: ^MOVE}
+  ISM_MFG: {source: fmp_calendar, title: ISM manufacturing index, publisher: Institute for Supply Management via FMP, event: ISM Manufacturing PMI, start: "2013-04"}
+  ISM_MFG_ORDERS: {source: fmp_calendar, title: ISM manufacturing new orders, publisher: Institute for Supply Management via FMP, event: ISM Manufacturing New Orders, start: "2015-01"}
+  ISM_MFG_PRICES: {source: fmp_calendar, title: ISM manufacturing prices, publisher: Institute for Supply Management via FMP, event: [ISM Manufacturing Prices, ISM Prices Paid], start: "2013-04"}
+  ISM_MFG_JOBS: {source: fmp_calendar, title: ISM manufacturing employment, publisher: Institute for Supply Management via FMP, event: ISM Manufacturing Employment, start: "2014-07"}
+  ISM_SVC: {source: fmp_calendar, title: ISM services index, publisher: Institute for Supply Management via FMP, event: ISM Services PMI, start: "2013-03"}
+  ISM_SVC_ORDERS: {source: fmp_calendar, title: ISM services new orders, publisher: Institute for Supply Management via FMP, event: ISM Services New Orders, start: "2014-06"}
+  ISM_SVC_PRICES: {source: fmp_calendar, title: ISM services prices, publisher: Institute for Supply Management via FMP, event: ISM Services Prices, start: "2013-11"}
+  ISM_SVC_JOBS: {source: fmp_calendar, title: ISM services employment, publisher: Institute for Supply Management via FMP, event: ISM Services Employment, start: "2014-06"}
+  MICH_CURRENT: {source: fmp_calendar, title: Michigan current conditions, publisher: University of Michigan via FMP, event: Michigan Current Conditions, start: "2014-06", dated: same month}
+  MICH_EXPECTED: {source: fmp_calendar, title: Michigan consumer expectations, publisher: University of Michigan via FMP, event: Michigan Consumer Expectations, start: "2014-06", dated: same month}
+  MICH_5Y: {source: fmp_calendar, title: "Michigan expected inflation, 5 years", publisher: University of Michigan via FMP, event: Michigan 5 Year Inflation Expectations, start: "2017-04", dated: same month}
+  CONFERENCE_BOARD: {source: fmp_calendar, title: Conference Board consumer confidence, publisher: Conference Board via FMP, event: CB Consumer Confidence, start: "2013-04", dated: same month}
+  NYFED_INFLATION: {source: fmp_calendar, title: "New York Fed expected inflation, 1 year", publisher: New York Fed via FMP, event: Consumer Inflation Expectation, start: "2017-05"}
+  NFIB: {source: fmp_calendar, title: Small business optimism, publisher: NFIB via FMP, event: NFIB Business Optimism Index, start: "2013-03"}
+  NAHB: {source: fmp_calendar, title: Home builder confidence, publisher: NAHB via FMP, event: NAHB Housing Market Index, start: "2013-03", dated: same month}
+  PENDING_SALES: {source: fmp_calendar, title: "Pending home sales, one-year change", publisher: National Association of Realtors via FMP, event: Pending Home Sales YoY, start: "2013-03"}
+
   # Exchange-traded funds. adjusted: closes include dividends
   ETF_SPY: {source: yahoo, title: S&P 500 fund (SPY), publisher: Yahoo Finance, ticker: SPY, adjusted: true}
   ETF_RSP: {source: yahoo, title: S&P 500 equal weight fund (RSP), publisher: Yahoo Finance, ticker: RSP, adjusted: true}
@@ -200,10 +404,11 @@ sections:
   - {id: stocks, name: Stocks and other assets, short: Stocks, about: "Stock prices and valuation, fund returns, gold and Bitcoin", charts: [stocks/1, stocks/3, gold-bitcoin/1]}
   - {id: surveys, name: Surveys and leading indicators, short: Surveys, about: "What factories and households say", charts: [regional-surveys/1, sentiment/1, activity-index/1]}
 
-# Slides. A line is a series name, or {series, as, scale, less, against, after, fmt}. Lines under `facts` are named in
+# Slides. A line is a series name, or {series, as, scale, less, over, of, against, after, fmt}. Lines under `facts` are named in
 # sentences but not drawn, and need units. `as` is one of
 #   level, yoy (change in a year, %), ann3 (3-month change at an annual rate, %), diff (change from the
-#   previous period), diff_avg3 (its 3-month average), avg3, sum12, monthly, monthly_yoy, year_end.
+#   previous period), diff_avg3 (its 3-month average), avg3, sum12, monthly, monthly_yoy, year_end,
+#   contrib12 (change in a year as a percent of the total named by `of`). less and over (percent of) come before `as`.
 # Sentences are filled from the data; the fields are listed in changes.takeaway. A clause after "; " is dropped
 # when its series is missing, so each clause must make sense alone. {last} without a name is the chart's first line.
 

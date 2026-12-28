@@ -10,7 +10,7 @@ from dotenv import dotenv_values
 
 from . import changes, charts, checks, commentary, config, page, returns, sources
 from .commentary import Commentary
-from .transforms import annualized, diff, growth, regular, rolling_mean, rolling_sum, to_monthly
+from .transforms import annualized, before, diff, growth, regular, rolling_mean, rolling_sum, to_monthly
 
 START = "1990-01-01"
 KEYS = ("FRED_API_KEY", "FMP_API_KEY")
@@ -35,7 +35,7 @@ TRANSFORMS = {
 
 # how a transformed series is named on the "what changed" slide
 HOW_NAMES = {"yoy": "one-year change", "ann3": "3-month pace", "diff": "monthly change", "diff_avg3": "3-month average change",
-             "avg3": "3-month average", "sum12": "12-month total", "monthly_yoy": "one-year change"}
+             "avg3": "3-month average", "contrib12": "contribution to one-year change", "sum12": "12-month total", "monthly_yoy": "one-year change"}
 
 
 @dataclass
@@ -51,21 +51,30 @@ def load_keys(root):
     return {k: v for k in KEYS if (v := found.get(k) or os.environ.get(k))}
 
 
+def _same_periods(other, s, freq):
+    """Another series on the dates of `s`; blank where it has no value for the same period."""
+    return (to_monthly(other) if freq == "M" else other).reindex(s.index)
+
+
 def make_line(spec, results):
     """(values, frequency, untransformed values), or None when a series it needs is unavailable."""
-    got = [results[id] for id in (spec.series, spec.less, spec.against, spec.after) if id]
+    got = [results[id] for id in [*spec.drawn_from(), *([spec.after] if spec.after else [])]]
     if any(r.data is None for r in got):
         return None
     raw, freq = got[0].data, got[0].freq
     if not raw.notna().any():
         return None
     base = returns.relative(raw, results[spec.against].data) if spec.against else raw
+    if spec.less:
+        base = base - _same_periods(results[spec.less].data, base, freq)
+    if spec.over:
+        base = base / _same_periods(results[spec.over].data, base, freq) * 100
     if not base.notna().any():
         return None
-    s, freq = TRANSFORMS[spec.how](base, freq)
-    if spec.less:
-        other = results[spec.less]
-        s = s - (to_monthly(other.data) if freq == "M" else other.data).reindex(s.index)
+    if spec.how == "contrib12":
+        s = (regular(base, freq) - before(base, freq, 12)) / before(results[spec.of].data, freq, 12).reindex(regular(base, freq).index) * 100
+    else:
+        s, freq = TRANSFORMS[spec.how](base, freq)
     if spec.after:
         s = s[s.index > results[spec.after].data.dropna().index[-1]]
     s = s * spec.scale
@@ -156,7 +165,7 @@ def _between(s):
 def make_chart(chart, cfg, results, today):
     """(figure, lines by name, problems). A line that is missing is named; a chart with no lines says so."""
     specs = config.chart_lines(chart)
-    ids = list(dict.fromkeys(id for v in specs.values() for id in (v.series, v.less, v.against) if id))
+    ids = list(dict.fromkeys(id for v in specs.values() for id in v.drawn_from()))
     source = source_text([cfg.series[i] for i in ids])
     if chart.custom:
         ready = chart.custom in PARTIAL or all(results[i].data is not None for i in ids)
@@ -202,7 +211,7 @@ def make_slide(spec, cfg, results, today):
     if spec.charts and len(spec.charts) > 1:  # the first chart's first line leads
         order = [n for c in spec.charts for n in config.chart_lines(c) if n in lines]
         lines = {n: lines[n] for n in dict.fromkeys([*order, *lines])}
-    problems += [b for b in _problems(dict.fromkeys(v.series for v in spec.facts.values()), cfg, results, today) if b not in problems]
+    problems += [b for b in _problems(dict.fromkeys(id for v in spec.facts.values() for id in v.drawn_from()), cfg, results, today) if b not in problems]
     for name, v in spec.facts.items():
         if line := make_line(v, results):
             lines[name] = (line[0], line[1], v.fmt or ",.1f")
@@ -341,7 +350,7 @@ def measures(cfg):
             for v in config.chart_lines(chart).values():
                 if chart.custom or v.after or rewritten(cfg, v.series) or v.how == "year_end" or v.series in found:
                     continue
-                name = cfg.series[v.series].title + (f", {HOW_NAMES[v.how]}" if v.how in HOW_NAMES else "") + (f" less {cfg.series[v.less].title}" if v.less else "")
+                name = cfg.series[v.series].title + (f", {HOW_NAMES[v.how]}" if v.how in HOW_NAMES else "") + (f" less {cfg.series[v.less].title}" if v.less else "") + (f", share of {cfg.series[v.over].title}" if v.over else "")
                 found[v.series] = Measure(name, names[slide.section], slide.id, v, v.fmt or chart.fmt, _unit(chart.units, spell_out=True), v.how == "level" and "percent" not in chart.units)
     return found
 
