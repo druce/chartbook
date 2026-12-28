@@ -150,6 +150,8 @@ def _fact(field, arg, line, lines):
         return "fell" if shown(last) < 0 else "rose"
     if field == "added":
         return "subtracted" if shown(last) < 0 else "added"
+    if field == "to":  # goes with added
+        return "from" if shown(last) < 0 else "to"
     if field == "vs":
         other = shown(lines[arg][0].dropna().iloc[-1]) if arg in lines else float(arg)
         return "level with" if shown(last) == other else "above" if shown(last) > other else "below"
@@ -173,7 +175,7 @@ def _fact(field, arg, line, lines):
 def takeaway(template, s, freq="M", fmt=",.1f", first=None):
     """Fill a sentence from the data. `{last}` reads the main line (`first`), `{Name.last}` a named one.
 
-    Fields: last, size (no sign), when, rose, added, move, pct and ago (with :3m or :1y), vs:number or vs:line name.
+    Fields: last, size (no sign), when, rose, added, to, move, pct and ago (with :3m or :1y), vs:number or vs:line name.
     """
     lines = s if isinstance(s, dict) else {"": (s, freq, fmt)}
     main = next(iter(lines), "") if first is None else first
@@ -197,5 +199,5 @@ def sentence(template, lines, first=None):
             said.append(takeaway(clause, lines, first=first))
         except ValueError:
             continue  # its series is missing; the rest still holds
-    text = "; ".join(said)
+    text = re.sub(r"(?<![\d.,])0,000", "0", "; ".join(said))  # a figure in thousands that is nil
     return text[0].upper() + text[1:] if text else None

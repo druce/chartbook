@@ -161,3 +161,8 @@ def test_claude_gets_each_funds_returns(everything):
 
 def test_names_read_naturally_inside_a_sentence():
     assert [returns.inside(n) for n in ("Energy", "Health care", "S&P 500", "Nasdaq 100", "Dow industrials")] == ["energy", "health care", "the S&P 500", "the Nasdaq 100", "the Dow industrials"]
+
+
+def test_a_bar_that_rounds_to_zero_has_no_minus_sign():
+    fig = charts.build("T", charts.Panel({"Jobs": pd.Series({"Mining": -0.3, "Factories": 12.0})}, "ranked", "thousands", fmt=",.0f"), source="S", asof="Nov 2026")
+    assert list(fig.data[0].text) == ["0", "12"]

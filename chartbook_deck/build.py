@@ -172,6 +172,9 @@ def make_chart(chart, cfg, results, today):
         panel, lines, asof = CUSTOM[chart.custom](chart, cfg, results, today) if ready else (None, {}, "")
     else:
         lines = {name: line for name, v in specs.items() if (line := make_line(v, results))}
+        if chart.kind == "ranked" and lines:  # bars compare one period, so a line without a value for the newest is left out
+            newest = max(s.last_valid_index() for s, *_ in lines.values())
+            lines = {n: line for n, line in lines.items() if line[0].last_valid_index() == newest}
     gone = [n for n in specs if n not in lines] if chart.custom in PARTIAL else [] if chart.custom else [n for n in specs if n not in lines and not (specs[n].after and results[specs[n].series].data is not None)]
     problems = _problems(ids, cfg, results, today) + [(f"{n} unavailable",) * 2 for n in gone]
     if not lines or (chart.kind == "stacked" and gone):
@@ -179,6 +182,10 @@ def make_chart(chart, cfg, results, today):
     if chart.custom:
         name = chart.title.replace("{ytd}", returns.ytd_label(max(s.index[-1] for s, *_ in lines.values()), today))
         return charts.build(name, panel, source, asof, tag=problems[0][0] if problems else None, note=chart.note), lines, problems
+
+    if chart.kind == "ranked":
+        panel = charts.Panel({chart.title: pd.Series({n: s.dropna().iloc[-1] for n, (s, *_) in lines.items()})}, "ranked", chart.units, fmt=chart.fmt)
+        return charts.build(chart.title, panel, source, asof_text(lines), tag=problems[0][0] if problems else None, note=chart.note), lines, problems
 
     start = pd.Timestamp(START)
     if chart.years:
@@ -228,12 +235,23 @@ def make_slide(spec, cfg, results, today):
         stats = [[f"{name}, latest" if len(spec.charts[0].lines) > 1 else "Latest", f"{{{name}.last}}{unit}"],
                  ["3 months earlier", f"{{{name}.ago:3m}}{unit}"], ["1 year earlier", f"{{{name}.ago:1y}}{unit}"]]
     filled = [(say(label, label), say(value, "")) for label, value in stats or []]
-    headline = say(spec.takeaway, f"{spec.title}{MISSING}")
+    template = spec.takeaway
+    if spec.charts and spec.charts[0].kind == "ranked":  # {most} and {least} name the longest and shortest bars
+        values = {n: lines[n][0].dropna().iloc[-1] for n in spec.charts[0].lines if n in lines}
+        if values:
+            for word, name in (("most", max(values, key=values.get)), ("least", min(values, key=values.get))):
+                template = template.replace(f"{{{word}}}", returns.inside(name)).replace(f"{{{word}.", f"{{{name}.")
+    headline = say(template, f"{spec.title}{MISSING}")
     if spec.charts and spec.charts[0].custom == "ranked_returns":
         headline = _ranked_sentence(spec.charts[0], results, today) or f"{spec.title}{MISSING}"
     return page.Slide(spec.id, spec.section, spec.title, headline,
                       [(a, b) for a, b in filled if b.strip("%")], figures, tag_text(problems), problems=problems,
                       lead_missing=bool(spec.charts) and not spec.charts[0].custom and first not in lines)
+
+
+def _inside(title):
+    """A title in the middle of a phrase; GDP and other initials stay as they are."""
+    return title if title[1:2].isupper() else title[0].lower() + title[1:]
 
 
 def _capital(text):
@@ -350,7 +368,8 @@ def measures(cfg):
             for v in config.chart_lines(chart).values():
                 if chart.custom or v.after or rewritten(cfg, v.series) or v.how == "year_end" or v.series in found:
                     continue
-                name = cfg.series[v.series].title + (f", {HOW_NAMES[v.how]}" if v.how in HOW_NAMES else "") + (f" less {cfg.series[v.less].title}" if v.less else "") + (f", share of {cfg.series[v.over].title}" if v.over else "")
+                name = (cfg.series[v.series].title + (f" less {_inside(cfg.series[v.less].title)}" if v.less else "")
+                        + (f", percent of {_inside(cfg.series[v.over].title)}" if v.over else "") + (f", {HOW_NAMES[v.how]}" if v.how in HOW_NAMES else ""))
                 found[v.series] = Measure(name, names[slide.section], slide.id, v, v.fmt or chart.fmt, _unit(chart.units, spell_out=True), v.how == "level" and "percent" not in chart.units)
     return found
 

@@ -192,3 +192,13 @@ def test_clauses_that_cannot_be_filled_are_dropped():
     lines = {"A": (monthly([1.0]), "M", ",.1f")}
     assert changes.sentence("Growth is {G.last}%; inflation is {A.last}%; jobs {J.last}", lines) == "Inflation is 1.0%"
     assert changes.sentence("Growth is {G.last}%", lines) is None
+
+
+def test_points_are_added_to_growth_and_subtracted_from_it():
+    say = lambda v: changes.takeaway("{added} {size} points {to} growth", pd.Series([v], index=[pd.Timestamp("2026-07-01")]), "Q")
+    assert say(0.4) == "added 0.4 points to growth" and say(-0.6) == "subtracted 0.6 points from growth"
+
+
+def test_no_change_in_thousands_reads_as_zero():
+    lines = {"All": (pd.Series([0.2], index=[pd.Timestamp("2026-07-01")]), "M", ",.0f")}
+    assert changes.sentence("Payrolls {All.rose} by {All.size},000", lines).endswith(" by 0")

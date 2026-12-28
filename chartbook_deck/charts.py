@@ -254,7 +254,7 @@ def _ranked(title, panel, source, asof, tag, note):
     low, high = min(values.min(), 0), max(values.max(), 0)
     room = (high - low or 1) * 0.17  # for the value beyond each bar
     fig = go.Figure(go.Bar(name=name, x=values.to_numpy(), y=list(values.index), orientation="h", marker=dict(color=BLUE), hoverinfo="skip",
-                           text=[format(v, panel.fmt).replace("-", "\u2212") for v in values], textposition="outside", textfont=dict(size=13, color=INK), cliponaxis=False))
+                           text=[format(v, "z" + panel.fmt if "z" not in panel.fmt else panel.fmt).replace("-", "\u2212") for v in values], textposition="outside", textfont=dict(size=13, color=INK), cliponaxis=False))
     left = 7 * max(map(len, values.index)) + 16
     fig.update_xaxes(range=[low - room if low else 0, high + room if high else 0], showticklabels=False, showgrid=False, zeroline=True, zerolinecolor=AXIS)
     fig.update_yaxes(tickfont=dict(size=13, color=INK), ticks="outside", ticklen=6, tickcolor="rgba(0,0,0,0)", showgrid=False)

@@ -1,6 +1,7 @@
 import html as html_module
 import json
 import re
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import pytest
 import yaml
 
 from chartbook_deck import build, config
+from chartbook_deck.config import SeriesSpec
 from chartbook_deck.sources import Result
 from spec_series import FREQ, SPEC
 
@@ -324,7 +326,7 @@ def test_a_missing_main_series_is_never_replaced_by_another(run, series, slide, 
 
 def test_every_headline_without_its_first_series(everything):
     for s in CONFIG.slides:
-        if s.charts and "{" in s.takeaway and not s.charts[0].custom:
+        if s.charts and "{" in s.takeaway and not s.charts[0].custom and s.charts[0].kind != "ranked":
             first = next(iter(s.charts[0].lines.values())).series
             built = build.make_slide(s, CONFIG, {**everything, first: DOWN}, TODAY)
             full = build.make_slide(s, CONFIG, everything, TODAY)
@@ -524,3 +526,29 @@ def test_contributions_need_a_total(tmp_path):
 def test_section_has_its_charts(name):
     drawn = {id for s in CONFIG.slides if s.section == name for group in [s.facts, *map(config.chart_lines, s.charts)] for v in group.values() for id in v.drawn_from() + [v.after] if id}
     assert SPEC[name] - drawn == set()
+
+
+JOBS = config.ChartSpec("Jobs by sector", "thousands", {n: config.LineSpec(n) for n in ("Mining", "Health care", "Factories")}, kind="ranked", fmt=",.0f")
+
+
+def test_lines_can_be_ranked_at_their_latest_month():
+    r = results("M", **{"Mining": [5] * 30 + [2], "Health care": [1] * 30 + [60], "Factories": [9] * 30 + [-7]})
+    cfg = replace(CONFIG, series={n: SeriesSpec(n, "fred", n, "Thousands", {}, "BLS") for n in r})
+    fig, lines, problems = build.make_chart(JOBS, cfg, r, TODAY)
+    assert list(fig.data[0].y) == ["Factories", "Mining", "Health care"] and list(fig.data[0].text) == ["\u22127", "2", "60"] and not problems
+    assert "Nov 2026" in " ".join(a.text for a in fig.layout.annotations)
+    r["Factories"].data.iloc[-1] = np.nan  # last month's bar would be from another month
+    fig, lines, problems = build.make_chart(JOBS, cfg, r, TODAY)
+    assert "Factories" not in fig.data[0].y and "Factories" not in lines and ("Factories unavailable",) * 2 in problems
+
+
+def test_a_sentence_names_the_highest_and_lowest_bars():
+    r = results("M", **{"Mining": [5, 2], "Health care": [1, 60], "Factories": [9, -7]})
+    cfg = replace(CONFIG, series={n: SeriesSpec(n, "fred", n, "Thousands", {}, "BLS") for n in r})
+    spec = config.SlideSpec("x", "labor", "Jobs", takeaway="{most} {most.added} {most.size},000 jobs; {least} {least.added} {least.size},000", charts=[JOBS])
+    assert build.make_slide(spec, cfg, r, TODAY).takeaway == "Health care added 60,000 jobs; factories subtracted 7,000"
+
+
+def test_a_difference_is_named_in_the_order_it_is_computed():
+    deck = replace(CONFIG, slides=[config.SlideSpec("x", "trade", "T", "", charts=[config.ChartSpec("T", "billions", {"China": config.LineSpec("EXPCH", less="IMPCH", how="sum12")})])])
+    assert build.measures(deck)["EXPCH"].name == "Goods exports to China less goods imports from China, 12-month total"
