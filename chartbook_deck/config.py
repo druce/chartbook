@@ -1,5 +1,5 @@
 """Load deck.yaml: which series exist, and which slides show them."""
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field, fields, replace
 from pathlib import Path
 
 import yaml
@@ -163,6 +163,19 @@ def used(config):
     lines = [v for s in config.slides for group in [s.facts, *map(chart_lines, s.charts)] for v in group.values()]
     listed = {id for s in config.slides for rows in s.groups.values() for id in rows.values()}
     return listed | {id for v in lines for id in [*v.drawn_from(), *([v.after] if v.after else [])]}
+
+
+def public(config):
+    """The deck without series marked `private`, whose owners do not allow republishing."""
+    private = {id for id, s in config.series.items() if s.params.get("private")}
+    keep = lambda lines: {name: v for name, v in lines.items() if not private & {*v.drawn_from(), v.after}}
+    slides = []
+    for s in config.slides:
+        charts = [replace(c, lines=keep(c.lines), total=c.total and keep({"": c.total}).get("")) for c in s.charts]
+        groups = {group: {name: id for name, id in rows.items() if id not in private} for group, rows in s.groups.items()}
+        slides.append(replace(s, charts=[c for c in charts if c.lines], facts=keep(s.facts), groups=groups))
+    _check_sections(config.sections, slides)
+    return Config({id: s for id, s in config.series.items() if id not in private}, slides, config.sections)
 
 
 def undeclared(config):

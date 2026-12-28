@@ -583,3 +583,32 @@ def test_measures_new_to_the_deck_are_not_moves(everything):
     assert not {known["NFIB"].name, known["EXPCH"].name} & {m["name"] for m in slide.table["moves"]}
     assert slide.table["total"] == len([id for id, m in known.items() if not {"NFIB", "IMPCH"} & set(m.line.drawn_from())])
     assert [name for name, *_ in slide.table["sections"]] == [*(s.name for s in CONFIG.sections), "Overview"] and all("section-" not in m["slide"] for m in slide.table["moves"])
+
+
+# the public copy
+
+def test_private_series_are_only_in_the_local_deck(run):
+    report = run()
+    local, public = report.html.read_text(), (report.html.parent / "public.html").read_text()
+    for words in ("ICE BofA", "MOVE index", "igh-yield bonds pay", "Bond volatility index"):
+        assert words in local and words not in public, words
+    assert "igh yield" not in public and "bond volatility" not in public.lower()
+    ids = lambda html: re.findall(r'<section id="([^"]+)"', html)
+    assert ids(public) == ids(local)
+
+
+def test_private_series_never_reach_claude(everything):
+    from chartbook_deck import commentary
+    cfg = config.public(CONFIG)
+    assert {"BAMLH0A0HYM2", "MOVE"} == {id for id, s in CONFIG.series.items() if s.params.get("private")}
+    assert not {"BAMLH0A0HYM2", "MOVE"} & config.used(cfg) and {"BAMLH0A0HYM2", "MOVE"} <= config.used(CONFIG)
+    measures = " ".join(f.measure for f in commentary.facts("fed", cfg, everything, TODAY)).lower()
+    assert "high yield" not in measures and "volatility" not in measures and "baa" in measures
+
+
+def test_claude_is_given_the_public_facts(run, monkeypatch):
+    from chartbook_deck import commentary
+    asked = {}
+    monkeypatch.setattr(commentary, "write", lambda facts, *a: asked.update(facts) or ({}, None))
+    run(write=True)
+    assert not [f for rows in asked.values() for f in rows if "high yield" in f.measure.lower() or "volatility index" in f.measure.lower()]

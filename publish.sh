@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Publish output/chartbook.html to GitHub Pages: https://druce.ai/chartbook/
+# Publish output/public.html to GitHub Pages: https://druce.ai/chartbook/
+# It is the deck without the series marked `private: true` in deck.yaml.
 # The gh-pages branch holds one commit with index.html and .nojekyll, and each run replaces it.
 # Your branch, index and working files are not touched.
 set -euo pipefail
 cd "$(dirname "$0")"
-page=output/chartbook.html
+page=output/public.html
 
 if [ ! -f "$page" ]; then
   echo "No $page: run the notebook first." >&2

@@ -24,7 +24,9 @@ indicators.yaml has a list of indicators to download from those services.
 
 **Mark a review:** when you finish reading, run the notebook's last cell with its comment removed. Slide 2 then shows what moved since that day, however often you refresh in between. Until you mark one, it compares with three months ago.
 
-**Publish:** after a refresh, run `./publish.sh`. It puts `output/chartbook.html` on the web at <https://druce.ai/chartbook/>, through the `gh-pages` branch, which holds only that page and is replaced each time. It first searches the page for your keys, your email address and local file paths, and publishes nothing if it finds any. The page is public, including the text on the title pages.
+**Publish:** after a refresh, run `./publish.sh`. It puts `output/public.html` on the web at <https://druce.ai/chartbook/>, through the `gh-pages` branch, which holds only that page and is replaced each time. It first searches the page for your keys, your email address and local file paths, and publishes nothing if it finds any. The page is public, including the text on the title pages.
+
+Every refresh writes `output/public.html` beside your own `output/chartbook.html`. It leaves out series marked `private: true` in `deck.yaml`: the high-yield spread and the bond volatility index, because ICE does not allow republishing its data without written permission. Claude is not given those series either, so its text never mentions them.
 
 **Add a chart:** edit [deck.yaml](deck.yaml). Sections are listed near the top, each with three charts for its title page. Add the series, then a chart on a slide:
 
