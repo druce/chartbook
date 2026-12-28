@@ -15,6 +15,7 @@ from chartbook_deck.sources import Result
 ROOT = Path(__file__).parents[2]
 TODAY = date(2026, 12, 26)
 CONFIG = config.load(ROOT / "deck.yaml")
+PAGES = len(CONFIG.slides) + len(CONFIG.sections) + 1  # and the contents page
 KEYS = {"FRED_API_KEY": "SECRET123fred", "FMP_API_KEY": "SECRET456fmp"}
 
 DAILY = ("DGS DFII DFF DFEDTAR DTB3 SOFR T10Y T5Y BAA10Y BAML DCOIL SPX VIX GOLD BITCOIN DTWEX TREASURY").split()
@@ -59,6 +60,9 @@ def run(everything, tmp_path, monkeypatch):
         if only:  # just the slides a test looks at; building all of them takes over a second
             deck = yaml.safe_load((ROOT / "deck.yaml").read_text())
             deck["slides"] = [s for s in deck["slides"] if s["id"] in only]
+            deck["sections"] = [x for x in deck["sections"] if any(s["section"] == x["id"] for s in deck["slides"])]
+            for x in deck["sections"]:
+                x["charts"] = [f'{next(s["id"] for s in deck["slides"] if s["section"] == x["id"])}/1'] * 3
             (tmp_path / "deck.yaml").write_text(yaml.safe_dump(deck, sort_keys=False))
         monkeypatch.setattr(build.sources, "fetch_all", lambda *a, **k: {**everything, **replaced})
         return build.run(tmp_path, today=today, images=images)
@@ -66,14 +70,19 @@ def run(everything, tmp_path, monkeypatch):
     return go
 
 
+def slide_spec(id):
+    return next(s for s in CONFIG.slides if s.id == id)
+
+
 def section(html, id):
     return re.search(rf'<section id="slide-{id}".*?</section>', html, re.S)[0]
 
 
-def test_main_slides_match_the_spec():
-    slides = [s for s in CONFIG.slides if s.section != "Appendix"]
-    assert len(slides) == 32
-    assert list(dict.fromkeys(s.section for s in slides)) == ["Overview", "Growth", "Inflation", "Labor", "Consumer and housing", "Fed and markets"]
+def test_sections_match_the_spec():
+    assert [s.name for s in CONFIG.sections] == [
+        "Growth", "Consumer spending", "Income and household finances", "Business investment and profits", "Housing", "Government",
+        "Trade and the dollar", "Labor", "Prices", "Fed, bonds and credit", "Stocks and other assets", "Surveys and leading indicators"]
+    assert all(1 <= len(s.charts) <= 4 for s in CONFIG.slides if s.section != "overview" )
 
 
 def test_every_slide_series_is_declared():
@@ -88,7 +97,7 @@ def test_slide_ids_are_unique():
 def test_whole_deck_builds(run):
     report = run()
     html = report.html.read_text()
-    assert html.count("<section") == len(CONFIG.slides) and "data unavailable" not in html
+    assert html.count("<section") == PAGES and "data unavailable" not in html
     assert not re.search(r"\bnan\b", " ".join(re.findall(r"<h1>.*?</h1>|<dd>.*?</dd>", html)))
     assert set(report.health["status"]) == {"ok"} and report.seconds > 0
 
@@ -103,13 +112,13 @@ def test_first_series_is_blue_on_every_chart(everything):
 def test_unavailable_source_still_builds(run):
     down = Result(None, error="ConnectionError: down")
     html = run(SHILLER_PE=down, SP500_EARNINGS_YIELD=down).html.read_text()
-    assert html.count("<section") == len(CONFIG.slides)
+    assert html.count("<section") == PAGES
     assert "data unavailable" in section(html, "stocks") and "data unavailable" not in section(html, "core-pce")
 
 
 def test_everything_down_still_builds(run):
     report = run(**{k: Result(None, error="ConnectionError: down") for k in CONFIG.series})
-    assert report.html.read_text().count("<section") == len(CONFIG.slides)
+    assert report.html.read_text().count("<section") == PAGES
     assert set(report.health["status"]) == {"unavailable"}
 
 
@@ -159,7 +168,7 @@ def test_dates_are_given_per_line_when_they_differ():
 
 
 def test_lines_start_in_1990(everything):
-    fig = build.make_chart(CONFIG.slides[8].charts[0], CONFIG, everything, TODAY)[0]
+    fig = build.make_chart(slide_spec("core-pce").charts[0], CONFIG, everything, TODAY)[0]
     assert pd.Timestamp(fig.data[0].x[0]) == pd.Timestamp("1990-01-01")
 
 
@@ -226,9 +235,8 @@ def test_moves_show_before_and_after_and_link_to_their_slide(run, everything):
     html = section(run(UNRATE=Result(jump, "M", TODAY)).html.read_text(), "changes")
     row = next(r for r in re.findall(r"<tr>.*?</tr>", html, re.S) if "Unemployment rate" in r)
     before, after = f"{jump['2026-09-01']:.1f}", f"{jump.iloc[-1]:.1f}"
-    number = [s.id for s in CONFIG.slides].index("unemployment") + 1
-    assert before in row and after in row and f'href="#{number}"' in row
-    assert html.index("Unemployment rate") == min(html.index(t) for t in re.findall(r'<a href="#\d+">(.*?)</a>', html))
+    assert before in row and after in row and 'href="#unemployment"' in row
+    assert html.index("Unemployment rate") == min(html.index(t) for t in re.findall(r'<a href="#[\w-]+">(.*?)</a>', html))
     assert len(re.findall(r"<tr>", html.split("</table>")[0])) <= 9  # a heading and at most eight moves
 
 
@@ -279,17 +287,12 @@ def test_every_declared_series_is_used():
     assert set(CONFIG.series) - config.used(CONFIG) - {"USREC"} == set()
 
 
-def test_appendix_has_at_most_four_charts_per_slide():
-    sizes = [len(s.charts) for s in CONFIG.slides if s.section == "Appendix"]
-    assert sizes and max(sizes) <= 4 and min(sizes) >= 1
-
-
 def test_every_chart_has_an_image(run, tmp_path, monkeypatch):
     saved = {}
     monkeypatch.setattr(build.page, "export_images", lambda figures, out: saved.update(figures))
     html = run(images=True).html.read_text()
     buttons = re.findall(r'class="save" data-name="([^"]+)"', html)
-    assert set(saved) == set(buttons) and len(buttons) == sum(len(s.charts) for s in CONFIG.slides) == len(set(buttons))
+    assert set(saved) == set(buttons) and len(saved) == sum(len(s.charts) for s in CONFIG.slides)  # title pages repeat charts, not images
 
 
 def test_failed_images_do_not_cost_the_deck_or_the_health_report(run, monkeypatch):
@@ -390,3 +393,86 @@ def test_force_reaches_the_downloads(run, tmp_path, everything, monkeypatch, for
     monkeypatch.setattr(build.sources, "fetch_all", lambda *a, **k: asked.update(k) or everything)
     build.run(tmp_path, today=TODAY, images=False, force=force)
     assert asked["force"] is force
+
+
+# sections, title pages and contents
+
+def deck_with(tmp_path, change):
+    deck = yaml.safe_load((ROOT / "deck.yaml").read_text())
+    change(deck)
+    (tmp_path / "changed.yaml").write_text(yaml.safe_dump(deck, sort_keys=False))
+    return tmp_path / "changed.yaml"
+
+
+@pytest.mark.parametrize("change,culprit", [
+    (lambda d: d["slides"][5].update(section="nowhere"), "nowhere"),
+    (lambda d: d.update(slides=[s for s in d["slides"] if s["section"] != "labor"]), "labor"),
+    (lambda d: d["sections"][0]["charts"].__setitem__(1, "gdp/9"), "gdp/9"),
+    (lambda d: d["sections"][0]["charts"].__setitem__(1, "nothing/1"), "nothing/1"),
+    (lambda d: d["sections"][0]["charts"].pop(), "growth"),
+    (lambda d: d["sections"][0].update(short="A very long label"), "A very long label")])
+def test_a_mistake_in_the_sections_is_named(tmp_path, change, culprit):
+    with pytest.raises(ValueError, match=re.escape(culprit)):
+        config.load(deck_with(tmp_path, change))
+
+
+@pytest.fixture
+def pages(run, monkeypatch):
+    """The slides handed to the page, by id."""
+    def go(**kwargs):
+        seen, real = {}, build.page.render
+        monkeypatch.setattr(build.page, "render", lambda slides, *a, **k: seen.update({s.id: s for s in slides}) or real(slides, *a, **k))
+        run(**kwargs)
+        return seen
+    return go
+
+
+def test_every_section_opens_with_a_title_page(pages):
+    slides = list(pages().values())
+    for spec in CONFIG.sections:
+        mine = [s for s in slides if s.section == spec.id]
+        first, others = mine[0], mine[1:]
+        assert first.kind == "title" and len(first.figures) == 3 and all(s.kind == "charts" for s in others)
+        assert first.links == [(s.title, s.id) for s in others] and first.text.by == "computed"
+        assert first.text.headline and all(target in {s.id for s in others} for _, target in first.text.bullets)
+
+
+def test_text_is_dated_by_the_download_not_by_the_build(pages, everything):
+    old = {k: Result(r.data, r.freq, date(2026, 12, 20)) for k, r in everything.items()}
+    assert pages(**old)["section-labor"].text.asof == "Dec 20, 2026"
+
+
+def test_summary_uses_the_title_layout(pages):
+    first = next(iter(pages().values()))
+    assert (first.id, first.kind, len(first.figures)) == ("indicators", "title", 6) and len(first.text.bullets) >= 3
+
+
+def test_contents_lists_every_section_in_order(run):
+    html = html_module.unescape(section(run().html.read_text(), "contents"))
+    assert re.findall(r'href="#([^"]+)"', html) == [f"section-{s.id}" for s in CONFIG.sections]
+    assert all(s.name in html and s.about in html for s in CONFIG.sections)
+
+
+@pytest.mark.parametrize("spec", CONFIG.sections, ids=lambda s: s.id)
+def test_a_title_page_without_its_main_series_says_so(everything, spec):
+    lead = next(s for s in CONFIG.slides if s.section == spec.id)
+    main = next(iter(lead.charts[0].lines))
+    down = {**everything, lead.charts[0].lines[main].series: DOWN}
+    slides = [build.make_slide(s, CONFIG, down, TODAY) for s in CONFIG.slides if s.section == spec.id]
+    title = build.title_page(spec, slides, build.computed_commentary(spec, slides, TODAY))
+    assert f"{main} unavailable" in title.tag
+    assert title.text.headline == f"{lead.title}: data unavailable" and not re.search(r"\d", title.text.headline.replace(lead.title, ""))
+    assert not any("data unavailable" in text for text, _ in title.text.bullets)
+
+
+def test_a_stale_main_series_is_tagged_on_the_title_page(pages, everything):
+    old = Result(everything["PAYEMS"].data[:"2026-04-01"], "M", TODAY)
+    assert "Stale: Payrolls" in pages(PAYEMS=old)["section-labor"].tag
+
+
+def test_links_survive_an_inserted_slide(run, tmp_path):
+    before = section(run().html.read_text(), "section-prices")
+    deck = yaml.safe_load((tmp_path / "deck.yaml").read_text())
+    deck["slides"].insert(4, {**deck["slides"][4], "id": "inserted"})
+    (tmp_path / "deck.yaml").write_text(yaml.safe_dump(deck, sort_keys=False))
+    assert re.findall(r'href="([^"]+)"', section(run().html.read_text(), "section-prices")) == re.findall(r'href="([^"]+)"', before)

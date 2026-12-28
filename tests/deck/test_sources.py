@@ -249,9 +249,10 @@ def test_config_loads_series_and_slides(tmp_path):
 series:
   PCEPILFE: {title: Core PCE prices, publisher: BEA}
   EHS: {source: fmp_calendar, title: Existing home sales, publisher: NAR via FMP, event: Existing Home Sales}
+sections: []
 slides:
   - id: pce
-    section: Inflation
+    section: overview
     title: PCE inflation
     takeaway: "Core PCE inflation is {last}%"
     charts:

@@ -9,10 +9,14 @@ import pandas as pd
 from dotenv import dotenv_values
 
 from . import changes, charts, checks, config, page, sources
+from .commentary import Commentary
 from .transforms import annualized, diff, growth, regular, rolling_mean, rolling_sum, to_monthly
 
 START = "1990-01-01"
 KEYS = ("FRED_API_KEY", "FMP_API_KEY")
+MISSING = ": data unavailable"
+SUMMARY = "indicators"  # the opening slide
+SUMMARY_SLIDES = ["recession-watch", "real-spending", "long-rates", "stocks"]  # behind its bullets when Claude does not write them
 CURVE_TENORS = ["1 Mo", "2 Mo", "3 Mo", "6 Mo", "1 Yr", "2 Yr", "3 Yr", "5 Yr", "7 Yr", "10 Yr", "20 Yr", "30 Yr"]
 
 TRANSFORMS = {
@@ -200,16 +204,53 @@ def make_slide(spec, cfg, results, today):
         stats = [[f"{name}, latest" if len(spec.charts[0].lines) > 1 else "Latest", f"{{{name}.last}}{unit}"],
                  ["3 months earlier", f"{{{name}.ago:3m}}{unit}"], ["1 year earlier", f"{{{name}.ago:1y}}{unit}"]]
     filled = [(say(label, label), say(value, "")) for label, value in stats or []]
-    tag = "; ".join(text for _, text in problems[:2]) + (f"; {len(problems) - 2} more" if len(problems) > 2 else "")
-    return page.Slide(spec.id, spec.section, spec.title, say(spec.takeaway, f"{spec.title}: data unavailable"),
-                      [(a, b) for a, b in filled if b.strip("%")], figures, tag or None)
+    return page.Slide(spec.id, spec.section, spec.title, say(spec.takeaway, f"{spec.title}{MISSING}"),
+                      [(a, b) for a, b in filled if b.strip("%")], figures, tag_text(problems), problems=problems,
+                      lead_missing=bool(spec.charts) and not spec.charts[0].custom and first not in lines)
+
+
+def tag_text(problems):
+    return "; ".join(text for _, text in problems[:2]) + (f"; {len(problems) - 2} more" if len(problems) > 2 else "") or None
+
+
+def computed_commentary(section, slides, downloaded):
+    """The first slide's sentence as the headline and the next four as bullets."""
+    lead, *others = slides
+    said = [s for s in others if not s.takeaway.endswith(MISSING)]
+    return Commentary(f"{lead.title}{MISSING}" if lead.lead_missing else lead.takeaway, [(s.takeaway, s.id) for s in said[:4]], "computed", checks.day_name(downloaded))
+
+
+def title_page(section, slides, text):
+    """A section's first page: its text, three of its charts, and links to its slides."""
+    by_id = {s.id: s for s in slides}
+    picks = [(by_id[id], int(n)) for id, n in (c.split("/") for c in section.charts)]
+    problems = list(dict.fromkeys(p for s in [slides[0], *(s for s, _ in picks)] for p in s.problems))
+    return page.Slide(f"section-{section.id}", section.id, section.name, text.headline, figures=[s.figures[n - 1] for s, n in picks],
+                      images=[f"{s.id}-{n}" for s, n in picks], tag=tag_text(problems), problems=problems,
+                      kind="title", text=text, links=[(s.title, s.id) for s in slides])
+
+
+def arrange(cfg, slides, texts):
+    """The deck in reading order: opening, contents, then each section behind its title page."""
+    opening = [s for s in slides if s.section == config.OVERVIEW]
+    contents = page.Slide("contents", config.OVERVIEW, "Contents", "Contents", kind="contents")
+    contents.table = dict(rows=[(s.name, s.about, f"section-{s.id}") for s in cfg.sections])
+    for s in opening:
+        if s.id == SUMMARY:
+            s.kind, s.text = "title", texts[config.OVERVIEW]
+            s.links = [(o.title, o.id) for o in [*opening, contents] if o is not s]
+    deck = [*opening, contents]
+    for section in cfg.sections:
+        mine = [s for s in slides if s.section == section.id]
+        deck += [title_page(section, mine, texts[section.id]), *mine]
+    return deck
 
 
 @dataclass
 class Measure:
     name: str
     section: str
-    slide: int
+    slide: str
     line: config.LineSpec
     fmt: str
     unit: str
@@ -228,22 +269,27 @@ def _unit(units, spell_out=False):
 
 
 def measures(cfg):
-    """One entry per series drawn on a main slide, linked to the slide about it rather than to the overview."""
+    """One entry per series drawn on a slide, linked to the slide about it rather than to the overview."""
     found = {}
-    main = [(n, s) for n, s in enumerate(cfg.slides, 1) if s.section != "Appendix"]
-    for n, slide in sorted(main, key=lambda m: m[1].section == "Overview"):
+    names = {s.id: s.name for s in cfg.sections} | {config.OVERVIEW: "Overview"}
+    for slide in sorted(cfg.slides, key=lambda s: s.section == config.OVERVIEW):
         for chart in slide.charts:
             for v in config.chart_lines(chart).values():
                 if chart.custom or v.after or v.how == "year_end" or v.series in found:
                     continue
                 name = cfg.series[v.series].title + (f", {HOW_NAMES[v.how]}" if v.how in HOW_NAMES else "") + (f" less {cfg.series[v.less].title}" if v.less else "")
-                found[v.series] = Measure(name, slide.section, n, v, v.fmt or chart.fmt, _unit(chart.units, spell_out=True), v.how == "level" and "percent" not in chart.units)
+                found[v.series] = Measure(name, names[slide.section], slide.id, v, v.fmt or chart.fmt, _unit(chart.units, spell_out=True), v.how == "level" and "percent" not in chart.units)
     return found
+
+
+def _whole_months(s, freq):
+    """A snapshot starts mid-month, and the average of part of a month would look like a revision."""
+    return s if s is None or s.empty or freq not in ("D", "W") else s[s.index >= s.index[0] + pd.offsets.MonthBegin()]
 
 
 def make_changes(spec, cfg, results, base):
     """Slide 2: the largest moves since the last review, what has new data, and what was revised."""
-    old = {id: sources.Result(base.values.get(id), r.freq) for id, r in results.items()}
+    old = {id: sources.Result(_whole_months(base.values.get(id), r.freq), r.freq) for id, r in results.items()}
     known, now, then = measures(cfg), {}, {}
     for id, m in known.items():
         new_line, old_line = make_line(m.line, results), make_line(m.line, old)
@@ -271,7 +317,7 @@ def make_changes(spec, cfg, results, base):
             have[1] += 1
     return page.Slide(spec.id, spec.section, spec.title, headline, table=dict(
         since=f"First run: compared with data through {base.asof:%B %Y}." if base.first_run else f"Since your review on {day}.",
-        moves=moves, fresh=len(fresh), total=len(now), sections=[(k, a, b) for k, (a, b) in sections.items()], revised=revised[:8], more=max(0, len(revised) - 8)))
+        moves=moves, fresh=len(fresh), total=len(now), sections=[(k, a, b) for k, (a, b) in sections.items()], revised=revised[:8], more=max(0, len(revised) - 8)), kind="changes")
 
 
 def health_table(cfg, results, today):
@@ -294,7 +340,14 @@ def run(root, today=None, images=True, force=False):
     slides = [make_changes(s, cfg, results, base) if s.id == "changes" else make_slide(s, cfg, results, today) for s in cfg.slides]
     changes.save_snapshot(results, root / "data" / "snapshots", today)
 
-    html = page.render(slides, today)
+    by_id = {s.id: s for s in slides}
+    downloaded = max((r.fetched for r in results.values() if r.fetched), default=today)
+    texts = {s.id: computed_commentary(s, [x for x in slides if x.section == s.id], downloaded) for s in cfg.sections}
+    if SUMMARY in by_id:
+        texts[config.OVERVIEW] = computed_commentary(None, [by_id[i] for i in [SUMMARY, *SUMMARY_SLIDES] if i in by_id], downloaded)
+    deck = arrange(cfg, slides, texts)
+
+    html = page.render(deck, today, {config.OVERVIEW: ("Overview", "Overview")} | {s.id: (s.name, s.short) for s in cfg.sections})
     if any(k in html for k in keys.values()):
         raise RuntimeError("an API key reached the page; nothing was written")
     out = root / "output"

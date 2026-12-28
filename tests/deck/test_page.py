@@ -9,6 +9,7 @@ import pytest
 from plotly.offline import get_plotlyjs
 
 from chartbook_deck import charts, page
+from chartbook_deck.commentary import Commentary
 
 
 def slide(n, title="Core PCE inflation", takeaway="Core PCE is 3.4%"):
@@ -86,3 +87,20 @@ def test_charts_refit_when_the_window_is_resized(tmp_path):
 
     box, drawn = asyncio.run(widths())
     assert box > 900 and abs(box - drawn) <= 1
+
+
+def test_navigation_and_links_use_slide_ids():
+    title = page.Slide("section-prices", "prices", "Prices", "", kind="title", text=Commentary("Prices rose", [("Core rose", "s1"), ("No slide", None)], "claude", "Dec 26, 2026"),
+                       links=[("Core PCE", "s1")])
+    one = slide(1)
+    one.section = "prices"
+    html = page.render([title, one], date(2026, 12, 26), {"prices": ("Prices and pay", "Prices")}).replace(get_plotlyjs(), "")
+    nav = re.search(r"<nav.*?</nav>", html, re.S)[0]
+    assert 'href="#section-prices"' in nav and ">Prices<" in nav and "Prices and pay" in html
+    assert html.count('href="#s1"') == 2 and "Written by Claude from data to Dec 26, 2026" in html
+
+
+def test_commentary_markup_is_shown_as_text():
+    title = page.Slide("t", "x", "T", "", kind="title", text=Commentary("<b>Up</b>", [("<i>x</i>", None)], "computed", "Dec 26, 2026"))
+    html = page.render([title], date(2026, 12, 26))
+    assert "&lt;b&gt;Up" in html and "&lt;i&gt;x" in html and "Computed from the data" in html

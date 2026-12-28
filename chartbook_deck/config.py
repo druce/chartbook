@@ -55,9 +55,23 @@ class SlideSpec:
 
 
 @dataclass
+class SectionSpec:
+    id: str
+    name: str
+    short: str  # navigation label
+    about: str  # the line on the contents page
+    charts: list[str]  # three charts repeated on the title page, as slide/number
+
+
+@dataclass
 class Config:
     series: dict[str, SeriesSpec]
     slides: list[SlideSpec]
+    sections: list[SectionSpec] = field(default_factory=list)
+
+
+OVERVIEW = "overview"  # the section of the opening slides
+LONGEST_LABEL = 12
 
 
 def _make(cls, values, where):
@@ -100,7 +114,29 @@ def load(path):
         charts = [_chart(c, where) for c in value.get("charts", [])]
         facts = {name: _line(v, where) for name, v in value.get("facts", {}).items()}
         slides.append(_make(SlideSpec, {**value, "charts": charts, "facts": facts}, where))
-    return Config(series, slides)
+    sections = [_make(SectionSpec, v, f"section {v.get('id')}") for v in raw["sections"]]
+    _check_sections(sections, slides)
+    return Config(series, slides, sections)
+
+
+def _check_sections(sections, slides):
+    known = {s.id for s in sections}
+    if len({s.id for s in slides}) < len(slides) or len(known) < len(sections):
+        ids = [x.id for x in [*slides, *sections]]
+        raise ValueError(f"ids used twice: {', '.join(sorted({i for i in ids if ids.count(i) > 1}))}")
+    for s in slides:
+        if s.section not in known | {OVERVIEW}:
+            raise ValueError(f"slide {s.id}: unknown section {s.section}")
+    there = {f"{s.id}/{n}" for s in slides for n in range(1, len(s.charts) + 1)}
+    for s in sections:
+        if len(s.short) > LONGEST_LABEL:
+            raise ValueError(f"section {s.id}: short label {s.short!r} is over {LONGEST_LABEL} characters")
+        if not any(slide.section == s.id for slide in slides):
+            raise ValueError(f"section {s.id} has no slides")
+        if len(s.charts) != 3:
+            raise ValueError(f"section {s.id}: {len(s.charts)} charts for its title page, expected 3")
+        if missing := [c for c in s.charts if c not in there]:
+            raise ValueError(f"section {s.id}: no such chart {', '.join(missing)}")
 
 
 def chart_lines(chart):

@@ -46,6 +46,20 @@
   .changes a { color:inherit; text-decoration-color:#c2c2c2; text-underline-offset:3px; }
   .changes h2 { font-size:1em; margin:0 0 6px; } .changes ul { list-style:none; margin:0 0 22px; padding:0; }
   .changes li { display:flex; justify-content:space-between; gap:12px; padding:3px 0; color:var(--ink2); }
+  .story { flex:1; min-height:0; display:grid; grid-template-columns:45fr 55fr; gap:28px; }
+  .words { display:flex; flex-direction:column; min-height:0; overflow:auto; font-size:clamp(14px,1.25vw,20px); line-height:1.4; }
+  .words ul { margin:4px 0 0; padding:0; list-style:none; display:grid; gap:.85em; }
+  .words li { padding-left:14px; border-left:3px solid var(--line); }
+  .words li a { font-size:.8em; color:var(--accent); text-decoration:none; white-space:nowrap; } .words li a::before { content:"\2192\00a0"; }
+  .words p { margin:auto 0 0; padding-top:10px; font-size:12px; color:var(--ink2); }
+  .story .figs.n3 { grid-template-columns:1fr; } .story .figs.n6 { grid-template-columns:1fr 1fr; }
+  .links { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:12px; padding-top:10px; border-top:1px solid var(--line); font-size:13px; }
+  .links a, .toc a { color:var(--accent); text-decoration:none; } :is(.links,.words,.toc) a:hover { text-decoration:underline; }
+  .toc { flex:1; margin:8px 0 0; padding:0; list-style:none; counter-reset:n; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(6,1fr); grid-auto-flow:column; gap:0 48px; }
+  .toc li { counter-increment:n; border-top:1px solid var(--line); padding:12px 0 0 40px; position:relative; }
+  .toc li::before { content:counter(n); position:absolute; left:4px; color:var(--ink2); font-variant-numeric:tabular-nums; font-size:clamp(15px,1.5vw,24px); }
+  .toc a { display:block; font-size:clamp(15px,1.5vw,24px); font-weight:600; } .toc span { color:var(--ink2); font-size:clamp(13px,1.1vw,17px); }
+  .page-contents .figs { display:none; }
   dl { display:flex; gap:36px; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); }
   dt { font-size:12px; color:var(--ink2); } dd { margin:2px 0 0; font-size:20px; font-weight:600; }
 </style>
@@ -53,7 +67,7 @@
 <body>
 <nav aria-label="Sections">
   <strong>US Chartbook</strong>
-  {% for name, first in sections.items() %}<a href="#{{ first }}" data-section="{{ name }}">{{ name }}</a>{% endfor %}
+  {% for id, slide in first.items() %}<a href="#{{ slide }}" data-section="{{ id }}">{{ names[id][1] }}</a>{% endfor %}
   <span class="count"></span>
   <button type="button" data-step="-1" aria-label="Previous slide">&#8249;</button>
   <button type="button" data-step="1" aria-label="Next slide">&#8250;</button>
@@ -61,10 +75,13 @@
 <script>{{ plotlyjs | safe }}</script>
 <main>
 {% for s in slides %}
-<section id="slide-{{ s.id }}" data-section="{{ s.section }}">
-  <div class="kicker">{{ s.section }}{% if s.tag %}<span class="tag">{{ s.tag }}</span>{% endif %}</div>
-  <h1>{{ s.takeaway }}</h1>
-  {% if s.table %}{% set t = s.table %}
+<section id="slide-{{ s.id }}" data-section="{{ s.section }}" class="page-{{ s.kind }}">
+  <div class="kicker">{{ names[s.section][0] }}{% if s.tag %}<span class="tag">{{ s.tag }}</span>{% endif %}</div>
+  <h1>{{ s.text.headline if s.text else s.takeaway }}</h1>
+  {% if s.kind == "contents" %}
+  <ol class="toc">{% for name, about, id in s.table.rows %}<li><a href="#{{ id }}">{{ name }}</a><span>{{ about }}</span></li>{% endfor %}</ol>
+  {% endif %}
+  {% if s.kind == "changes" %}{% set t = s.table %}
   <div class="changes">
     <div>
       <p>{{ t.since }}{% if t.moves %} Moves are ranked by how unusual they are: the last column divides each change by its typical size over the past ten years. Prices and dollar amounts are compared in percent.{% endif %}</p>
@@ -81,12 +98,18 @@
     </aside>
   </div>
   {% endif %}
+  {% if s.text %}<div class="story"><div class="words">
+    <ul>{% for text, id in s.text.bullets %}<li>{{ text }}{% if id in titles %} <a href="#{{ id }}">{{ titles[id] }}</a>{% endif %}</li>{% endfor %}</ul>
+    <p>{{ "Written by Claude from data to " ~ s.text.asof if s.text.by == "claude" else "Computed from the data to " ~ s.text.asof }}.</p></div>
+  {% endif %}
   <div class="figs n{{ s.figures | length }}">
   {% for f in s.figures %}
-    <figure><div class="plot"></div><button type="button" class="save" data-name="{{ s.id }}-{{ loop.index }}">Save image</button>
-    <script type="application/json">{{ figure_json(f) | safe }}</script></figure>
+    {% set name = s.image_names()[loop.index0] %}<figure data-chart="{{ name }}"><div class="plot"></div><button type="button" class="save" data-name="{{ name }}">Save image</button>
+    {% if not s.images %}<script type="application/json" id="chart-{{ name }}">{{ figure_json(f) | safe }}</script>{% endif %}</figure>
   {% endfor %}
   </div>
+  {% if s.text %}</div>{% endif %}
+  {% if s.links %}<div class="links">{% for title, id in s.links %}<a href="#{{ id }}">{{ title }}</a>{% endfor %}</div>{% endif %}
   {% if s.stats %}<dl>{% for label, value in s.stats %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>{% endif %}
 </section>
 {% endfor %}
@@ -94,8 +117,22 @@
 <script>
 const slides = [...document.querySelectorAll("section")], count = document.querySelector(".count");
 let at = 0;
+const find = () => Math.max(0, slides.findIndex(s => s.id === "slide-" + decodeURIComponent(location.hash.slice(1))));
 // The figures are laid out for the exported image. Fit years, footnotes and line-end labels to the size on screen.
-function fit(layout, plot) {
+const spec_of = name => document.getElementById("chart-" + name).textContent;  // title pages repeat charts of other slides
+// Beside text, a chart keeps its title, units and values; the source and notes are on its own slide.
+function shrink(layout) {
+  const drop = ["source"], notes = (layout.annotations || []).filter(a => !drop.includes(a.name));
+  notes.filter(a => a.name === "title").forEach(a => { a.text = a.text.replace("<br>", "  ").replace("13px", "11px"); a.font.size = 13; a.yshift = 22; });
+  notes.filter(a => a.name === "tag").forEach(a => { a.y = 1; a.yshift = 20; });
+  notes.filter(a => a.name === "end-label" && a.text.includes("<br>")).forEach(a => a.font.size = 13);
+  layout.annotations = notes;
+  if (notes.filter(a => a.name === "end-label").length > 1) layout.showlegend = false;  // the values are already named
+  Object.assign(layout.margin, {t:28, b:layout.xaxis && (layout.xaxis.ticktext || []).some(t => String(t).includes("<br>")) ? 34 : 20, l:40});
+  if (layout.yaxis) layout.yaxis.nticks = 4;
+}
+function fit(layout, plot, small) {
+  if (small) shrink(layout);
   const w = plot.offsetWidth, h = plot.offsetHeight, notes = layout.annotations || [];
   layout.width = w; layout.height = h;  // without a size, Plotly.react keeps the old one
   if (layout.xaxis && !layout.xaxis.tickvals) layout.xaxis.nticks = Math.max(3, Math.floor((w - layout.margin.l - layout.margin.r) / 48));
@@ -128,14 +165,14 @@ function draw(slide) {
   slide.querySelectorAll("figure").forEach(fig => {
     const plot = fig.querySelector(".plot");
     if (plot.data) return;  // the observer refits it when it becomes visible
-    const text = fig.querySelector("script").textContent, spec = JSON.parse(text);
-    Plotly.newPlot(plot, spec.data, fit(spec.layout, plot), {displayModeBar:false}).then(() => {
+    const text = spec_of(fig.dataset.chart), small = !!fig.closest(".page-title"), spec = JSON.parse(text);
+    Plotly.newPlot(plot, spec.data, fit(spec.layout, plot, small), {displayModeBar:false}).then(() => {
       let size = `${plot.offsetWidth}x${plot.offsetHeight}`;
       new ResizeObserver(() => {
         const now = `${plot.offsetWidth}x${plot.offsetHeight}`;
         if (!plot.offsetWidth || now === size) return;
         size = now;
-        Plotly.react(plot, plot.data, fit(JSON.parse(text).layout, plot), {displayModeBar:false});
+        Plotly.react(plot, plot.data, fit(JSON.parse(text).layout, plot, small), {displayModeBar:false});
       }).observe(plot);
     });
   });
@@ -145,10 +182,11 @@ function show(n) {
   slides.forEach((s, i) => s.classList.toggle("on", i === at));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.section === slides[at].dataset.section));
   count.textContent = `${at + 1} / ${slides.length}`;
-  if (location.hash !== `#${at + 1}`) history.replaceState(null, "", `#${at + 1}`);
+  const id = "#" + slides[at].id.slice(6);
+  if (location.hash !== id) history.replaceState(null, "", id);
   draw(slides[at]);
 }
-addEventListener("hashchange", () => show((parseInt(location.hash.slice(1)) || 1) - 1));
+addEventListener("hashchange", () => show(find()));
 addEventListener("keydown", e => {
   const go = {ArrowRight:at+1, PageDown:at+1, ArrowLeft:at-1, PageUp:at-1, Home:0, End:slides.length-1}[e.key];
   if (go !== undefined) { e.preventDefault(); show(go); }
@@ -158,11 +196,11 @@ document.addEventListener("click", e => {
   if (step) show(at + Number(step.dataset.step));
   if (save) {
     // draw from the original spec at the export size, so a small chart saves full size
-    const spec = JSON.parse(save.parentElement.querySelector("script").textContent);
+    const spec = JSON.parse(spec_of(save.dataset.name));
     Plotly.downloadImage({data:spec.data, layout:spec.layout}, {format:"png", width:{{ width }}, height:{{ height }}, scale:2.5, filename:save.dataset.name});
   }
 });
-show((parseInt(location.hash.slice(1)) || 1) - 1);
+show(find());
 </script>
 </body>
 </html>

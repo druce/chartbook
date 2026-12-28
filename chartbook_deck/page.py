@@ -10,6 +10,7 @@ from jinja2 import Environment, FileSystemLoader
 from plotly.offline import get_plotlyjs
 
 from .charts import AXIS, BLUE, HEIGHT, LABEL_GAP, WIDTH
+from .commentary import Commentary
 
 
 @dataclass
@@ -22,6 +23,15 @@ class Slide:
     figures: list[go.Figure] = field(default_factory=list)
     tag: str | None = None
     table: dict | None = None  # the "what changed" slide
+    kind: str = "charts"  # charts | changes | contents | title | returns
+    text: Commentary | None = None
+    links: list[tuple[str, str]] = field(default_factory=list)  # title and slide id
+    images: list[str] | None = None  # names of charts repeated from other slides; None when the figures are this slide's own
+    problems: list[tuple[str, str]] = field(default_factory=list)  # chart tag, slide text
+    lead_missing: bool = False  # the slide's main series is unavailable
+
+    def image_names(self):
+        return self.images or [f"{self.id}-{n}" for n in range(1, len(self.figures) + 1)]
 
 
 def _json(fig):
@@ -29,13 +39,15 @@ def _json(fig):
     return fig.to_json().replace("</", "<\\/")
 
 
-def render(slides, built):
+def render(slides, built, sections=None):
+    """`sections` gives each section's name and navigation label by id."""
     env = Environment(loader=FileSystemLoader(Path(__file__).parent), autoescape=True)
-    sections = {}
-    for number, s in enumerate(slides, 1):
-        sections.setdefault(s.section, number)
+    first = {}
+    for s in slides:
+        first.setdefault(s.section, s.id)
+    names = {id: (id, id) for id in first} | (sections or {})
     return env.get_template("template.html.j2").render(
-        slides=slides, sections=sections, accent=BLUE, built=f"{built:%B} {built.day}, {built.year}",
+        slides=slides, first=first, names=names, titles={s.id: s.title for s in slides}, own={n for s in slides if not s.images for n in s.image_names()}, accent=BLUE, built=f"{built:%B} {built.day}, {built.year}",
         plotlyjs=get_plotlyjs(), figure_json=_json, width=WIDTH, height=HEIGHT,
         label_gap=LABEL_GAP, axis_color=AXIS,
     )

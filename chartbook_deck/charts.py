@@ -291,7 +291,7 @@ def build(title, panel, source, asof, recessions=None, tag=None, note=None):
     fig.add_annotation(name="source", text=f"Source: {source}. Data to {asof}." + (f"<br>{notes}" if notes else ""), align="left", x=0, y=0, xref="paper", yref="paper", xshift=-34,
                        yshift=-40, xanchor="left", yanchor="top", showarrow=False, font=dict(size=11, color=INK_2))
     if tag:
-        fig.add_annotation(text=f"<b>{tag.upper()}</b>", x=1, y=0, xref="paper", yref="paper", yshift=-38, xshift=60,
+        fig.add_annotation(name="tag", text=f"<b>{tag.upper()}</b>", x=1, y=0, xref="paper", yref="paper", yshift=-38, xshift=60,
                            xanchor="right", yanchor="top", showarrow=False, font=dict(size=11, color="white"),
                            bgcolor="#a33a00", borderpad=3)
     return fig
