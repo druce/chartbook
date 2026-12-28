@@ -1,6 +1,9 @@
 # US chartbook deck: design and plan
 
-Status: approved by the owner 2026-12-26. Nothing is built yet.
+Status: approved by the owner 2026-12-26, and built.
+
+**Changed on 2026-12-27** by `2026-12-27-chartbook-sections-design.md`: 12 sections instead of main slides and an
+appendix, and title pages written by Claude. Rules marked *(changed)* below no longer hold as first written.
 
 ## Why
 
@@ -17,7 +20,7 @@ the current environment. Now and then a single chart gets shared.
 - Mislabeled frequencies are fixed. Dead sources are replaced, or dropped if
   there is no good replacement. Short-history series get a better source.
 - Inspiration: Brian Dew's US Chartbook (185-page PDF, 2026-12-24).
-- All 50 leftover charts stay, in the appendix.
+- All 50 leftover charts stay. *(changed)* They move from the appendix into the sections.
 - One long-history chart, not a long-history and recent-detail pair (decided on the
   look sample). Slide 1's small charts keep their recent windows. Slide 5 shows GDP
   contributions by year, with the latest quarter in the row of figures below.
@@ -26,7 +29,7 @@ the current environment. Now and then a single chart gets shared.
 
 - No PowerPoint, hosting, scheduling or live dashboard.
 - Not a 185-page reference book, and no microdata (CPS) analysis.
-- No forecasts of our own or AI-written commentary.
+- No forecasts of our own. *(changed)* Commentary written by Claude is allowed on the opening and section title pages, from the deck's own data and with its numbers checked.
 
 It fails if it becomes 100 similar line charts, or if a chart looks fine while
 its data is stale or wrong.
@@ -43,7 +46,7 @@ We borrow ideas, not code or text.
 | Gray recession bands | Every chart with long history |
 | Bars for changes, stacked bars for contributions | Payrolls, monthly inflation, GDP |
 | Direct labels instead of legends | Wherever lines are far enough apart |
-| One accent color per section | Section tag and navigation |
+| One accent color per section | *(changed)* Dropped: the first series and the section markers are always the same blue |
 | Nowcast shown apart from published data | GDP |
 | Sentences computed from the data | One takeaway per slide |
 | Compact comparison tables | Inflation and rates slides |
@@ -146,7 +149,7 @@ New files only. `chartbook.ipynb` and `indicators.yaml` stay as they are.
 - `chartbook_deck/`: small Python modules for sources, transforms, charts, checks and the page.
 - `chartbook_deck.ipynb`: runs the refresh and shows results inline.
 - `output/`: `chartbook.html` and `images/*.png`.
-- `data/`: cached downloads and one dated snapshot per run.
+- `data/`: downloads as pickles, reused for a day unless forced *(changed)*, and one dated snapshot per run.
 
 Choices made here, open to correction:
 
@@ -155,13 +158,13 @@ Choices made here, open to correction:
 - **First run:** compares with today's data cut off three months ago. No historical vintages are downloaded.
 - **"Largest moves" are relative to each series' own normal.** Change since the last review, divided by the typical size of changes over the same span in the past 10 years, excluding 2020-21. Main-slide series only. Revisions to old values are listed separately, not ranked.
 - **The shared image is one chart, not the slide.** Each image carries its own title, units, source, data date and any stale tag. Appendix charts export individually.
-- **Takeaways use fixed sentence templates** filled from the data.
+- **Takeaways on chart slides use fixed sentence templates** filled from the data. *(changed)* Title pages are written by Claude.
 - **History starts in 1990**, or at the first available date.
 - **COVID extremes:** where 2020-21 would flatten everything else, the axis is cut and a
   note on the chart gives the date and value that runs off it.
 - **`data/` and `output/` are ignored by git.** API keys never reach the HTML, images or logs.
 - **New package:** `xlrd`, to read Shiller's file. `pytest` for tests.
-- **Refresh target: about two minutes.** The test run of the old notebook took almost seven. Downloads run in parallel within FRED's rate limit, and images render as a batch.
+- **Refresh target: about two minutes.** *(changed: about two and a half, with the added series)* The test run of the old notebook took almost seven. Downloads run in parallel within FRED's rate limit, and images render as a batch.
 
 ### Checks on every refresh
 
