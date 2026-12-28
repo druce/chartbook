@@ -282,3 +282,20 @@ def test_percent_changes_agree_with_the_slides(everything):
 def test_a_record_is_not_dated_to_where_the_data_starts():
     s = pd.Series(range(40, 0, -1), index=pd.date_range("2015-12-01", periods=40, freq="MS"), dtype=float)
     assert commentary._position(s, "M") == "the lowest in data from 2015" and "highest since" in commentary.RULES
+
+
+def test_claudes_text_does_not_stand_in_for_a_missing_main_series(run, monkeypatch):
+    def answer(prompt, schema, timeout=300):
+        return dict(sections=[text(i, ("Plain words", None), headline=f"About {i}") for i in [s.id for s in CONFIG.sections] + ["overview"]])
+    monkeypatch.setattr(commentary, "ask", answer)
+    html = run(write=True, USPRIV=Result(None, error="down")).html.read_text()
+    page = section(html, "section-labor")
+    assert "About labor" not in page and "Payroll change: data unavailable" in page and "Computed from the data" in page
+    assert "About prices" in section(html, "section-prices")
+
+
+def test_projections_for_later_years_are_not_a_change_over_time(everything):
+    dots = pd.Series([4.1, 4.6, 4.1, 3.6], index=pd.date_range("2026-01-01", periods=4, freq="YS"))
+    got = facts("fed", CONFIG, {**everything, "FEDTARMD": Result(dots, "A", TODAY)}, TODAY)
+    one = next(f for f in got if "projection" in f.measure.split(" (")[0])
+    assert (one.latest, one.date) == ("3.60%", "2029") and (one.change_3m, one.change_1y, one.range) == ("", "", "")

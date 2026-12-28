@@ -443,7 +443,9 @@ def run(root, today=None, images=True, force=False, rewrite=False, write=True):
     facts = {id: commentary.facts(id, cfg, results, today) for id in texts}
     folder = root / "data" / "commentary"
     written, text_error = commentary.write(facts, folder, rewrite) if write else commentary.saved(facts, folder) or ({}, None)
-    texts |= {id: replace(t, asof=checks.day_name(downloaded)) for id, t in written.items() if id in texts}
+    leads = {config.OVERVIEW: by_id.get(SUMMARY)} | {s.id: next(x for x in slides if x.section == s.id) for s in cfg.sections}
+    # without its main series a section keeps the computed text, which says so
+    texts |= {id: replace(t, asof=checks.day_name(downloaded)) for id, t in written.items() if id in texts and not leads[id].lead_missing}
     deck = arrange(cfg, slides, texts)
 
     html = page.render(deck, today, {config.OVERVIEW: ("Overview", "Overview")} | {s.id: (s.name, s.short) for s in cfg.sections})
