@@ -87,14 +87,40 @@ def _change(s, freq, months, show, digits, units, how):
     return f"{way} {size} from {show(then)}"
 
 
+def _return_facts(slide, cfg, results, today):
+    """Fund returns: a row for each fund in a table, and one for each ranking."""
+    from . import build, returns
+    found, percent = [], lambda v: f"{returns.show(v)}%"
+    flag = lambda ids: "; ".join(text for _, text in build._problems(ids, cfg, results, today))
+    for rows in slide.groups.values():
+        for name, id in rows.items():
+            measure, s = f"{name}, {cfg.series[id].params['ticker']} (fund return with dividends)", results[id].data
+            if s is None:
+                found.append(Fact(slide.id, measure, "", "", "", "", "", "unavailable"))
+                continue
+            last = s.dropna().index[-1]
+            values = [f"{returns.label(span, last, today)} {percent(v)}{' a year' if span == '5y' else ''}" for span in returns.TABLE if (v := returns.total(s, span)) is not None]
+            found.append(Fact(slide.id, measure, ", ".join(values), build._day(s, "D"), "", "", "", flag([id])))
+    for chart in slide.charts:
+        if chart.custom == "ranked_returns":
+            _, lines, day = build._ranked_returns(chart, cfg, results, today)
+            order = sorted(((returns.total(s, chart.span), name) for name, (s, *_) in lines.items()), reverse=True)
+            if order:
+                period = returns.label(chart.span, max(s.index[-1] for s, *_ in lines.values()), today)
+                found.append(Fact(slide.id, f"Ranking of returns with dividends, {period}", ", ".join(f"{name} {percent(v)}" for v, name in order), day, "", "", "",
+                                  flag([v.series for name, v in chart.lines.items() if name in lines])))
+    return found
+
+
 def facts(section_id, cfg, results, today):
     """What Claude may say about a section: one row for each line on its slides."""
     from . import build, changes, config  # here because build imports this module
-    slides = [s for s in cfg.slides if s.section == section_id and s.charts]
+    slides = [s for s in cfg.slides if s.section == section_id and (s.charts or s.groups)]
     if section_id == config.OVERVIEW:
         slides += [next(s for s in cfg.slides if s.section == x.id) for x in cfg.sections]
     found = []
     for slide in slides:
+        found += _return_facts(slide, cfg, results, today)
         rows = [(c, name, v) for c in slide.charts if not c.custom for name, v in config.chart_lines(c).items()]
         rows += [(None, name, v) for name, v in slide.facts.items()]
         for chart, name, v in rows:

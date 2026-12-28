@@ -18,7 +18,7 @@ CONFIG = config.load(ROOT / "deck.yaml")
 PAGES = len(CONFIG.slides) + len(CONFIG.sections) + 1  # and the contents page
 KEYS = {"FRED_API_KEY": "SECRET123fred", "FMP_API_KEY": "SECRET456fmp"}
 
-DAILY = ("DGS DFII DFF DFEDTAR DTB3 SOFR T10Y T5Y BAA10Y BAML DCOIL SPX VIX GOLD BITCOIN DTWEX TREASURY").split()
+DAILY = ("DGS DFII DFF DFEDTAR DTB3 SOFR T10Y T5Y BAA10Y BAML DCOIL SPX VIX GOLD BITCOIN DTWEX TREASURY ETF_").split()
 WEEKLY = ("IC4WSA CC4WSA CCLAC MORTGAGE NFCI STLFSI WALCL").split()
 QUARTERLY = ("Q224 Q225 GDPNOW STLENI GDPC1 ECIALL OPHNFB ULCNFB TDSP CDSP DRCC DRSF HDTG USSTHPI RRVR GFDEGDQ GCEC1 FGCEC1 SLCEC1 W006 IEABC").split()
 YEARLY = ("A224NBEA A225NBEA MEHOIN").split()
@@ -62,7 +62,7 @@ def run(everything, tmp_path, monkeypatch):
             deck["slides"] = [s for s in deck["slides"] if s["id"] in only]
             deck["sections"] = [x for x in deck["sections"] if any(s["section"] == x["id"] for s in deck["slides"])]
             for x in deck["sections"]:
-                x["charts"] = [f'{next(s["id"] for s in deck["slides"] if s["section"] == x["id"])}/1'] * 3
+                x["charts"] = [f'{next(s["id"] for s in deck["slides"] if s["section"] == x["id"] and s.get("charts"))}/1'] * 3
             (tmp_path / "deck.yaml").write_text(yaml.safe_dump(deck, sort_keys=False))
         monkeypatch.setattr(build.sources, "fetch_all", lambda *a, **k: {**everything, **replaced})
         return build.run(tmp_path, today=today, images=images, write=write)
@@ -82,7 +82,7 @@ def test_sections_match_the_spec():
     assert [s.name for s in CONFIG.sections] == [
         "Growth", "Consumer spending", "Income and household finances", "Business investment and profits", "Housing", "Government",
         "Trade and the dollar", "Labor", "Prices", "Fed, bonds and credit", "Stocks and other assets", "Surveys and leading indicators"]
-    assert all(1 <= len(s.charts) <= 4 for s in CONFIG.slides if s.section != "overview" )
+    assert all(len(s.charts) <= 6 for s in CONFIG.slides)
 
 
 def test_every_slide_series_is_declared():
@@ -433,7 +433,7 @@ def test_every_section_opens_with_a_title_page(pages):
     for spec in CONFIG.sections:
         mine = [s for s in slides if s.section == spec.id]
         first, others = mine[0], mine[1:]
-        assert first.kind == "title" and len(first.figures) == 3 and all(s.kind == "charts" for s in others)
+        assert first.kind == "title" and len(first.figures) == 3 and {s.kind for s in others} <= {"charts", "returns"}
         assert first.links == [(s.title, s.id) for s in others] and first.text.by == "computed"
         assert first.text.headline and all(target in {s.id for s in others} for _, target in first.text.bullets)
 

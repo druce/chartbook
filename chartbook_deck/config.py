@@ -22,6 +22,7 @@ class LineSpec:
     how: str = "level"
     scale: float = 1
     less: str | None = None  # another series, subtracted
+    against: str | None = None  # another series; the line is their ratio, 100 at the first shared date
     after: str | None = None  # only dates after this series ends, for estimates of unpublished periods
     fmt: str | None = None
     units: str | None = None  # needed for figures in `facts`, which have no chart to name them
@@ -41,6 +42,7 @@ class ChartSpec:
     log: bool = False
     dashed: list[str] = field(default_factory=list)
     total_name: str = "Total"
+    span: str | None = None  # ranked_returns: 1m, ytd, 1y or 5y
     custom: str | None = None  # name of a builder in build.py, for charts that are not plain lines or bars
 
 
@@ -53,6 +55,7 @@ class SlideSpec:
     charts: list[ChartSpec] = field(default_factory=list)
     stats: list[list[str]] | None = None  # [label, template]; None for the first line now, 3 months and a year ago
     facts: dict[str, LineSpec] = field(default_factory=dict)  # named in sentences and stats but not drawn
+    groups: dict[str, dict[str, str]] = field(default_factory=dict)  # a table of returns: group, then name and series
 
 
 @dataclass
@@ -149,7 +152,8 @@ def chart_lines(chart):
 def used(config):
     """Every series some slide needs."""
     lines = [v for s in config.slides for group in [s.facts, *map(chart_lines, s.charts)] for v in group.values()]
-    return {id for v in lines for id in (v.series, v.less, v.after) if id}
+    listed = {id for s in config.slides for rows in s.groups.values() for id in rows.values()}
+    return listed | {id for v in lines for id in (v.series, v.less, v.against, v.after) if id}
 
 
 def undeclared(config):

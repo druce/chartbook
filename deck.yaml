@@ -156,6 +156,33 @@ series:
   DTWEXAFEGS: {title: Dollar against advanced economies, publisher: Federal Reserve}
   RTWEXBGS: {title: Real broad dollar index, publisher: Federal Reserve}
 
+  # Exchange-traded funds. adjusted: closes include dividends
+  ETF_SPY: {source: yahoo, title: S&P 500 fund (SPY), publisher: Yahoo Finance, ticker: SPY, adjusted: true}
+  ETF_RSP: {source: yahoo, title: S&P 500 equal weight fund (RSP), publisher: Yahoo Finance, ticker: RSP, adjusted: true}
+  ETF_QQQ: {source: yahoo, title: Nasdaq 100 fund (QQQ), publisher: Yahoo Finance, ticker: QQQ, adjusted: true}
+  ETF_DIA: {source: yahoo, title: Dow industrials fund (DIA), publisher: Yahoo Finance, ticker: DIA, adjusted: true}
+  ETF_IJH: {source: yahoo, title: Mid-size companies fund (IJH), publisher: Yahoo Finance, ticker: IJH, adjusted: true}
+  ETF_IJR: {source: yahoo, title: Small companies fund (IJR), publisher: Yahoo Finance, ticker: IJR, adjusted: true}
+  ETF_IWF: {source: yahoo, title: Growth stocks fund (IWF), publisher: Yahoo Finance, ticker: IWF, adjusted: true}
+  ETF_IWD: {source: yahoo, title: Value stocks fund (IWD), publisher: Yahoo Finance, ticker: IWD, adjusted: true}
+  ETF_XLK: {source: yahoo, title: Technology fund (XLK), publisher: Yahoo Finance, ticker: XLK, adjusted: true}
+  ETF_XLC: {source: yahoo, title: Communications fund (XLC), publisher: Yahoo Finance, ticker: XLC, adjusted: true}
+  ETF_XLY: {source: yahoo, title: Consumer discretionary fund (XLY), publisher: Yahoo Finance, ticker: XLY, adjusted: true}
+  ETF_XLP: {source: yahoo, title: Consumer staples fund (XLP), publisher: Yahoo Finance, ticker: XLP, adjusted: true}
+  ETF_XLE: {source: yahoo, title: Energy fund (XLE), publisher: Yahoo Finance, ticker: XLE, adjusted: true}
+  ETF_XLF: {source: yahoo, title: Financials fund (XLF), publisher: Yahoo Finance, ticker: XLF, adjusted: true}
+  ETF_XLV: {source: yahoo, title: Health care fund (XLV), publisher: Yahoo Finance, ticker: XLV, adjusted: true}
+  ETF_XLI: {source: yahoo, title: Industrials fund (XLI), publisher: Yahoo Finance, ticker: XLI, adjusted: true}
+  ETF_XLB: {source: yahoo, title: Materials fund (XLB), publisher: Yahoo Finance, ticker: XLB, adjusted: true}
+  ETF_XLRE: {source: yahoo, title: Real estate fund (XLRE), publisher: Yahoo Finance, ticker: XLRE, adjusted: true}
+  ETF_XLU: {source: yahoo, title: Utilities fund (XLU), publisher: Yahoo Finance, ticker: XLU, adjusted: true}
+  ETF_EFA: {source: yahoo, title: Developed markets fund (EFA), publisher: Yahoo Finance, ticker: EFA, adjusted: true}
+  ETF_EEM: {source: yahoo, title: Emerging markets fund (EEM), publisher: Yahoo Finance, ticker: EEM, adjusted: true}
+  ETF_TLT: {source: yahoo, title: Long-term Treasuries fund (TLT), publisher: Yahoo Finance, ticker: TLT, adjusted: true}
+  ETF_LQD: {source: yahoo, title: Investment-grade corporates fund (LQD), publisher: Yahoo Finance, ticker: LQD, adjusted: true}
+  ETF_HYG: {source: yahoo, title: High-yield corporates fund (HYG), publisher: Yahoo Finance, ticker: HYG, adjusted: true}
+  ETF_GLD: {source: yahoo, title: Gold fund (GLD), publisher: Yahoo Finance, ticker: GLD, adjusted: true}
+
 # Sections, in the order of the deck. The build writes a title page for each and the contents page.
 # short: the navigation label, 12 characters at most. about: the line on the contents page.
 # charts: the three charts repeated on the title page, as slide/number.
@@ -170,10 +197,10 @@ sections:
   - {id: labor, name: Labor, short: Labor, about: "Jobs, unemployment, turnover and pay", charts: [payrolls/1, unemployment/1, wages/1]}
   - {id: prices, name: Prices, short: Prices, about: "Inflation, its parts, and what people expect", charts: [core-pce/1, cpi/1, expected-inflation/1]}
   - {id: fed, name: "Fed, bonds and credit", short: Fed & credit, about: "Fed policy, Treasury yields, credit and financial conditions", charts: [fed-policy/1, long-rates/1, credit-spreads/1]}
-  - {id: stocks, name: Stocks and other assets, short: Stocks, about: "Stock prices and valuation, gold and Bitcoin", charts: [stocks/1, stocks/3, gold-bitcoin/1]}
+  - {id: stocks, name: Stocks and other assets, short: Stocks, about: "Stock prices and valuation, fund returns, gold and Bitcoin", charts: [stocks/1, stocks/3, gold-bitcoin/1]}
   - {id: surveys, name: Surveys and leading indicators, short: Surveys, about: "What factories and households say", charts: [regional-surveys/1, sentiment/1, activity-index/1]}
 
-# Slides. A line is a series name, or {series, as, scale, less, after, fmt}. Lines under `facts` are named in
+# Slides. A line is a series name, or {series, as, scale, less, against, after, fmt}. Lines under `facts` are named in
 # sentences but not drawn, and need units. `as` is one of
 #   level, yoy (change in a year, %), ann3 (3-month change at an annual rate, %), diff (change from the
 #   previous period), diff_avg3 (its 3-month average), avg3, sum12, monthly, monthly_yoy, year_end.
@@ -662,6 +689,60 @@ slides:
     charts:
       - {title: S&P 500 earnings yield, units: percent, fmt: ",.2f", lines: {Earnings yield: SP500_EARNINGS_YIELD}}
       - {title: S&P 500 dividend yield, units: percent, fmt: ",.2f", lines: {Dividend yield: SP500_DIVIDEND_YIELD}}
+
+  - id: etf-returns
+    section: stocks
+    title: Fund returns
+    takeaway: Fund returns  # the sentence is computed in build.make_returns
+    groups:
+      Broad: {S&P 500: ETF_SPY, S&P 500 equal weight: ETF_RSP, Nasdaq 100: ETF_QQQ, Dow industrials: ETF_DIA}
+      Size: {Mid-size companies: ETF_IJH, Small companies: ETF_IJR}
+      Style: {Growth stocks: ETF_IWF, Value stocks: ETF_IWD}
+      Sectors: {Technology: ETF_XLK, Communications: ETF_XLC, Consumer discretionary: ETF_XLY, Consumer staples: ETF_XLP, Energy: ETF_XLE, Financials: ETF_XLF, Health care: ETF_XLV, Industrials: ETF_XLI, Materials: ETF_XLB, Real estate: ETF_XLRE, Utilities: ETF_XLU}
+      Abroad: {Developed markets: ETF_EFA, Emerging markets: ETF_EEM}
+      Bonds: {Long-term Treasuries: ETF_TLT, Investment-grade corporates: ETF_LQD, High-yield corporates: ETF_HYG}
+      Gold: {Gold: ETF_GLD}
+
+  - id: sector-returns
+    section: stocks
+    title: Sector returns
+    takeaway: Sector returns  # the sentence is computed from the first chart
+    charts:
+      - {title: "Sector returns, {ytd}", units: "with dividends, percent", custom: ranked_returns, span: ytd, lines: &sectors {Technology: ETF_XLK, Communications: ETF_XLC, Consumer discretionary: ETF_XLY, Consumer staples: ETF_XLP, Energy: ETF_XLE, Financials: ETF_XLF, Health care: ETF_XLV, Industrials: ETF_XLI, Materials: ETF_XLB, Real estate: ETF_XLRE, Utilities: ETF_XLU}}
+      - {title: "Sector returns, 1 year", units: "with dividends, percent", custom: ranked_returns, span: 1y, lines: *sectors}
+
+  - id: sectors-1
+    section: stocks
+    title: Sectors against the S&P 500
+    takeaway: "Against the S&P 500, technology is {Technology.pct:1y}; energy is {Energy.pct:1y}; communications is {Communications.pct:1y}"
+    charts:
+      - {title: Technology, units: "ratio of returns, first day = 100", lines: {Technology: {series: ETF_XLK, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Communications, units: "ratio of returns, first day = 100", lines: {Communications: {series: ETF_XLC, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Consumer discretionary, units: "ratio of returns, first day = 100", lines: {Consumer discretionary: {series: ETF_XLY, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Consumer staples, units: "ratio of returns, first day = 100", lines: {Consumer staples: {series: ETF_XLP, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Energy, units: "ratio of returns, first day = 100", lines: {Energy: {series: ETF_XLE, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Financials, units: "ratio of returns, first day = 100", lines: {Financials: {series: ETF_XLF, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+
+  - id: sectors-2
+    section: stocks
+    title: More sectors against the S&P 500
+    takeaway: "Against the S&P 500, health care is {Health care.pct:1y}; utilities is {Utilities.pct:1y}; real estate is {Real estate.pct:1y}"
+    charts:
+      - {title: Health care, units: "ratio of returns, first day = 100", lines: {Health care: {series: ETF_XLV, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Industrials, units: "ratio of returns, first day = 100", lines: {Industrials: {series: ETF_XLI, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Materials, units: "ratio of returns, first day = 100", lines: {Materials: {series: ETF_XLB, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Real estate, units: "ratio of returns, first day = 100", lines: {Real estate: {series: ETF_XLRE, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Utilities, units: "ratio of returns, first day = 100", lines: {Utilities: {series: ETF_XLU, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+
+  - id: stock-styles
+    section: stocks
+    title: "Growth, size and markets abroad"
+    takeaway: "Growth stocks are {Growth.pct:1y} against value; small companies are {Small.pct:1y} against the S&P 500; US stocks are {US.pct:1y} against other developed markets"
+    charts:
+      - {title: Growth against value stocks, units: "ratio of returns, first day = 100", lines: {Growth: {series: ETF_IWF, against: ETF_IWD}}}
+      - {title: Small companies against the S&P 500, units: "ratio of returns, first day = 100", lines: {Small: {series: ETF_IJR, against: ETF_SPY}}}
+      - {title: Equal weight against the S&P 500, units: "ratio of returns, first day = 100", lines: {Equal weight: {series: ETF_RSP, against: ETF_SPY}}, note: "Rising: the average company beats the largest."}
+      - {title: US against developed markets abroad, units: "ratio of returns, first day = 100", lines: {US: {series: ETF_SPY, against: ETF_EFA}}}
 
   - id: gold-bitcoin
     section: stocks

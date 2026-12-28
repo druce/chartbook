@@ -23,7 +23,7 @@ DENSE = 60  # more bars than this: no outlines, and the total becomes a line
 @dataclass
 class Panel:
     series: dict[str, pd.Series]
-    kind: str  # line | bar | stacked | curve
+    kind: str  # line | bar | stacked | curve | ranked
     units: str
     total: pd.Series | None = None  # stacked: the net, drawn as a marker
     fmt: str = ",.1f"
@@ -238,7 +238,37 @@ def _title(fig, title, units):
                        align="left", showarrow=False, font=dict(size=17, color=INK))
 
 
+def _foot(fig, source, asof, notes, tag):
+    fig.add_annotation(name="source", text=f"Source: {source}. Data to {asof}." + (f"<br>{notes}" if notes else ""), align="left", x=0, y=0, xref="paper", yref="paper", xshift=-34,
+                       yshift=-40, xanchor="left", yanchor="top", showarrow=False, font=dict(size=11, color=INK_2))
+    if tag:
+        fig.add_annotation(name="tag", text=f"<b>{tag.upper()}</b>", x=1, y=0, xref="paper", yref="paper", yshift=-38, xshift=60,
+                           xanchor="right", yanchor="top", showarrow=False, font=dict(size=11, color="white"),
+                           bgcolor="#a33a00", borderpad=3)
+
+
+def _ranked(title, panel, source, asof, tag, note):
+    """Horizontal bars from highest to lowest, each with its value."""
+    (name, values), = panel.series.items()
+    values = values.sort_values()  # Plotly draws from the bottom up
+    low, high = min(values.min(), 0), max(values.max(), 0)
+    room = (high - low or 1) * 0.17  # for the value beyond each bar
+    fig = go.Figure(go.Bar(name=name, x=values.to_numpy(), y=list(values.index), orientation="h", marker=dict(color=BLUE), hoverinfo="skip",
+                           text=[format(v, panel.fmt).replace("-", "\u2212") for v in values], textposition="outside", textfont=dict(size=13, color=INK), cliponaxis=False))
+    left = 7 * max(map(len, values.index)) + 16
+    fig.update_xaxes(range=[low - room if low else 0, high + room if high else 0], showticklabels=False, showgrid=False, zeroline=True, zerolinecolor=AXIS)
+    fig.update_yaxes(tickfont=dict(size=13, color=INK), ticks="outside", ticklen=6, tickcolor="rgba(0,0,0,0)", showgrid=False)
+    fig.update_layout(font=dict(family=FONT, color=INK), paper_bgcolor="white", plot_bgcolor="white", margin=dict(MARGIN, l=left, r=20), bargap=0.3, barcornerradius=3)
+    _title(fig, title, panel.units)
+    _foot(fig, source, asof, note, tag)
+    for a in fig.layout.annotations:
+        a.xshift = 60 - 20 if a.name == "tag" else MARGIN["l"] - 34 - left  # level with other charts' titles
+    return fig
+
+
 def build(title, panel, source, asof, recessions=None, tag=None, note=None):
+    if panel.kind == "ranked":
+        return _ranked(title, panel, source, asof, tag, note)
     fig = go.Figure()
     panel = replace(panel, series={name: _clean(s) for name, s in panel.series.items()})
     bars = panel.kind in ("bar", "stacked")
@@ -288,10 +318,5 @@ def build(title, panel, source, asof, recessions=None, tag=None, note=None):
     notes = " ".join(filter(None, ["Shaded: recessions." if shaded else "", _beyond(panel), note]))
     if notes:
         fig.update_layout(margin_b=MARGIN["b"] + 14)
-    fig.add_annotation(name="source", text=f"Source: {source}. Data to {asof}." + (f"<br>{notes}" if notes else ""), align="left", x=0, y=0, xref="paper", yref="paper", xshift=-34,
-                       yshift=-40, xanchor="left", yanchor="top", showarrow=False, font=dict(size=11, color=INK_2))
-    if tag:
-        fig.add_annotation(name="tag", text=f"<b>{tag.upper()}</b>", x=1, y=0, xref="paper", yref="paper", yshift=-38, xshift=60,
-                           xanchor="right", yanchor="top", showarrow=False, font=dict(size=11, color="white"),
-                           bgcolor="#a33a00", borderpad=3)
+    _foot(fig, source, asof, notes, tag)
     return fig

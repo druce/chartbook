@@ -59,7 +59,13 @@
   .toc li { counter-increment:n; border-top:1px solid var(--line); padding:12px 0 0 40px; position:relative; }
   .toc li::before { content:counter(n); position:absolute; left:4px; color:var(--ink2); font-variant-numeric:tabular-nums; font-size:clamp(15px,1.5vw,24px); }
   .toc a { display:block; font-size:clamp(15px,1.5vw,24px); font-weight:600; } .toc span { color:var(--ink2); font-size:clamp(13px,1.1vw,17px); }
-  .page-contents .figs { display:none; }
+  .returns { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:0 48px; align-content:start; font-size:clamp(13px,1.12vw,20px); font-variant-numeric:tabular-nums; }
+  .returns table { border-collapse:collapse; align-self:start; } .returns small { color:var(--ink2); margin-left:4px; }
+  .returns th { font-size:.8em; font-weight:600; color:var(--ink2); padding-bottom:.4em; }
+  .returns :is(th,td) { text-align:right; white-space:nowrap; padding:.36em 0 .36em 12px; } .returns :is(th,td):nth-child(-n+2) { text-align:left; padding-left:0; }
+  .returns .first td { border-top:1px solid var(--line); } .returns .group { color:var(--ink2); padding-right:12px !important; } .returns .down { color:#b3261e; }
+  .note { font-size:12px; color:var(--ink2); margin:8px 0 0; }
+  .page-contents .figs, .page-returns .figs { display:none; }
   dl { display:flex; gap:36px; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line); }
   dt { font-size:12px; color:var(--ink2); } dd { margin:2px 0 0; font-size:20px; font-weight:600; }
 </style>
@@ -101,6 +107,13 @@
   {% if s.text %}<div class="story"><div class="words">
     <ul>{% for text, id in s.text.bullets %}<li>{{ text }}{% if id in titles %} <a href="#{{ id }}">{{ titles[id] }}</a>{% endif %}</li>{% endfor %}</ul>
     <p>{{ "Written by Claude from data to " ~ s.text.asof if s.text.by == "claude" else "Computed from the data to " ~ s.text.asof }}.</p></div>
+  {% endif %}
+  {% if s.kind == "returns" %}
+  <div class="returns">{% for half in s.table.groups | halves %}<table>
+    <tr><th></th><th></th>{% for c in s.table.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+    {% for group, rows in half %}{% for name, ticker, values in rows %}<tr{% if loop.first %} class="first"{% endif %}><td class="group">{% if loop.first %}{{ group }}{% endif %}</td><td>{{ name }} <small>{{ ticker }}</small></td>{% for v in values %}<td{% if v.startswith("\u2212") %} class="down"{% endif %}>{{ v }}</td>{% endfor %}</tr>
+    {% endfor %}{% endfor %}</table>{% endfor %}</div>
+  <p class="note">{{ s.table.note }}</p>
   {% endif %}
   <div class="figs n{{ s.figures | length }}">
   {% for f in s.figures %}

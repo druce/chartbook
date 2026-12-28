@@ -39,9 +39,17 @@ def _json(fig):
     return fig.to_json().replace("</", "<\\/")
 
 
+def _halves(groups):
+    """Split groups of rows into two columns: the longest group on the right, the rest on the left."""
+    long = max(groups, key=lambda g: len(g[1]))
+    rest = [g for g in groups if g is not long]
+    return [rest, [long]] if rest else [[long]]
+
+
 def render(slides, built, sections=None):
     """`sections` gives each section's name and navigation label by id."""
     env = Environment(loader=FileSystemLoader(Path(__file__).parent), autoescape=True)
+    env.filters["halves"] = _halves
     first = {}
     for s in slides:
         first.setdefault(s.section, s.id)

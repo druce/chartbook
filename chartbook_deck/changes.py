@@ -42,10 +42,11 @@ def _single(results):
     return {k: r.data for k, r in results.items() if isinstance(r.data, pd.Series)}
 
 
-def save_snapshot(results, dir, today):
+def save_snapshot(results, dir, today, skip=()):
+    """`skip` names series whose history is rewritten without being revised, such as dividend-adjusted prices."""
     dir.mkdir(parents=True, exist_ok=True)
     since = pd.Timestamp(today) - pd.DateOffset(years=KEEP_YEARS)
-    rows = [pd.DataFrame(dict(id=k, date=s.index, value=s.to_numpy())) for k, s in ((k, s[s.index >= since].dropna()) for k, s in _single(results).items())]
+    rows = [pd.DataFrame(dict(id=k, date=s.index, value=s.to_numpy())) for k, s in ((k, s[s.index >= since].dropna()) for k, s in _single(results).items() if k not in skip)]
     path = dir / f"{today.isoformat()}.csv.gz"
     pd.concat(rows or [pd.DataFrame(columns=["id", "date", "value"])]).to_csv(path, index=False)
     return path

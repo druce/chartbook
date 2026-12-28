@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 from dotenv import dotenv_values
 
-from . import changes, charts, checks, commentary, config, page, sources
+from . import changes, charts, checks, commentary, config, page, returns, sources
 from .commentary import Commentary
 from .transforms import annualized, diff, growth, regular, rolling_mean, rolling_sum, to_monthly
 
@@ -53,13 +53,16 @@ def load_keys(root):
 
 def make_line(spec, results):
     """(values, frequency, untransformed values), or None when a series it needs is unavailable."""
-    got = [results[id] for id in (spec.series, spec.less, spec.after) if id]
+    got = [results[id] for id in (spec.series, spec.less, spec.against, spec.after) if id]
     if any(r.data is None for r in got):
         return None
     raw, freq = got[0].data, got[0].freq
     if not raw.notna().any():
         return None
-    s, freq = TRANSFORMS[spec.how](raw, freq)
+    base = returns.relative(raw, results[spec.against].data) if spec.against else raw
+    if not base.notna().any():
+        return None
+    s, freq = TRANSFORMS[spec.how](base, freq)
     if spec.less:
         other = results[spec.less]
         s = s - (to_monthly(other.data) if freq == "M" else other.data).reindex(s.index)
@@ -117,7 +120,18 @@ def _yield_curve(chart, cfg, results, today):
     return panel, facts, checks.day_name(last)
 
 
-CUSTOM = {"yield_curve": _yield_curve}
+def _ranked_returns(chart, cfg, results, today):
+    """Returns over one span, one bar for each fund that has data."""
+    have = {name: results[v.series].data.dropna() for name, v in chart.lines.items() if results[v.series].data is not None}
+    values = {name: value for name, s in have.items() if (value := returns.total(s, chart.span)) is not None}
+    if not values:
+        return None, {}, ""
+    last = max(s.index[-1] for s in have.values())
+    return charts.Panel({"Return": pd.Series(values)}, "ranked", chart.units, fmt=chart.fmt), {n: (have[n], "D", have[n]) for n in values}, checks.day_name(last)
+
+
+CUSTOM = {"yield_curve": _yield_curve, "ranked_returns": _ranked_returns}
+PARTIAL = {"ranked_returns"}  # builders that can leave out a missing series
 
 
 def _problems(ids, cfg, results, today):
@@ -142,19 +156,20 @@ def _between(s):
 def make_chart(chart, cfg, results, today):
     """(figure, lines by name, problems). A line that is missing is named; a chart with no lines says so."""
     specs = config.chart_lines(chart)
-    ids = list(dict.fromkeys(id for v in specs.values() for id in (v.series, v.less) if id))
+    ids = list(dict.fromkeys(id for v in specs.values() for id in (v.series, v.less, v.against) if id))
     source = source_text([cfg.series[i] for i in ids])
     if chart.custom:
-        ready = all(results[i].data is not None for i in ids)
+        ready = chart.custom in PARTIAL or all(results[i].data is not None for i in ids)
         panel, lines, asof = CUSTOM[chart.custom](chart, cfg, results, today) if ready else (None, {}, "")
     else:
         lines = {name: line for name, v in specs.items() if (line := make_line(v, results))}
-    gone = [] if chart.custom else [n for n in specs if n not in lines and not (specs[n].after and results[specs[n].series].data is not None)]
+    gone = [n for n in specs if n not in lines] if chart.custom in PARTIAL else [] if chart.custom else [n for n in specs if n not in lines and not (specs[n].after and results[specs[n].series].data is not None)]
     problems = _problems(ids, cfg, results, today) + [(f"{n} unavailable",) * 2 for n in gone]
     if not lines or (chart.kind == "stacked" and gone):
         return charts.unavailable(chart.title, chart.units, source), lines or {}, problems
     if chart.custom:
-        return charts.build(chart.title, panel, source, asof, tag=problems[0][0] if problems else None, note=chart.note), lines, problems
+        name = chart.title.replace("{ytd}", returns.ytd_label(max(s.index[-1] for s, *_ in lines.values()), today))
+        return charts.build(name, panel, source, asof, tag=problems[0][0] if problems else None, note=chart.note), lines, problems
 
     start = pd.Timestamp(START)
     if chart.years:
@@ -204,9 +219,48 @@ def make_slide(spec, cfg, results, today):
         stats = [[f"{name}, latest" if len(spec.charts[0].lines) > 1 else "Latest", f"{{{name}.last}}{unit}"],
                  ["3 months earlier", f"{{{name}.ago:3m}}{unit}"], ["1 year earlier", f"{{{name}.ago:1y}}{unit}"]]
     filled = [(say(label, label), say(value, "")) for label, value in stats or []]
-    return page.Slide(spec.id, spec.section, spec.title, say(spec.takeaway, f"{spec.title}{MISSING}"),
+    headline = say(spec.takeaway, f"{spec.title}{MISSING}")
+    if spec.charts and spec.charts[0].custom == "ranked_returns":
+        headline = _ranked_sentence(spec.charts[0], results, today) or f"{spec.title}{MISSING}"
+    return page.Slide(spec.id, spec.section, spec.title, headline,
                       [(a, b) for a, b in filled if b.strip("%")], figures, tag_text(problems), problems=problems,
                       lead_missing=bool(spec.charts) and not spec.charts[0].custom and first not in lines)
+
+
+def _capital(text):
+    return text[:1].upper() + text[1:]
+
+
+def make_returns(spec, cfg, results, today):
+    """The table of fund returns."""
+    ids = [id for rows in spec.groups.values() for id in rows.values()]
+    have = {id: results[id].data.dropna() for id in ids if results[id].data is not None}
+    names = {id: name for rows in spec.groups.values() for name, id in rows.items()}
+    problems = _problems(have, cfg, results, today) + [(f"{names[id]} unavailable",) * 2 for id in ids if id not in have]
+    if not have:
+        return page.Slide(spec.id, spec.section, spec.title, f"{spec.title}{MISSING}", tag=tag_text(problems), problems=problems, lead_missing=True)
+    last = max(s.index[-1] for s in have.values())
+    values = {id: [returns.total(have[id], span) if id in have else None for span in returns.TABLE] for id in ids}
+    year = {names[id]: v[returns.TABLE.index("1y")] for id, v in values.items()}
+    lead, said = next(iter(year)), []
+    if year[lead] is not None:
+        said.append(f"{returns.inside(lead)} returned {returns.show(year[lead])}% in a year")
+    if ends := returns.best_and_worst(year):
+        said.append(f"{returns.inside(ends[0])} returned the most, {returns.show(year[ends[0]])}%, and {returns.inside(ends[1])} the least, {returns.show(year[ends[1]])}%")
+    table = dict(columns=[returns.label(span, last, today) for span in returns.TABLE],
+                 groups=[(group, [(name, cfg.series[id].params["ticker"], [returns.show(v) for v in values[id]]) for name, id in rows.items()]) for group, rows in spec.groups.items()],
+                 note=f"Percent. Returns include dividends; 5 years is the average per year. Source: {source_text([cfg.series[i] for i in ids])}. Data to {checks.day_name(last)}.")
+    return page.Slide(spec.id, spec.section, spec.title, _capital("; ".join(said)) or f"{spec.title}{MISSING}", table=table, kind="returns", tag=tag_text(problems), problems=problems)
+
+
+def _ranked_sentence(chart, results, today):
+    """Who leads and who trails on a chart of ranked returns."""
+    _, lines, _ = _ranked_returns(chart, None, results, today)
+    values = {name: returns.total(s, chart.span) for name, (s, *_) in lines.items()}
+    if not (ends := returns.best_and_worst(values)):
+        return None
+    period = returns.label(chart.span, max(s.index[-1] for s, *_ in lines.values()), today)
+    return f"{ends[0]} leads the sectors at {returns.show(values[ends[0]])}% ({period}); {returns.inside(ends[1])} trails at {returns.show(values[ends[1]])}%"
 
 
 def tag_text(problems):
@@ -273,6 +327,11 @@ def spelled(unit, fmt):
     return " thousand" if unit == ",000" and not fmt.endswith(".0f") else unit
 
 
+def rewritten(cfg, id):
+    """Dividend-adjusted prices: their old values change at every dividend, and are not prices anyone paid."""
+    return bool(cfg.series[id].params.get("adjusted"))
+
+
 def measures(cfg):
     """One entry per series drawn on a slide, linked to the slide about it rather than to the overview."""
     found = {}
@@ -280,7 +339,7 @@ def measures(cfg):
     for slide in sorted(cfg.slides, key=lambda s: s.section == config.OVERVIEW):
         for chart in slide.charts:
             for v in config.chart_lines(chart).values():
-                if chart.custom or v.after or v.how == "year_end" or v.series in found:
+                if chart.custom or v.after or rewritten(cfg, v.series) or v.how == "year_end" or v.series in found:
                     continue
                 name = cfg.series[v.series].title + (f", {HOW_NAMES[v.how]}" if v.how in HOW_NAMES else "") + (f" less {cfg.series[v.less].title}" if v.less else "")
                 found[v.series] = Measure(name, names[slide.section], slide.id, v, v.fmt or chart.fmt, _unit(chart.units, spell_out=True), v.how == "level" and "percent" not in chart.units)
@@ -343,8 +402,8 @@ def run(root, today=None, images=True, force=False, rewrite=False, write=True):
         raise ValueError(f"deck.yaml uses series it does not declare: {', '.join(sorted(missing))}")
     results = sources.fetch_all(cfg.series, root / "data" / "cache", keys, today=today, force=force)
     base = changes.baseline(root / "data" / "snapshots", results, today)
-    slides = [make_changes(s, cfg, results, base) if s.id == "changes" else make_slide(s, cfg, results, today) for s in cfg.slides]
-    changes.save_snapshot(results, root / "data" / "snapshots", today)
+    slides = [make_changes(s, cfg, results, base) if s.id == "changes" else make_returns(s, cfg, results, today) if s.groups else make_slide(s, cfg, results, today) for s in cfg.slides]
+    changes.save_snapshot(results, root / "data" / "snapshots", today, skip={id for id in cfg.series if rewritten(cfg, id)})
 
     by_id = {s.id: s for s in slides}
     downloaded = max((r.fetched for r in results.values() if r.fetched), default=today)

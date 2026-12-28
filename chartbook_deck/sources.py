@@ -20,6 +20,7 @@ METADATA_DAYS = 365
 REUSE_HOURS = 24  # a series downloaded this recently is not asked for again, unless forced
 FRED_GAP = 0.6  # seconds between requests: FRED allows about 100 a minute, and blocks an address that sends bursts
 FRED_AT_ONCE = 4
+YAHOO_AT_ONCE = 2
 TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
                 "{year}/all?type={curve}&field_tdr_date_value={year}&page&_format=csv")
 OECD_URL = "https://sdmx.oecd.org/public/rest/data/{key}?startPeriod=1988-01&format=csvfile"
@@ -69,6 +70,7 @@ class Web:
     def __init__(self, keys):
         self.keys, self.limiter = keys, Limiter(1, FRED_GAP)
         self.fred_slots, self.refused = threading.Semaphore(FRED_AT_ONCE), False
+        self.yahoo_slots = threading.Semaphore(YAHOO_AT_ONCE)
         self.shared, self.lock = {}, threading.Lock()
 
     def get(self, url, params=None):
@@ -160,7 +162,9 @@ def treasury(web, spec, saved, today):
 
 def yahoo(web, spec, saved, today):
     import yfinance
-    closes = yfinance.Ticker(spec.params["ticker"]).history(start=HISTORY, auto_adjust=False)["Close"]
+    with web.yahoo_slots:
+        # adjusted closes include dividends, so their whole history is rewritten at every payment
+        closes = yfinance.Ticker(spec.params["ticker"]).history(start=HISTORY, auto_adjust=bool(spec.params.get("adjusted")))["Close"]
     closes.index = pd.DatetimeIndex(closes.index).tz_localize(None).normalize()
     return closes[~closes.index.duplicated(keep="last")][:pd.Timestamp(today)], "D"
 
