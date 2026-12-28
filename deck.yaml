@@ -1,0 +1,1405 @@
+# Series and slides of the chart deck. To add a chart, add its series here and a chart to a slide below.
+# A series is downloaded from FRED under its own name unless `source` says otherwise.
+# max_age: days before a series counts as stale, for the few that are published unusually late.
+
+series:
+  USREC: {title: Recession months, publisher: NBER}
+
+  # Growth
+  A191RL1Q225SBEA: {title: Real GDP growth, publisher: BEA}
+  A191RL1A225NBEA: {title: "Real GDP growth, yearly", publisher: BEA}
+  GDPNOW: {title: GDPNow estimate, publisher: Atlanta Fed}
+  STLENI: {title: Economic News Index estimate, publisher: St. Louis Fed}
+  DPCERY2A224NBEA: {title: "Consumer spending contribution, yearly", publisher: BEA}
+  A006RY2A224NBEA: {title: "Investment contribution, yearly", publisher: BEA}
+  A822RY2A224NBEA: {title: "Government contribution, yearly", publisher: BEA}
+  A019RY2A224NBEA: {title: "Net exports contribution, yearly", publisher: BEA}
+  DPCERY2Q224SBEA: {title: Consumer spending contribution, publisher: BEA}
+  A006RY2Q224SBEA: {title: Investment contribution, publisher: BEA}
+  A822RY2Q224SBEA: {title: Government contribution, publisher: BEA}
+  A019RY2Q224SBEA: {title: Net exports contribution, publisher: BEA}
+  GDPC1: {title: Real GDP, publisher: BEA}
+  GDP: {title: Nominal GDP, publisher: BEA}
+  SAHMREALTIME: {title: Sahm rule, publisher: Claudia Sahm}
+  T10Y3M: {title: 10-year less 3-month yield, publisher: St. Louis Fed}
+  RECPROUSM156N: {title: Recession probability, publisher: Chauvet and Piger}
+  INDPRO: {title: Industrial production, publisher: Federal Reserve}
+  TCU: {title: Capacity use, publisher: Federal Reserve}
+  NEWORDER: {title: Core capital goods orders, publisher: Census Bureau}
+  AMTMNO: {title: Factory orders, publisher: Census Bureau}
+  DGORDER: {title: Durable goods orders, publisher: Census Bureau}
+  MNFCTRIRSA: {title: Factory inventories to sales, publisher: Census Bureau}
+  ALTSALES: {title: Light vehicle sales, publisher: BEA}
+  AISRSA: {title: Auto inventories to sales, publisher: BEA}
+  GACDFSA066MSFRBPHI: {title: Philadelphia factory survey, publisher: Philadelphia Fed}
+  GACDISA066MSFRBNY: {title: New York factory survey, publisher: New York Fed}
+  BACTSAMFRBDAL: {title: Texas factory survey, publisher: Dallas Fed}
+  CFNAIDIFF: {title: National activity diffusion index, publisher: Chicago Fed}
+
+  # Inflation
+  PCEPILFE: {title: Core PCE prices, publisher: BEA}
+  PCEPI: {title: PCE prices, publisher: BEA}
+  CPIAUCSL: {title: CPI, publisher: BLS}
+  CPILFESL: {title: Core CPI, publisher: BLS}
+  CPIUFDSL: {title: CPI food, publisher: BLS}
+  CPIENGSL: {title: CPI energy, publisher: BLS}
+  CUSR0000SACL1E: {title: CPI core goods, publisher: BLS}
+  CUSR0000SAH1: {title: CPI shelter, publisher: BLS}
+  CUSR0000SASLE: {title: CPI core services, publisher: BLS}
+  CORESTICKM159SFRBATL: {title: Core sticky-price CPI, publisher: Atlanta Fed}
+  PPICOR: {title: Core producer prices, publisher: BLS}
+  WPUID69115: {title: Core processed materials prices, publisher: BLS}
+  IR: {title: Import prices, publisher: BLS}
+  IQ: {title: Export prices, publisher: BLS}
+  DCOILWTICO: {title: WTI crude oil, publisher: EIA}
+  T5YIE: {title: 5-year breakeven inflation, publisher: St. Louis Fed}
+  T10YIE: {title: 10-year breakeven inflation, publisher: St. Louis Fed}
+  T5YIFR: {title: 5y5y forward inflation, publisher: St. Louis Fed}
+  MICH: {title: Michigan expected inflation, publisher: University of Michigan}
+
+  # Labor
+  PAYEMS: {title: Payrolls, publisher: BLS}
+  USPRIV: {title: Private payrolls, publisher: BLS}
+  USGOVT: {title: Government payrolls, publisher: BLS}
+  MANEMP: {title: Manufacturing payrolls, publisher: BLS}
+  AWHMAN: {title: Factory workweek, publisher: BLS}
+  UNRATE: {title: Unemployment rate, publisher: BLS}
+  U6RATE: {title: U-6 underemployment rate, publisher: BLS}
+  LNS12300060: {title: Prime-age employment, publisher: BLS}
+  LNS11300060: {title: Prime-age participation, publisher: BLS}
+  CIVPART: {title: Participation rate, publisher: BLS}
+  EMRATIO: {title: Employment rate, publisher: BLS}
+  JTSJOL: {title: Job openings, publisher: BLS}
+  JTSHIL: {title: Hires, publisher: BLS}
+  JTSQUL: {title: Quits, publisher: BLS}
+  JTSLDL: {title: Layoffs, publisher: BLS}
+  JTSQUR: {title: Quits rate, publisher: BLS}
+  IC4WSA: {title: Initial jobless claims, publisher: Labor Department}
+  CC4WSA: {title: Continued jobless claims, publisher: Labor Department}
+  AHETPI: {title: Average hourly earnings, publisher: BLS}
+  ECIALLCIV: {title: Employment cost index, publisher: BLS}
+  OPHNFB: {title: Labor productivity, publisher: BLS}
+  ULCNFB: {title: Unit labor costs, publisher: BLS}
+
+  # Consumer and housing
+  PCEC96: {title: Real consumer spending, publisher: BEA}
+  DSPIC96: {title: Real disposable income, publisher: BEA}
+  PSAVERT: {title: Saving rate, publisher: BEA}
+  TDSP: {title: Household debt payments, publisher: Federal Reserve, max_age: 280}
+  CDSP: {title: Consumer debt payments, publisher: Federal Reserve, max_age: 280}
+  DRCCLACBS: {title: Credit card delinquencies, publisher: Federal Reserve, max_age: 280}
+  DRSFRMACBS: {title: Mortgage delinquencies, publisher: Federal Reserve, max_age: 280}
+  HDTGPDUSQ163N: {title: Household debt to GDP, publisher: IMF, max_age: 330}
+  MEHOINUSA672N: {title: Real median household income, publisher: Census Bureau, max_age: 1010}
+  RSAFS: {title: Retail sales, publisher: Census Bureau}
+  RSFSXMV: {title: Retail sales except vehicles, publisher: Census Bureau}
+  RETAILIRSA: {title: Retail inventories to sales, publisher: Census Bureau}
+  CCLACBW027SBOG: {title: Credit card balances at banks, publisher: Federal Reserve}
+  UMCSENT: {title: Michigan consumer sentiment, publisher: University of Michigan}
+  OECD_CONFIDENCE: {source: oecd, title: OECD consumer confidence, publisher: OECD, key: "OECD.SDD.STES,DSD_STES@DF_CLI,/USA.M.CCICP...AA...H"}
+  PERMIT: {title: Housing permits, publisher: Census Bureau}
+  HOUST: {title: Housing starts, publisher: Census Bureau}
+  HSN1F: {title: New home sales, publisher: Census Bureau}
+  EXISTING_HOME_SALES: {source: fmp_calendar, title: Existing home sales, publisher: National Association of Realtors via FMP, event: Existing Home Sales, start: "2016-01"}
+  CSUSHPISA: {title: Home prices, publisher: S&P Cotality Case-Shiller}
+  SPCS20RSA: {title: "Home prices, 20 cities", publisher: S&P Cotality Case-Shiller}
+  USSTHPI: {title: FHFA house price index, publisher: FHFA, max_age: 280}
+  MORTGAGE30US: {title: 30-year mortgage rate, publisher: Freddie Mac}
+  MEDLISPRIUS: {title: Median list price, publisher: Realtor.com}
+  ACTLISCOUUS: {title: Homes for sale, publisher: Realtor.com}
+  PENLISCOUUS: {title: Pending listings, publisher: Realtor.com}
+  RRVRUSQ156N: {title: Rental vacancy rate, publisher: Census Bureau}
+
+  # Fed and markets
+  DFEDTARU: {title: Fed target upper limit, publisher: Federal Reserve}
+  DFEDTARL: {title: Fed target lower limit, publisher: Federal Reserve}
+  DFF: {title: Fed funds rate, publisher: Federal Reserve}
+  FEDTARMD: {title: Fed median projection, publisher: Federal Reserve}
+  SOFR30DAYAVG: {title: 30-day average SOFR, publisher: New York Fed}
+  DTB3: {title: 3-month bill rate, publisher: Federal Reserve}
+  DGS1: {title: 1-year Treasury yield, publisher: Federal Reserve}
+  DGS2: {title: 2-year Treasury yield, publisher: Federal Reserve}
+  DGS5: {title: 5-year Treasury yield, publisher: Federal Reserve}
+  DGS10: {title: 10-year Treasury yield, publisher: Federal Reserve}
+  DGS30: {title: 30-year Treasury yield, publisher: Federal Reserve}
+  DFII10: {title: 10-year real yield, publisher: Federal Reserve}
+  T10Y2Y: {title: 10-year less 2-year yield, publisher: St. Louis Fed}
+  TREASURY_CURVE: {source: treasury, title: Treasury yield curve, publisher: US Treasury, curve: daily_treasury_yield_curve}
+  BAA10Y: {title: Baa corporate spread, publisher: Moody's}
+  GZ_SPREAD: {source: fed_ebp, title: Fed corporate bond spread, publisher: Federal Reserve, column: gz_spread}
+  BAMLH0A0HYM2: {title: High-yield spread, publisher: ICE BofA, accumulate: true}
+  NFCI: {title: Financial conditions index, publisher: Chicago Fed}
+  STLFSI4: {title: Financial stress index, publisher: St. Louis Fed}
+  KCFSI: {title: Financial stress index, publisher: Kansas City Fed}
+  BUSLOANS: {title: Business loans at banks, publisher: Federal Reserve}
+  WALCL: {title: Fed balance sheet, publisher: Federal Reserve}
+  M2SL: {title: M2 money supply, publisher: Federal Reserve}
+  SPX: {source: yahoo, title: S&P 500, publisher: Yahoo Finance, ticker: ^SPX}
+  VIXCLS: {title: VIX, publisher: Cboe}
+  SHILLER_PE: {source: shiller, title: Shiller price-earnings ratio, publisher: Robert Shiller, column: cape}
+  SP500_EARNINGS_YIELD: {source: shiller, title: S&P 500 earnings yield, publisher: Robert Shiller, column: earnings_yield, max_age: 230}
+  SP500_DIVIDEND_YIELD: {source: shiller, title: S&P 500 dividend yield, publisher: Robert Shiller, column: dividend_yield, max_age: 230}
+  GOLD: {source: yahoo, title: Gold, publisher: Yahoo Finance, ticker: GC=F}
+  BITCOIN: {source: yahoo, title: Bitcoin, publisher: Yahoo Finance, ticker: BTC-USD}
+
+  # Government, trade and the dollar
+  MTSDS133FMS: {title: Federal deficit, publisher: US Treasury}
+  GFDEGDQ188S: {title: Federal debt to GDP, publisher: St. Louis Fed, max_age: 280}
+  GCEC1: {title: Real government spending, publisher: BEA}
+  FGCEC1: {title: Real federal spending, publisher: BEA}
+  SLCEC1: {title: Real state and local spending, publisher: BEA}
+  W006RC1Q027SBEA: {title: Federal tax receipts, publisher: BEA}
+  BOPGSTB: {title: Trade balance, publisher: Census Bureau and BEA}
+  BOPGTB: {title: Goods trade balance, publisher: Census Bureau and BEA}
+  IEABC: {title: Current account balance, publisher: BEA, max_age: 280}
+  DTWEXBGS: {title: Broad dollar index, publisher: Federal Reserve}
+  DTWEXAFEGS: {title: Dollar against advanced economies, publisher: Federal Reserve}
+  RTWEXBGS: {title: Real broad dollar index, publisher: Federal Reserve}
+
+  # ---------------- added for the 12 sections
+  # Growth and what drives it
+  WEI: {title: Weekly Economic Index, publisher: Dallas Fed}
+  DDURRY2A224NBEA: {title: "Durable goods contribution, yearly", publisher: BEA}
+  DDURRY2Q224SBEA: {title: Durable goods contribution, publisher: BEA}
+  DNDGRY2A224NBEA: {title: "Nondurable goods contribution, yearly", publisher: BEA}
+  DNDGRY2Q224SBEA: {title: Nondurable goods contribution, publisher: BEA}
+  DSERRY2A224NBEA: {title: "Services contribution, yearly", publisher: BEA}
+  DSERRY2Q224SBEA: {title: Services contribution, publisher: BEA}
+  A009RY2A224NBEA: {title: "Structures contribution, yearly", publisher: BEA}
+  A009RY2Q224SBEA: {title: Structures contribution, publisher: BEA}
+  Y033RY2A224NBEA: {title: "Equipment contribution, yearly", publisher: BEA}
+  Y033RY2Q224SBEA: {title: Equipment contribution, publisher: BEA}
+  Y001RY2A224NBEA: {title: "Intellectual property contribution, yearly", publisher: BEA}
+  Y001RY2Q224SBEA: {title: Intellectual property contribution, publisher: BEA}
+  A011RY2A224NBEA: {title: "Home building contribution, yearly", publisher: BEA}
+  A011RY2Q224SBEA: {title: Home building contribution, publisher: BEA}
+  A014RY2A224NBEA: {title: "Inventories contribution, yearly", publisher: BEA}
+  A014RY2Q224SBEA: {title: Inventories contribution, publisher: BEA}
+  A824RY2A224NBEA: {title: "Defense contribution, yearly", publisher: BEA}
+  A824RY2Q224SBEA: {title: Defense contribution, publisher: BEA}
+  A825RY2A224NBEA: {title: "Nondefense contribution, yearly", publisher: BEA}
+  A825RY2Q224SBEA: {title: Nondefense contribution, publisher: BEA}
+  A829RY2A224NBEA: {title: "State and local contribution, yearly", publisher: BEA}
+  A829RY2Q224SBEA: {title: State and local contribution, publisher: BEA}
+  A020RY2A224NBEA: {title: "Exports contribution, yearly", publisher: BEA}
+  A020RY2Q224SBEA: {title: Exports contribution, publisher: BEA}
+  A021RY2A224NBEA: {title: "Imports contribution, yearly", publisher: BEA}
+  A021RY2Q224SBEA: {title: Imports contribution, publisher: BEA}
+  # Consumer spending
+  PCEDGC96: {title: Real spending on durable goods, publisher: BEA}
+  PCENDC96: {title: Real spending on nondurable goods, publisher: BEA}
+  PCESC96: {title: Real spending on services, publisher: BEA}
+  RSMVPD: {title: Vehicle and parts dealers' sales, publisher: Census Bureau}
+  RSNSR: {title: Online and other nonstore sales, publisher: Census Bureau}
+  RSFSDP: {title: Restaurant and bar sales, publisher: Census Bureau}
+  RSGASS: {title: Gas station sales, publisher: Census Bureau}
+  RSGMS: {title: General merchandise store sales, publisher: Census Bureau}
+  RSBMGESD: {title: Building material and garden sales, publisher: Census Bureau}
+  # Income and household finances
+  W875RX1: {title: Real income without transfers, publisher: BEA}
+  PI: {title: Personal income, publisher: BEA}
+  W209RC1: {title: Pay and benefits, publisher: BEA}
+  A041RC1: {title: Business owners' income, publisher: BEA}
+  A048RC1: {title: Rental income, publisher: BEA}
+  PIROA: {title: Interest and dividend income, publisher: BEA}
+  PCTR: {title: Transfers, publisher: BEA}
+  A061RC1: {title: Social insurance contributions, publisher: BEA}
+  HNONWPDPI: {title: Household net worth to income, publisher: Federal Reserve}
+  OEHRENWBSHNO: {title: Home equity, publisher: Federal Reserve}
+  REVOLSL: {title: Revolving consumer credit, publisher: Federal Reserve}
+  NONREVSL: {title: Other consumer credit, publisher: Federal Reserve}
+  DRCLACBS: {title: Consumer loan delinquencies, publisher: Federal Reserve}
+  DRTSCLCC: {title: Banks tightening card lending, publisher: Federal Reserve}
+  # Business investment and profits
+  ANXAVS: {title: Core capital goods shipments, publisher: Census Bureau}
+  ADXTNO: {title: Durable goods orders except transportation, publisher: Census Bureau}
+  TTLCONS: {title: Construction spending, publisher: Census Bureau}
+  TLRESCONS: {title: Residential construction, publisher: Census Bureau}
+  TLNRESCONS: {title: Nonresidential construction, publisher: Census Bureau}
+  TLPBLCONS: {title: Public construction, publisher: Census Bureau}
+  PNRESCONS: {title: Private nonresidential construction, publisher: Census Bureau}
+  TLMFGCONS: {title: Factory construction, publisher: Census Bureau}
+  TLOFCONS: {title: Office construction, publisher: Census Bureau}
+  TLPWRCONS: {title: Power construction, publisher: Census Bureau}
+  TLCOMCONS: {title: Commercial construction, publisher: Census Bureau}
+  TLHLTHCONS: {title: Health care construction, publisher: Census Bureau}
+  ISRATIO: {title: Business inventories to sales, publisher: Census Bureau}
+  CBIC1: {title: Change in real inventories, publisher: BEA}
+  CPATAX: {title: Corporate profits after tax, publisher: BEA}
+  A587RC1Q027SBEA: {title: Financial company profits, publisher: BEA}
+  A463RC1Q027SBEA: {title: Nonfinancial company profits, publisher: BEA}
+  # Housing
+  HOUST1F: {title: Single-family starts, publisher: Census Bureau}
+  HOUST5F: {title: Apartment starts, publisher: Census Bureau}
+  UNDCONTSA: {title: Homes under construction, publisher: Census Bureau}
+  COMPUTSA: {title: Homes completed, publisher: Census Bureau}
+  MSACSR: {title: Months' supply of new homes, publisher: Census Bureau}
+  MSPUS: {title: Median price of new homes sold, publisher: Census Bureau}
+  CUSR0000SEHA: {title: CPI rent, publisher: BLS}
+  CUSR0000SEHC: {title: CPI owners' equivalent rent, publisher: BLS}
+  RHORUSQ156N: {title: Homeownership rate, publisher: Census Bureau}
+  # Government
+  A955RC1Q027SBEA: {title: Government consumption, publisher: BEA}
+  A782RC1Q027SBEA: {title: Government investment, publisher: BEA}
+  MTSR133FMS: {title: Federal receipts, publisher: US Treasury}
+  MTSO133FMS: {title: Federal outlays, publisher: US Treasury}
+  W823RC1: {title: Social Security benefits, publisher: BEA}
+  W824RC1: {title: Medicare benefits, publisher: BEA}
+  W729RC1: {title: Medicaid benefits, publisher: BEA}
+  A091RC1Q027SBEA: {title: Federal interest payments, publisher: BEA}
+  FYFRGDA188S: {title: Federal receipts to GDP, publisher: OMB}
+  FYONGDA188S: {title: Federal outlays to GDP, publisher: OMB}
+  FYOIGDA188S: {title: Federal interest to GDP, publisher: OMB}
+  B235RC1Q027SBEA: {title: Tariff receipts, publisher: BEA}
+  CES9091000001: {title: Federal jobs, publisher: BLS}
+  CES9092000001: {title: State jobs, publisher: BLS}
+  CES9093000001: {title: Local jobs, publisher: BLS}
+  # Trade and the dollar
+  BOPSTB: {title: Services trade balance, publisher: Census Bureau and BEA}
+  BOPTEXP: {title: Exports, publisher: Census Bureau and BEA}
+  BOPTIMP: {title: Imports, publisher: Census Bureau and BEA}
+  EXPCH: {title: Goods exports to China, publisher: Census Bureau}
+  IMPCH: {title: Goods imports from China, publisher: Census Bureau}
+  EXPMX: {title: Goods exports to Mexico, publisher: Census Bureau}
+  IMPMX: {title: Goods imports from Mexico, publisher: Census Bureau}
+  EXPCA: {title: Goods exports to Canada, publisher: Census Bureau}
+  IMPCA: {title: Goods imports from Canada, publisher: Census Bureau}
+  EXP0003: {title: Goods exports to the EU, publisher: Census Bureau}
+  IMP0003: {title: Goods imports from the EU, publisher: Census Bureau}
+  IIPUSNETIQ: {title: Net international investment position, publisher: BEA}
+  DEXUSEU: {title: Dollars per euro, publisher: Federal Reserve}
+  DEXJPUS: {title: Yen per dollar, publisher: Federal Reserve}
+  DEXCHUS: {title: Yuan per dollar, publisher: Federal Reserve}
+  DEXMXUS: {title: Pesos per dollar, publisher: Federal Reserve}
+  FDHBFIN: {title: Federal debt held abroad, publisher: US Treasury, max_age: 330}
+  # Labor
+  USMINE: {title: Mining and logging jobs, publisher: BLS}
+  USCONS: {title: Construction jobs, publisher: BLS}
+  USTPU: {title: "Trade, transport and utilities jobs", publisher: BLS}
+  USINFO: {title: Information jobs, publisher: BLS}
+  USFIRE: {title: Financial jobs, publisher: BLS}
+  USPBS: {title: Professional and business jobs, publisher: BLS}
+  USEHS: {title: Education and health jobs, publisher: BLS}
+  USLAH: {title: Leisure and hospitality jobs, publisher: BLS}
+  USSERV: {title: Other services jobs, publisher: BLS}
+  ADPMNUSNERSA: {title: ADP private payrolls, publisher: ADP}
+  TEMPHELPS: {title: Temporary help jobs, publisher: BLS}
+  UNEMPLOY: {title: Unemployed people, publisher: BLS}
+  LNS12032194: {title: Part-time for economic reasons, publisher: BLS}
+  LNS14000003: {title: White unemployment, publisher: BLS}
+  LNS14000006: {title: Black unemployment, publisher: BLS}
+  LNS14000009: {title: Hispanic unemployment, publisher: BLS}
+  LNS14032183: {title: Asian unemployment, publisher: BLS}
+  LNS14027659: {title: "Unemployment, no high school diploma", publisher: BLS}
+  LNS14027660: {title: "Unemployment, high school diploma", publisher: BLS}
+  LNS14027662: {title: "Unemployment, bachelor's degree", publisher: BLS}
+  LNU04073395: {title: "Unemployment, born abroad", publisher: BLS}
+  LNU04073413: {title: "Unemployment, born in the US", publisher: BLS}
+  LNS11324230: {title: Participation over 55, publisher: BLS}
+  UEMPMED: {title: Median weeks unemployed, publisher: BLS}
+  LNS13025703: {title: Share unemployed over 27 weeks, publisher: BLS}
+  CES0500000003: {title: "Hourly pay, all private workers", publisher: BLS}
+  FRBATLWGT3MMAUMHWGO: {title: Wage growth tracker, publisher: Atlanta Fed}
+  # Prices
+  DGDSRG3M086SBEA: {title: PCE goods prices, publisher: BEA}
+  DSERRG3M086SBEA: {title: PCE services prices, publisher: BEA}
+  IA001260M: {title: PCE services prices without energy and housing, publisher: BEA}
+  CUSR0000SAF11: {title: CPI groceries, publisher: BLS}
+  CUSR0000SETA02: {title: CPI used cars and trucks, publisher: BLS}
+  MEDCPIM158SFRBCLE: {title: Median CPI, publisher: Cleveland Fed}
+  TRMMEANCPIM158SFRBCLE: {title: Trimmed-mean CPI, publisher: Cleveland Fed}
+  PCETRIM12M159SFRBDAL: {title: Trimmed-mean PCE inflation, publisher: Dallas Fed}
+  PPIFIS: {title: Final demand producer prices, publisher: BLS}
+  EXPINF1YR: {title: "Model of expected inflation, 1 year", publisher: Cleveland Fed}
+  EXPINF10YR: {title: "Model of expected inflation, 10 years", publisher: Cleveland Fed}
+  GASREGW: {title: Gasoline price, publisher: EIA}
+  DHHNGSP: {title: Natural gas price, publisher: EIA}
+  PCOPPUSDM: {title: Copper price, publisher: IMF}
+  PFOODINDEXM: {title: Food commodity prices, publisher: IMF}
+  PALLFNFINDEXM: {title: All commodity prices, publisher: IMF}
+  # Fed, bonds and credit
+  EFFR: {title: Effective Fed funds rate, publisher: New York Fed}
+  SOFR: {title: SOFR, publisher: New York Fed}
+  IORB: {title: Interest on reserves, publisher: Federal Reserve}
+  TREAST: {title: Fed Treasury holdings, publisher: Federal Reserve}
+  WSHOMCB: {title: Fed mortgage holdings, publisher: Federal Reserve}
+  WRESBAL: {title: Bank reserves, publisher: Federal Reserve}
+  RRPONTSYD: {title: Reverse repo balances, publisher: New York Fed}
+  THREEFYTP10: {title: 10-year term premium, publisher: Federal Reserve}
+  AAA10Y: {title: Aaa corporate spread, publisher: Moody's}
+  ANFCI: {title: Adjusted financial conditions index, publisher: Chicago Fed}
+  NFCIRISK: {title: "Financial conditions, risk", publisher: Chicago Fed}
+  NFCICREDIT: {title: "Financial conditions, credit", publisher: Chicago Fed}
+  NFCILEVERAGE: {title: "Financial conditions, leverage", publisher: Chicago Fed}
+  DRTSCILM: {title: Banks tightening business lending, publisher: Federal Reserve}
+  DRCRELEXFACBS: {title: Commercial property delinquencies, publisher: Federal Reserve}
+  # Surveys and leading indicators
+  BACDINA066MNFRBNY: {title: New York services survey, publisher: New York Fed}
+  TSSOSBACTSAMFRBDAL: {title: Texas services survey, publisher: Dallas Fed}
+  NOCDFSA066MSFRBPHI: {title: Philadelphia new orders, publisher: Philadelphia Fed}
+  PPCDFSA066MSFRBPHI: {title: Philadelphia prices paid, publisher: Philadelphia Fed}
+  USALOLITOAASTSAM: {title: OECD leading index, publisher: OECD}
+  BBKMLEIX: {title: Brave-Butters-Kelley leading index, publisher: Chicago Fed}
+  USEPUINDXD: {title: Economic policy uncertainty, publisher: "Baker, Bloom and Davis"}
+  # Bond volatility, and surveys from FMP's calendar of releases (first-reported values)
+  MOVE: {source: yahoo, title: Bond volatility index, publisher: ICE BofA via Yahoo Finance, ticker: ^MOVE}
+  ISM_MFG: {source: fmp_calendar, title: ISM manufacturing index, publisher: Institute for Supply Management via FMP, event: ISM Manufacturing PMI, start: "2013-04"}
+  ISM_MFG_ORDERS: {source: fmp_calendar, title: ISM manufacturing new orders, publisher: Institute for Supply Management via FMP, event: ISM Manufacturing New Orders, start: "2015-01"}
+  ISM_MFG_PRICES: {source: fmp_calendar, title: ISM manufacturing prices, publisher: Institute for Supply Management via FMP, event: [ISM Manufacturing Prices, ISM Prices Paid], start: "2013-04"}
+  ISM_MFG_JOBS: {source: fmp_calendar, title: ISM manufacturing employment, publisher: Institute for Supply Management via FMP, event: ISM Manufacturing Employment, start: "2014-07"}
+  ISM_SVC: {source: fmp_calendar, title: ISM services index, publisher: Institute for Supply Management via FMP, event: ISM Services PMI, start: "2013-03"}
+  ISM_SVC_ORDERS: {source: fmp_calendar, title: ISM services new orders, publisher: Institute for Supply Management via FMP, event: ISM Services New Orders, start: "2014-06"}
+  ISM_SVC_PRICES: {source: fmp_calendar, title: ISM services prices, publisher: Institute for Supply Management via FMP, event: ISM Services Prices, start: "2013-11"}
+  ISM_SVC_JOBS: {source: fmp_calendar, title: ISM services employment, publisher: Institute for Supply Management via FMP, event: ISM Services Employment, start: "2014-06"}
+  MICH_CURRENT: {source: fmp_calendar, title: Michigan current conditions, publisher: University of Michigan via FMP, event: Michigan Current Conditions, start: "2014-06", dated: same month}
+  MICH_EXPECTED: {source: fmp_calendar, title: Michigan consumer expectations, publisher: University of Michigan via FMP, event: Michigan Consumer Expectations, start: "2014-06", dated: same month}
+  MICH_5Y: {source: fmp_calendar, title: "Michigan expected inflation, 5 years", publisher: University of Michigan via FMP, event: Michigan 5 Year Inflation Expectations, start: "2017-04", dated: same month}
+  CONFERENCE_BOARD: {source: fmp_calendar, title: Conference Board consumer confidence, publisher: Conference Board via FMP, event: CB Consumer Confidence, start: "2013-04", dated: same month}
+  NYFED_INFLATION: {source: fmp_calendar, title: "New York Fed expected inflation, 1 year", publisher: New York Fed via FMP, event: Consumer Inflation Expectation, start: "2017-05"}
+  NFIB: {source: fmp_calendar, title: Small business optimism, publisher: NFIB via FMP, event: NFIB Business Optimism Index, start: "2013-03"}
+  NAHB: {source: fmp_calendar, title: Home builder confidence, publisher: NAHB via FMP, event: NAHB Housing Market Index, start: "2013-03", dated: same month}
+  PENDING_SALES: {source: fmp_calendar, title: "Pending home sales, one-year change", publisher: National Association of Realtors via FMP, event: Pending Home Sales YoY, start: "2013-03"}
+
+  # Exchange-traded funds. adjusted: closes include dividends
+  ETF_SPY: {source: yahoo, title: S&P 500 fund (SPY), publisher: Yahoo Finance, ticker: SPY, adjusted: true}
+  ETF_RSP: {source: yahoo, title: S&P 500 equal weight fund (RSP), publisher: Yahoo Finance, ticker: RSP, adjusted: true}
+  ETF_QQQ: {source: yahoo, title: Nasdaq 100 fund (QQQ), publisher: Yahoo Finance, ticker: QQQ, adjusted: true}
+  ETF_DIA: {source: yahoo, title: Dow industrials fund (DIA), publisher: Yahoo Finance, ticker: DIA, adjusted: true}
+  ETF_IJH: {source: yahoo, title: Mid-size companies fund (IJH), publisher: Yahoo Finance, ticker: IJH, adjusted: true}
+  ETF_IJR: {source: yahoo, title: Small companies fund (IJR), publisher: Yahoo Finance, ticker: IJR, adjusted: true}
+  ETF_IWF: {source: yahoo, title: Growth stocks fund (IWF), publisher: Yahoo Finance, ticker: IWF, adjusted: true}
+  ETF_IWD: {source: yahoo, title: Value stocks fund (IWD), publisher: Yahoo Finance, ticker: IWD, adjusted: true}
+  ETF_XLK: {source: yahoo, title: Technology fund (XLK), publisher: Yahoo Finance, ticker: XLK, adjusted: true}
+  ETF_XLC: {source: yahoo, title: Communications fund (XLC), publisher: Yahoo Finance, ticker: XLC, adjusted: true}
+  ETF_XLY: {source: yahoo, title: Consumer discretionary fund (XLY), publisher: Yahoo Finance, ticker: XLY, adjusted: true}
+  ETF_XLP: {source: yahoo, title: Consumer staples fund (XLP), publisher: Yahoo Finance, ticker: XLP, adjusted: true}
+  ETF_XLE: {source: yahoo, title: Energy fund (XLE), publisher: Yahoo Finance, ticker: XLE, adjusted: true}
+  ETF_XLF: {source: yahoo, title: Financials fund (XLF), publisher: Yahoo Finance, ticker: XLF, adjusted: true}
+  ETF_XLV: {source: yahoo, title: Health care fund (XLV), publisher: Yahoo Finance, ticker: XLV, adjusted: true}
+  ETF_XLI: {source: yahoo, title: Industrials fund (XLI), publisher: Yahoo Finance, ticker: XLI, adjusted: true}
+  ETF_XLB: {source: yahoo, title: Materials fund (XLB), publisher: Yahoo Finance, ticker: XLB, adjusted: true}
+  ETF_XLRE: {source: yahoo, title: Real estate fund (XLRE), publisher: Yahoo Finance, ticker: XLRE, adjusted: true}
+  ETF_XLU: {source: yahoo, title: Utilities fund (XLU), publisher: Yahoo Finance, ticker: XLU, adjusted: true}
+  ETF_EFA: {source: yahoo, title: Developed markets fund (EFA), publisher: Yahoo Finance, ticker: EFA, adjusted: true}
+  ETF_EEM: {source: yahoo, title: Emerging markets fund (EEM), publisher: Yahoo Finance, ticker: EEM, adjusted: true}
+  ETF_TLT: {source: yahoo, title: Long-term Treasuries fund (TLT), publisher: Yahoo Finance, ticker: TLT, adjusted: true}
+  ETF_LQD: {source: yahoo, title: Investment-grade corporates fund (LQD), publisher: Yahoo Finance, ticker: LQD, adjusted: true}
+  ETF_HYG: {source: yahoo, title: High-yield corporates fund (HYG), publisher: Yahoo Finance, ticker: HYG, adjusted: true}
+  ETF_GLD: {source: yahoo, title: Gold fund (GLD), publisher: Yahoo Finance, ticker: GLD, adjusted: true}
+
+# Sections, in the order of the deck. The build writes a title page for each and the contents page.
+# short: the navigation label, 12 characters at most. about: the line on the contents page.
+# charts: the three charts repeated on the title page, as slide/number.
+sections:
+  - {id: growth, name: Growth, short: Growth, about: "GDP, what drives it, industry and productivity", charts: [gdp/1, gdp-levels/1, industry/1]}
+  - {id: spending, name: Consumer spending, short: Spending, about: "What households buy, at stores and dealers", charts: [real-spending/1, retail-sales/1, vehicles/1]}
+  - {id: income, name: Income and household finances, short: Income, about: "Income, saving, wealth, borrowing and late payments", charts: [real-income/1, real-income/2, household-debt/2]}
+  - {id: business, name: Business investment and profits, short: Business, about: "Orders, building, inventories, profits and bank loans", charts: [capital-goods/1, profits/2, construction-spending/1]}
+  - {id: housing, name: Housing, short: Housing, about: "Building, sales, prices and mortgage rates", charts: [construction/1, home-sales/1, home-prices/1]}
+  - {id: government, name: Government, short: Government, about: "The deficit, debt, spending and taxes", charts: [deficit-debt/1, deficit-debt/2, government-spending/1]}
+  - {id: trade, name: Trade and the dollar, short: Trade, about: "Exports and imports, and the value of the dollar", charts: [trade-balance/1, current-account/1, dollar/1]}
+  - {id: labor, name: Labor, short: Labor, about: "Jobs, unemployment, turnover and pay", charts: [payrolls/1, unemployment/1, wages/1]}
+  - {id: prices, name: Prices, short: Prices, about: "Inflation, its parts, and what people expect", charts: [core-pce/1, cpi/1, expected-inflation/1]}
+  - {id: fed, name: "Fed, bonds and credit", short: Fed & credit, about: "Fed policy, Treasury yields, credit and financial conditions", charts: [fed-policy/1, long-rates/1, credit-spreads/1]}
+  - {id: stocks, name: Stocks and other assets, short: Stocks, about: "Stock prices and valuation, fund returns, gold and Bitcoin", charts: [stocks/1, stocks/3, gold-bitcoin/1]}
+  - {id: surveys, name: Surveys and leading indicators, short: Surveys, about: "What factories, services, households and small firms say", charts: [ism/1, ism/2, sentiment/1]}
+
+# Slides. A line is a series name, or {series, as, scale, less, over, of, against, after, fmt}. Lines under `facts` are named in
+# sentences but not drawn, and need units. `as` is one of
+#   level, yoy (change in a year, %), ann3 (3-month change at an annual rate, %), diff (change from the
+#   previous period), diff_avg3 (its 3-month average), avg3, sum12, monthly, monthly_yoy, year_end,
+#   contrib12 (change in a year as a percent of the total named by `of`). less and over (percent of) come before `as`.
+# Sentences are filled from the data; the fields are listed in changes.takeaway. A clause after "; " is dropped
+# when its series is missing, so each clause must make sense alone. {last} without a name is the chart's first line.
+
+slides:
+  # ---------------------------------------------------------------- Opening
+  - id: indicators
+    section: overview
+    title: Key indicators
+    takeaway: "Growth is {GDP.last}%; core inflation is {Core PCE.last}%; unemployment is {Unemployment.last}%"
+    charts:
+      - {title: Real GDP growth, units: "annual rate, percent", kind: bar, years: 3, lines: {GDP: A191RL1Q225SBEA}}
+      - {title: Core PCE inflation, units: "one-year change, percent", years: 5, lines: {Core PCE: {series: PCEPILFE, as: yoy}}, note: Core excludes food and energy.}
+      - {title: Unemployment rate, units: percent, years: 5, lines: {Unemployment: UNRATE}}
+      - {title: Payroll change, units: "one-month change, thousands", kind: bar, years: 2, fmt: ",.0f", lines: {Payrolls: {series: PAYEMS, as: diff}}}
+      - {title: 10-year Treasury yield, units: percent, years: 3, fmt: ",.2f", lines: {10-year: DGS10}}
+      - {title: S&P 500, units: index, years: 3, fmt: ",.0f", lines: {S&P 500: SPX}}
+
+  - {id: changes, section: overview, title: What changed, takeaway: What changed since the last review}
+
+  - id: recession-watch
+    section: overview
+    title: Recession watch
+    takeaway: "The Sahm rule reads {Sahm rule.last}, {Sahm rule.vs:0.5} its 0.5 recession trigger"
+    charts:
+      - {title: Sahm rule, units: percentage points, fmt: ",.2f", y_range: [-0.6, 5], lines: {Sahm rule: SAHMREALTIME}, note: 0.5 or more signals a recession.}
+      - {title: 10-year less 3-month yield, units: percentage points, fmt: ",.2f", lines: {Spread: T10Y3M}, note: Below zero has often preceded recessions.}
+      - {title: Recession probability, units: "smoothed model estimate, percent", lines: {Probability: RECPROUSM156N}}
+
+  # ---------------------------------------------------------------- Growth
+  - id: gdp
+    section: growth
+    title: Real GDP growth
+    takeaway: "Real GDP {rose} at a {size}% annual rate in {when}; GDPNow puts {GDPNow estimate.when} at {GDPNow estimate.last}%; the St. Louis Fed puts {St Louis.when} at {St Louis.last}%"
+    charts:
+      - {title: GDP growth, units: "real, change from previous quarter, annual rate, percent", kind: bar, y_range: [-10, 10], lines: {Published: A191RL1Q225SBEA, GDPNow estimate: {series: GDPNOW, after: A191RL1Q225SBEA}}}
+      - {title: St. Louis Fed GDP estimate, units: "Economic News Index, annual rate, percent", y_range: [-10, 10], lines: {St Louis: STLENI}}
+
+  - id: gdp-contributions
+    section: growth
+    title: Contributions to GDP growth
+    takeaway: "Consumer spending {Consumer spending.added} {Consumer spending.size} points in {Total.when}, when growth was {Total.last}%"
+    charts:
+      - title: Contributions to real GDP growth
+        units: by year, percentage points
+        kind: stacked
+        lines: {Consumer spending: DPCERY2A224NBEA, Investment: A006RY2A224NBEA, Government: A822RY2A224NBEA, Net exports: A019RY2A224NBEA}
+        total: A191RL1A225NBEA
+    facts:
+      C: {series: DPCERY2Q224SBEA, units: "latest quarter, annual rate, percentage points"}
+      I: {series: A006RY2Q224SBEA, units: "latest quarter, annual rate, percentage points"}
+      G: {series: A822RY2Q224SBEA, units: "latest quarter, annual rate, percentage points"}
+      X: {series: A019RY2Q224SBEA, units: "latest quarter, annual rate, percentage points"}
+      Q: {series: A191RL1Q225SBEA, units: "latest quarter, annual rate, percent"}
+    stats:
+      - ["Growth, {Q.when}", "{Q.last}%"]
+      - [Consumer spending, "{C.last}"]
+      - [Investment, "{I.last}"]
+      - [Government, "{G.last}"]
+      - [Net exports, "{X.last}"]
+
+  - id: gdp-levels
+    section: growth
+    title: Real and nominal GDP
+    takeaway: "Real GDP {Real GDP.rose} {Real GDP.size}% in a year; nominal GDP {Nominal GDP.rose} {Nominal GDP.size}%"
+    charts:
+      - {title: Real GDP, units: "one-year change, percent", lines: {Real GDP: {series: GDPC1, as: yoy}}}
+      - {title: Nominal GDP, units: "one-year change, percent", lines: {Nominal GDP: {series: GDP, as: yoy}}}
+
+  - id: industry
+    section: growth
+    title: Industrial production
+    takeaway: "Industrial production {rose} {size}% in a year; industry runs at {Capacity use.last}% of capacity"
+    charts:
+      - {title: Industrial production, units: "one-year change, percent", lines: {Production: {series: INDPRO, as: yoy}}}
+      - {title: Capacity use, units: percent of capacity, lines: {Capacity use: TCU}}
+
+  - id: productivity
+    section: growth
+    title: Productivity and weekly activity
+    takeaway: "Output per hour {Productivity.rose} {Productivity.size}% in a year; the Weekly Economic Index points to {Weekly.last}% growth over the year"
+    charts:
+      - {title: Labor productivity, units: "one-year change, percent", lines: {Productivity: {series: OPHNFB, as: yoy}}}
+      - {title: Weekly Economic Index, units: "scaled to one-year GDP growth, percent", y_range: [-6, 10], fmt: ",.1f", lines: {Weekly: WEI}, note: "Ten daily and weekly measures, from 2008."}
+
+  # ---------------------------------------------------------------- Consumer spending
+  - id: real-spending
+    section: spending
+    title: Real consumer spending
+    takeaway: "Real consumer spending {Spending.rose} {Spending.size}% in a year; services {Services.rose} {Services.size}%; durable goods {Durable goods.rose} {Durable goods.size}%"
+    charts:
+      - {title: Real consumer spending, units: "one-year change, percent", y_range: [-10, 15], lines: {Spending: {series: PCEC96, as: yoy}}}
+      - {title: Real spending by type, units: "one-year change, percent", y_range: [-15, 30], lines: {Services: {series: PCESC96, as: yoy}, Durable goods: {series: PCEDGC96, as: yoy}, Nondurable goods: {series: PCENDC96, as: yoy}}, note: "Published from 2007."}
+
+  - id: spending-contributions
+    section: spending
+    title: Contributions of consumer spending
+    takeaway: "Services {Services now.added} {Services now.size} points {Services now.to} growth in {Services now.when}; durable goods {Durable goods now.added} {Durable goods now.size}; nondurable goods {Nondurable goods now.added} {Nondurable goods now.size}"
+    charts:
+      - title: Consumer spending and GDP growth
+        units: "by year, percentage points of GDP growth"
+        kind: stacked
+        lines: {Services: DSERRY2A224NBEA, Durable goods: DDURRY2A224NBEA, Nondurable goods: DNDGRY2A224NBEA}
+        total: DPCERY2A224NBEA
+        total_name: All spending
+    facts:
+      Services now: {series: DSERRY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Durable goods now: {series: DDURRY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Nondurable goods now: {series: DNDGRY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      All spending now: {series: DPCERY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+    stats:
+      - ["All spending in {All spending now.when}", "{All spending now.last}"]
+      - ["Services", "{Services now.last}"]
+      - ["Durable goods", "{Durable goods now.last}"]
+      - ["Nondurable goods", "{Nondurable goods now.last}"]
+
+  - id: retail-sales
+    section: spending
+    title: Retail sales
+    takeaway: "Retail sales {Sales.rose} {Sales.size}% in a year, before inflation; sales without vehicles {Except vehicles.rose} {Except vehicles.size}%"
+    charts:
+      - {title: Retail sales, units: "one-year change, percent", lines: {Sales: {series: RSAFS, as: yoy}}, note: Not adjusted for inflation.}
+      - {title: Retail sales except vehicles, units: "one-year change, percent", lines: {Except vehicles: {series: RSFSXMV, as: yoy}}, note: Not adjusted for inflation.}
+
+  - id: store-types
+    section: spending
+    title: Retail sales by type of store
+    takeaway: "Online sales {Online.rose} {Online.size}% in a year; restaurant sales {Restaurants.rose} {Restaurants.size}%; gas station sales {Gas stations.rose} {Gas stations.size}%"
+    charts:
+      - {title: "Online, restaurants and general stores", units: "one-year change, percent", y_range: [-30, 40], lines: {Online: {series: RSNSR, as: yoy}, Restaurants: {series: RSFSDP, as: yoy}, General stores: {series: RSGMS, as: yoy}}, note: Not adjusted for inflation.}
+      - {title: "Vehicles, gas and building materials", units: "one-year change, percent", y_range: [-40, 60], lines: {Vehicle dealers: {series: RSMVPD, as: yoy}, Gas stations: {series: RSGASS, as: yoy}, Building materials: {series: RSBMGESD, as: yoy}}, note: Not adjusted for inflation.}
+
+  - id: vehicles
+    section: spending
+    title: Vehicle sales and store inventories
+    takeaway: "Light vehicles sell at a rate of {Sales.last} million a year, {Sales.pct:1y}; retailers hold {Retail.last} months of sales in stock"
+    charts:
+      - {title: Light vehicle sales, units: "millions, annual rate", lines: {Sales: ALTSALES}}
+      - {title: Auto inventories to sales, units: ratio, fmt: ",.2f", lines: {Autos: AISRSA}}
+      - {title: Retail inventories to sales, units: ratio, fmt: ",.2f", lines: {Retail: RETAILIRSA}}
+
+  # ---------------------------------------------------------------- Income and household finances
+  - id: real-income
+    section: income
+    title: Real income and saving
+    takeaway: "Real after-tax income {Income.rose} {Income.size}% in a year; income without government transfers {Without transfers.rose} {Without transfers.size}%; households save {Saving.last}% of income"
+    charts:
+      - {title: Real income, units: "adjusted for inflation, one-year change, percent", y_range: [-10, 15], lines: {Income: {series: DSPIC96, as: yoy}, Without transfers: {series: W875RX1, as: yoy}}, note: "Income without transfers is before taxes."}
+      - {title: Saving rate, units: percent of after-tax income, lines: {Saving: PSAVERT}}
+
+  - id: income-contributions
+    section: income
+    title: Contributions to income growth
+    takeaway: "Personal income {All income.rose} {All income.size}% in a year, before inflation; pay {Pay.added} {Pay.size} points; transfers {Transfers.added} {Transfers.size}"
+    charts:
+      - {title: Income growth by source, units: "one-year change, percentage points, not adjusted for inflation", kind: stacked, y_range: [-10, 18], lines: {Pay: {series: W209RC1, as: contrib12, of: PI}, Business owners: {series: A041RC1, as: contrib12, of: PI}, Rent: {series: A048RC1, as: contrib12, of: PI}, Interest and dividends: {series: PIROA, as: contrib12, of: PI}, Transfers: {series: PCTR, as: contrib12, of: PI}, Social insurance: {series: A061RC1, as: contrib12, of: PI, scale: -1}}, total: {series: PI, as: yoy}, total_name: All income, note: "Social insurance contributions are subtracted from income."}
+    stats:
+      - [All income, "{All income.last}"]
+      - [Pay, "{Pay.last}"]
+      - [Business owners, "{Business owners.last}"]
+      - [Rent, "{Rent.last}"]
+      - [Interest and dividends, "{Interest and dividends.last}"]
+      - [Transfers, "{Transfers.last}"]
+      - [Social insurance, "{Social insurance.last}"]
+
+  - id: median-income
+    section: income
+    title: Real median household income
+    takeaway: "The median household earned ${last} thousand in {when}, {pct:1y}"
+    charts:
+      - {title: Real median household income, units: "thousands of 2025 dollars, yearly", lines: {Income: {series: MEHOINUSA672N, scale: 0.001}}}
+
+  - id: wealth
+    section: income
+    title: Household wealth
+    takeaway: "Household net worth is {Net worth.last}% of after-tax income, {Net worth.move:1y}; home equity is ${Home equity.last} trillion, {Home equity.pct:1y}"
+    charts:
+      - {title: Household net worth, units: percent of after-tax income, fmt: ",.0f", lines: {Net worth: HNONWPDPI}}
+      - {title: Home equity, units: "trillions of dollars, not adjusted for inflation", fmt: ",.1f", lines: {Home equity: {series: OEHRENWBSHNO, scale: 0.000001}}}
+
+  - id: household-debt
+    section: income
+    title: Household debt burden
+    takeaway: "Debt payments take {Debt payments.last}% of income; {Credit cards.last}% of card balances are delinquent; a net {Tightening.last}% of banks are tightening card lending"
+    charts:
+      - {title: Household debt payments, units: percent of after-tax income, lines: {Debt payments: TDSP}, note: Mortgage and consumer debt.}
+      - {title: Delinquency rates at banks, units: "percent of loan balances, 30 days or more late", lines: {Credit cards: DRCCLACBS, Mortgages: DRSFRMACBS, All consumer loans: DRCLACBS}}
+      - {title: Banks tightening card lending, units: "net percent of banks, above zero is tightening", lines: {Tightening: DRTSCLCC}, note: "Senior loan officer survey, from 1996."}
+
+  - id: borrowing
+    section: income
+    title: Household borrowing
+    takeaway: "Household debt is {Debt.last}% of GDP; consumer debt payments take {Payments.last}% of income"
+    charts:
+      - {title: Household debt, units: percent of GDP, lines: {Debt: HDTGPDUSQ163N}}
+      - {title: Consumer debt payments, units: percent of after-tax income, fmt: ",.2f", lines: {Payments: CDSP}, note: Excludes mortgages.}
+
+  - id: consumer-credit
+    section: income
+    title: Consumer credit
+    takeaway: "Card and other revolving credit is ${Revolving.last} trillion, {Revolving.pct:1y}; auto, student and other loans are ${Other.last} trillion, {Other.pct:1y}; card balances at banks {Balances.rose} {Balances.size}% in a year"
+    charts:
+      - {title: Consumer credit, units: "trillions of dollars, not adjusted for inflation", fmt: ",.2f", lines: {Revolving: {series: REVOLSL, scale: 0.000001}, Other: {series: NONREVSL, scale: 0.000001}}, note: "Other is mostly auto and student loans. Mortgages are excluded."}
+      - {title: Credit card balances at banks, units: "one-year change of monthly averages, percent", lines: {Balances: {series: CCLACBW027SBOG, as: monthly_yoy}}, note: "2010 jump: an accounting change, not new borrowing."}
+
+  # ---------------------------------------------------------------- Business investment and profits
+  - id: capital-goods
+    section: business
+    title: Core capital goods orders
+    takeaway: "Core capital goods orders are ${last} billion a month, {pct:1y}; shipments are ${Shipments.last} billion, {Shipments.pct:1y}"
+    charts:
+      - {title: Core capital goods orders and shipments, units: "billions of dollars a month", lines: {Orders: {series: NEWORDER, scale: 0.001}, Shipments: {series: ANXAVS, scale: 0.001}}, note: "Nondefense, excluding aircraft. Not adjusted for inflation."}
+
+  - id: investment-contributions
+    section: business
+    title: Contributions of investment
+    takeaway: "Equipment {Equipment now.added} {Equipment now.size} points {Equipment now.to} growth in {Equipment now.when}; inventories {Inventories now.added} {Inventories now.size}; home building {Homes now.added} {Homes now.size}"
+    charts:
+      - title: Investment and GDP growth
+        units: "by year, percentage points of GDP growth"
+        kind: stacked
+        lines: {Equipment: Y033RY2A224NBEA, Intellectual property: Y001RY2A224NBEA, Structures: A009RY2A224NBEA, Homes: A011RY2A224NBEA, Inventories: A014RY2A224NBEA}
+        total: A006RY2A224NBEA
+        total_name: All investment
+    facts:
+      Equipment now: {series: Y033RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Intellectual property now: {series: Y001RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Structures now: {series: A009RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Homes now: {series: A011RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Inventories now: {series: A014RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      All investment now: {series: A006RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+    stats:
+      - ["All investment in {All investment now.when}", "{All investment now.last}"]
+      - ["Equipment", "{Equipment now.last}"]
+      - ["Intellectual property", "{Intellectual property now.last}"]
+      - ["Structures", "{Structures now.last}"]
+      - ["Homes", "{Homes now.last}"]
+      - ["Inventories", "{Inventories now.last}"]
+
+  - id: factory-orders
+    section: business
+    title: Factory orders
+    takeaway: "Factory orders are ${Factory.last} billion a month, {Factory.pct:1y}; durable goods orders are ${Durable.last} billion, {Durable.pct:1y}"
+    charts:
+      - {title: Factory orders, units: billions of dollars a month, fmt: ",.0f", lines: {Factory: {series: AMTMNO, scale: 0.001}}}
+      - {title: Durable goods orders, units: billions of dollars a month, fmt: ",.0f", lines: {Durable: {series: DGORDER, scale: 0.001}}}
+      - {title: Except transportation, units: "durable goods orders, billions a month", fmt: ",.0f", lines: {Core durable: {series: ADXTNO, scale: 0.001}}}
+
+  - id: factory-inventories
+    section: business
+    title: Business inventories
+    takeaway: "Factories hold {Factories.last} months of sales in stock; all businesses hold {All businesses.last}; real inventories {Change.rose} at a ${Change.size} billion annual rate"
+    charts:
+      - {title: Inventories to sales, units: ratio, fmt: ",.2f", lines: {Factories: MNFCTRIRSA, All businesses: ISRATIO}}
+      - {title: Change in real inventories, units: "billions of 2017 dollars, annual rate", kind: bar, fmt: ",.0f", lines: {Change: CBIC1}}
+
+  - id: construction-spending
+    section: business
+    title: Construction spending
+    takeaway: "Construction spending is ${Total.last} billion a year, {Total.pct:1y}; private nonresidential building is {Private nonresidential.pct:1y}; public building is {Public.pct:1y}"
+    charts:
+      - {title: Construction spending, units: "billions of dollars, annual rate, not adjusted for inflation", fmt: ",.0f", lines: {Homes: {series: TLRESCONS, scale: 0.001}, Private nonresidential: {series: PNRESCONS, scale: 0.001}, Public: {series: TLPBLCONS, scale: 0.001}}, note: "Homes include a little public housing, also counted in public."}
+    facts:
+      Total: {series: TTLCONS, scale: 0.001, fmt: ",.0f", units: "billions of dollars, annual rate"}
+    stats:
+      - [Total, "${Total.last} billion"]
+      - [Homes, "${Homes.last} billion"]
+      - [Private nonresidential, "${Private nonresidential.last} billion"]
+      - [Public, "${Public.last} billion"]
+
+  - id: construction-types
+    section: business
+    title: Nonresidential construction by type
+    takeaway: "Factory construction is ${Factories.last} billion a year, {Factories.pct:1y}; power is ${Power.last} billion, {Power.pct:1y}; offices are ${Offices.last} billion, {Offices.pct:1y}"
+    charts:
+      - {title: Nonresidential construction by type, units: "billions of dollars, annual rate, not adjusted for inflation", fmt: ",.0f", lines: {Factories: {series: TLMFGCONS, scale: 0.001}, Power: {series: TLPWRCONS, scale: 0.001}, Offices: {series: TLOFCONS, scale: 0.001}, Commercial: {series: TLCOMCONS, scale: 0.001}, Health care: {series: TLHLTHCONS, scale: 0.001}}, note: "Private and public, from 2002. Offices include data centers."}
+    facts:
+      All types: {series: TLNRESCONS, scale: 0.001, fmt: ",.0f", units: "billions of dollars, annual rate"}
+    stats:
+      - [All types, "${All types.last} billion"]
+      - [Factories, "${Factories.last} billion"]
+      - [Power, "${Power.last} billion"]
+      - [Offices, "${Offices.last} billion"]
+      - [Commercial, "${Commercial.last} billion"]
+      - [Health care, "${Health care.last} billion"]
+
+  - id: profits
+    section: business
+    title: Corporate profits
+    takeaway: "Corporate profits after tax are ${Profits.last} trillion a year, {Profits.pct:1y}; profits equal {Share.last}% of GDP"
+    charts:
+      - {title: Corporate profits after tax, units: "trillions of dollars, annual rate, not adjusted for inflation", fmt: ",.2f", lines: {Profits: {series: CPATAX, scale: 0.001}}, note: "Adjusted for inventory values and depreciation."}
+      - {title: Profits as a share of GDP, units: "after tax, percent of GDP", lines: {Share: {series: CPATAX, over: GDP}}}
+
+  - id: profits-by-type
+    section: business
+    title: Profits of financial and other companies
+    takeaway: "Nonfinancial companies earn ${Nonfinancial.last} billion a year before tax, {Nonfinancial.pct:1y}; financial companies earn ${Financial.last} billion, {Financial.pct:1y}"
+    charts:
+      - {title: Domestic profits by type of company, units: "before tax, billions of dollars, annual rate", fmt: ",.0f", lines: {Nonfinancial: A463RC1Q027SBEA, Financial: A587RC1Q027SBEA}, note: "Financial companies from 2001."}
+
+  - id: business-loans
+    section: business
+    title: Business loans at banks
+    takeaway: "Business loans at banks {rose} {size}% in a year"
+    charts:
+      - {title: Business loans at banks, units: "one-year change, percent", lines: {Loans: {series: BUSLOANS, as: yoy}}}
+
+  # ---------------------------------------------------------------- Housing
+  - id: construction
+    section: housing
+    title: Home construction
+    takeaway: "Housing starts run at {Starts.last} million a year, {Starts.pct:1y}; single-family starts run at {Single-family.last} million, {Single-family.pct:1y}"
+    charts:
+      - {title: Home construction, units: "millions, annual rate", fmt: ",.2f", lines: {Permits: {series: PERMIT, scale: 0.001}, Starts: {series: HOUST, scale: 0.001}}}
+      - {title: Starts by type, units: "millions, annual rate", fmt: ",.2f", lines: {Single-family: {series: HOUST1F, scale: 0.001}, Apartments: {series: HOUST5F, scale: 0.001}}, note: "Apartments are buildings with five or more homes."}
+
+  - id: homes-in-progress
+    section: housing
+    title: Homes under way and builder confidence
+    takeaway: "{Under construction.last} million homes are under construction, {Under construction.pct:1y}; builder confidence is {Confidence.last}, {Confidence.move:1y}"
+    charts:
+      - {title: Homes under construction and completed, units: "millions, completions at an annual rate", fmt: ",.2f", lines: {Under construction: {series: UNDCONTSA, scale: 0.001}, Completed: {series: COMPUTSA, scale: 0.001}}}
+      - {title: Home builder confidence, units: "above 50, more builders see good conditions than poor", fmt: ",.0f", lines: {Confidence: NAHB}, note: "First-reported values, from 2013."}
+
+  - id: home-sales
+    section: housing
+    title: Home sales
+    takeaway: "Existing homes sell at a rate of {Existing.last} million a year, {Existing.pct:1y}; pending sales {Pending sales.rose} {Pending sales.size}% in a year"
+    charts:
+      - {title: Existing home sales, units: "millions, annual rate", fmt: ",.2f", lines: {Existing: EXISTING_HOME_SALES}, note: "First-reported values, not later revisions."}
+      - {title: New home sales, units: "thousands, annual rate", fmt: ",.0f", lines: {New: HSN1F}}
+      - {title: Pending home sales, units: "one-year change, percent", lines: {Pending sales: PENDING_SALES}, note: "Signed contracts. First-reported values, from 2013."}
+
+  - id: home-prices
+    section: housing
+    title: Home prices and mortgage rates
+    takeaway: "Home prices {Prices.rose} {Prices.size}% in a year; a 30-year mortgage costs {Mortgage.last}%"
+    charts:
+      - {title: Home prices, units: "one-year change, percent", lines: {Prices: {series: CSUSHPISA, as: yoy}}}
+      - {title: 30-year mortgage rate, units: percent, fmt: ",.2f", lines: {Mortgage: MORTGAGE30US}}
+
+  - id: house-price-measures
+    section: housing
+    title: Other price measures
+    takeaway: "The median asking price is ${Listed.last},000, {Listed.pct:1y}; new homes sold for a median of ${New homes.last},000 in {New homes.when}"
+    charts:
+      - {title: FHFA house price index, units: "first quarter 1980 = 100", fmt: ",.0f", lines: {FHFA: USSTHPI}}
+      - {title: "Home prices, 20 cities", units: "January 2000 = 100", fmt: ",.0f", lines: {20 cities: SPCS20RSA}}
+      - {title: Median list price, units: thousands of dollars, fmt: ",.0f", lines: {Listed: {series: MEDLISPRIUS, scale: 0.001}}, note: "Asking prices on Realtor.com, not sale prices."}
+      - {title: Median new-home price, units: thousands of dollars, fmt: ",.0f", lines: {New homes: {series: MSPUS, scale: 0.001}}}
+
+  - id: listings
+    section: housing
+    title: Homes on the market
+    takeaway: "{Active.last},000 homes are listed for sale, {Active.pct:1y}; {Pending.last},000 are pending; new homes for sale would last {Supply.last} months"
+    charts:
+      - {title: Homes for sale, units: "active listings, thousands", fmt: ",.0f", lines: {Active: {series: ACTLISCOUUS, scale: 0.001}}, note: Realtor.com listings. Not seasonally adjusted.}
+      - {title: Pending listings, units: thousands, fmt: ",.0f", lines: {Pending: {series: PENLISCOUUS, scale: 0.001}}, note: Realtor.com listings. Not seasonally adjusted.}
+      - {title: Supply of new homes, units: months of sales at the current pace, lines: {Supply: MSACSR}}
+
+  - id: rent
+    section: housing
+    title: "Rent, vacancies and homeownership"
+    takeaway: "Rent {Rent.rose} {Rent.size}% in a year; owners' equivalent rent {Owners' rent.rose} {Owners' rent.size}%; {Vacancy.last}% of rental homes are vacant; {Homeowners.last}% of households own their home"
+    charts:
+      - {title: Rent, units: "one-year change, percent", lines: {Rent: {series: CUSR0000SEHA, as: yoy}, Owners' rent: {series: CUSR0000SEHC, as: yoy}}, note: "Owners' rent: what their home would rent for."}
+      - {title: Rental vacancy rate, units: percent of rental homes, lines: {Vacancy: RRVRUSQ156N}}
+      - {title: Homeownership rate, units: percent of households, lines: {Homeowners: RHORUSQ156N}}
+
+  # ---------------------------------------------------------------- Government
+  - id: deficit-debt
+    section: government
+    title: Federal deficit and debt
+    takeaway: "The federal deficit is ${Budget.size} trillion over the past year; federal debt is {Debt.last}% of GDP"
+    charts:
+      - {title: Federal budget balance, units: "12-month total, trillions of dollars", fmt: ",.2f", lines: {Budget: {series: MTSDS133FMS, as: sum12, scale: 0.000001}}}
+      - {title: Federal debt, units: percent of GDP, fmt: ",.0f", lines: {Debt: GFDEGDQ188S}}
+
+  - id: government-contributions
+    section: government
+    title: Contributions of government
+    takeaway: "Defense {Defense now.added} {Defense now.size} points {Defense now.to} growth in {Defense now.when}; other federal spending {Other federal now.added} {Other federal now.size}; state and local spending {State and local now.added} {State and local now.size}"
+    charts:
+      - title: Government and GDP growth
+        units: "by year, percentage points of GDP growth"
+        kind: stacked
+        lines: {Defense: A824RY2A224NBEA, Other federal: A825RY2A224NBEA, State and local: A829RY2A224NBEA}
+        total: A822RY2A224NBEA
+        total_name: All government
+    facts:
+      Defense now: {series: A824RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Other federal now: {series: A825RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      State and local now: {series: A829RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      All government now: {series: A822RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+    stats:
+      - ["All government in {All government now.when}", "{All government now.last}"]
+      - ["Defense", "{Defense now.last}"]
+      - ["Other federal", "{Other federal now.last}"]
+      - ["State and local", "{State and local now.last}"]
+
+  - id: receipts-outlays
+    section: government
+    title: Federal receipts and outlays
+    takeaway: "The federal government took in ${Received.last} trillion and spent ${Spent.last} trillion in 12 months; federal interest was {Interest share.last}% of GDP in {Interest share.when}"
+    charts:
+      - {title: Receipts and outlays, units: "12-month total, trillions of dollars", fmt: ",.2f", lines: {Received: {series: MTSR133FMS, as: sum12, scale: 0.000001}, Spent: {series: MTSO133FMS, as: sum12, scale: 0.000001}}}
+      - {title: As shares of GDP, units: "fiscal years, percent of GDP", lines: {Receipts share: FYFRGDA188S, Outlays share: FYONGDA188S, Interest share: FYOIGDA188S}}
+
+  - id: benefits-interest
+    section: government
+    title: Benefits and interest
+    takeaway: "Social Security pays ${Social Security.last} billion a year, {Social Security.pct:1y}; Medicare pays ${Medicare.last} billion, {Medicare.pct:1y}; federal interest is ${Interest.last} billion, {Interest.pct:1y}"
+    charts:
+      - {title: Benefits and interest, units: "billions of dollars, annual rate, not adjusted for inflation", fmt: ",.0f", lines: {Social Security: W823RC1, Medicare: W824RC1, Medicaid: W729RC1, Interest: A091RC1Q027SBEA}, note: "Interest is quarterly."}
+
+  - id: government-spending
+    section: government
+    title: Government spending and taxes
+    takeaway: "Real government spending {All.rose} {All.size}% in a year; federal tax receipts {Receipts.rose} {Receipts.size}%"
+    charts:
+      - {title: Real government spending, units: "one-year change, percent", lines: {All: {series: GCEC1, as: yoy}}, note: "Consumption and investment, without transfers such as Social Security."}
+      - {title: Real federal spending, units: "one-year change, percent", lines: {Federal: {series: FGCEC1, as: yoy}}}
+      - {title: Real state and local spending, units: "one-year change, percent", lines: {State and local: {series: SLCEC1, as: yoy}}}
+      - {title: Federal tax receipts, units: "one-year change, percent", lines: {Receipts: {series: W006RC1Q027SBEA, as: yoy}}}
+
+  - id: consumption-investment
+    section: government
+    title: Government consumption and investment
+    takeaway: "Government consumption is ${Consumption.last} trillion a year, {Consumption.pct:1y}; government investment is ${Investment.last} trillion, {Investment.pct:1y}"
+    charts:
+      - {title: Government consumption, units: "trillions of dollars, annual rate", fmt: ",.2f", lines: {Consumption: {series: A955RC1Q027SBEA, scale: 0.001}}, note: "Federal, state and local. Not adjusted for inflation."}
+      - {title: Government investment, units: "trillions of dollars, annual rate", fmt: ",.2f", lines: {Investment: {series: A782RC1Q027SBEA, scale: 0.001}}, note: "Federal, state and local. Not adjusted for inflation."}
+
+  - id: tariffs-jobs
+    section: government
+    title: Tariffs and government jobs
+    takeaway: "Tariffs bring in ${Tariffs.last} billion a year, {Tariffs.pct:1y}; federal jobs {Federal jobs.rose} {Federal jobs.size}% in a year; state jobs {State jobs.rose} {State jobs.size}%; local jobs {Local jobs.rose} {Local jobs.size}%"
+    charts:
+      - {title: Tariff receipts, units: "customs duties, billions of dollars, annual rate", fmt: ",.0f", lines: {Tariffs: B235RC1Q027SBEA}}
+      - {title: Government jobs, units: "one-year change, percent", y_range: [-10, 10], lines: {Federal jobs: {series: CES9091000001, as: yoy}, State jobs: {series: CES9092000001, as: yoy}, Local jobs: {series: CES9093000001, as: yoy}}}
+
+  # ---------------------------------------------------------------- Trade and the dollar
+  - id: trade-balance
+    section: trade
+    title: Trade balance
+    takeaway: "The trade balance is {Trade.last} billion dollars a month; goods alone are {Goods.last} billion; the services balance is {Services.last} billion"
+    charts:
+      - {title: Trade balance, units: "goods and services, billions of dollars a month", fmt: ",.0f", lines: {Trade: {series: BOPGSTB, scale: 0.001}}}
+      - {title: Goods trade balance, units: billions of dollars a month, fmt: ",.0f", lines: {Goods: {series: BOPGTB, scale: 0.001}}}
+      - {title: Services trade balance, units: billions of dollars a month, fmt: ",.0f", lines: {Services: {series: BOPSTB, scale: 0.001}}}
+
+  - id: trade-contributions
+    section: trade
+    title: Contributions of trade
+    takeaway: "Exports {Exports now.added} {Exports now.size} points {Exports now.to} growth in {Exports now.when}; imports {Imports now.added} {Imports now.size}"
+    charts:
+      - title: Trade and GDP growth
+        units: "by year, percentage points of GDP growth"
+        kind: stacked
+        lines: {Exports: A020RY2A224NBEA, Imports: A021RY2A224NBEA}
+        note: "Imports subtract from growth when they rise."
+        total: A019RY2A224NBEA
+        total_name: Net exports
+    facts:
+      Exports now: {series: A020RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Imports now: {series: A021RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Net exports now: {series: A019RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+    stats:
+      - ["Net exports in {Net exports now.when}", "{Net exports now.last}"]
+      - ["Exports", "{Exports now.last}"]
+      - ["Imports", "{Imports now.last}"]
+
+  - id: exports-imports
+    section: trade
+    title: Exports and imports
+    takeaway: "Exports are ${Exports.last} billion a month, {Exports.pct:1y}; imports are ${Imports.last} billion, {Imports.pct:1y}"
+    charts:
+      - {title: Exports and imports, units: "goods and services, billions of dollars a month, not adjusted for inflation", fmt: ",.0f", lines: {Exports: {series: BOPTEXP, scale: 0.001}, Imports: {series: BOPTIMP, scale: 0.001}}}
+
+  - id: trade-by-country
+    section: trade
+    title: Goods trade by partner
+    takeaway: "The 12-month goods balance with China is {China.last} billion dollars; the Mexico balance is {Mexico.last} billion; the EU balance is {EU.last} billion; the Canada balance is {Canada.last} billion"
+    charts:
+      - {title: Goods trade balance by partner, units: "12-month total, billions of dollars", fmt: ",.0f", lines: {China: {series: EXPCH, less: IMPCH, as: sum12, scale: 0.001}, Mexico: {series: EXPMX, less: IMPMX, as: sum12, scale: 0.001}, Canada: {series: EXPCA, less: IMPCA, as: sum12, scale: 0.001}, EU: {series: EXP0003, less: IMP0003, as: sum12, scale: 0.001}}, note: "Exports less imports, not seasonally adjusted. EU from 1997."}
+
+  - id: current-account
+    section: trade
+    title: Current account and net investment
+    takeaway: "The current account balance is {Current account.last} billion dollars in {Current account.when}; the net investment position is {Net position.last} trillion dollars"
+    charts:
+      - {title: Current account balance, units: billions of dollars a quarter, fmt: ",.0f", lines: {Current account: {series: IEABC, scale: 0.001}}}
+      - {title: Net international investment position, units: trillions of dollars, lines: {Net position: {series: IIPUSNETIQ, scale: 0.000001}}, note: "Foreign assets held by Americans less US assets held abroad. Quarterly from 2006."}
+
+  - id: dollar
+    section: trade
+    title: The dollar
+    takeaway: "The broad dollar index is {Dollar.last}, {Dollar.pct:1y}; against advanced economies it is {Advanced.last}, {Advanced.pct:1y}"
+    charts:
+      - {title: Broad dollar index, units: "January 2006 = 100", lines: {Dollar: DTWEXBGS}}
+      - {title: Dollar against advanced economies, units: "January 2006 = 100", lines: {Advanced: DTWEXAFEGS}}
+      - {title: Real broad dollar index, units: "January 2006 = 100, adjusted for inflation", lines: {Real dollar: RTWEXBGS}}
+
+  - id: currencies
+    section: trade
+    title: Major currencies
+    takeaway: "A euro costs ${Euro.last}, {Euro.pct:1y}; a dollar costs {Yen.last} yen, {Yen.pct:1y}; a dollar costs {Yuan.last} yuan; a dollar costs {Peso.last} pesos"
+    charts:
+      - {title: Euro, units: "dollars per euro, a rise is a weaker dollar", fmt: ",.2f", lines: {Euro: DEXUSEU}}
+      - {title: Yen, units: "yen per dollar, a rise is a stronger dollar", fmt: ",.0f", lines: {Yen: DEXJPUS}}
+      - {title: Yuan, units: "yuan per dollar, a rise is a stronger dollar", fmt: ",.2f", lines: {Yuan: DEXCHUS}}
+      - {title: Peso, units: "Mexican pesos per dollar, a rise is a stronger dollar", fmt: ",.1f", lines: {Peso: DEXMXUS}}
+
+  - id: foreign-debt
+    section: trade
+    title: Federal debt held abroad
+    takeaway: "Foreign investors hold ${Held abroad.last} trillion of federal debt, {Held abroad.pct:1y}; foreign holdings equal {Share.last}% of GDP"
+    charts:
+      - {title: Federal debt held abroad, units: trillions of dollars, fmt: ",.2f", lines: {Held abroad: {series: FDHBFIN, scale: 0.001}}, note: "Published about six months late."}
+      - {title: As a share of GDP, units: percent of GDP, lines: {Share: {series: FDHBFIN, over: GDP}}}
+
+  # ---------------------------------------------------------------- Labor
+  - id: payrolls
+    section: labor
+    title: Payroll change
+    takeaway: "Payrolls {All.rose} by {All.size},000 in {All.when}; the three-month average is {3-month average.last},000"
+    charts:
+      - {title: Payroll change, units: "one-month change, thousands", kind: stacked, fmt: ",.0f", y_range: [-1000, 1000], lines: {Private: {series: USPRIV, as: diff}, Government: {series: USGOVT, as: diff}}, total: {series: PAYEMS, as: diff_avg3}, total_name: 3-month average}
+    facts: {All: {series: PAYEMS, as: diff, fmt: ",.0f", units: "one-month change, thousands"}}
+    stats:
+      - ["Total, {All.when}", "{All.last},000"]
+      - [Private, "{Private.last},000"]
+      - [Government, "{Government.last},000"]
+      - [3-month average, "{3-month average.last},000"]
+
+  - id: payroll-sectors
+    section: labor
+    title: Payroll change by sector
+    takeaway: "{most} {most.added} {most.size},000 jobs a month over the past three months; {least} {least.added} {least.size},000"
+    charts:
+      - {title: Payroll change by sector, units: "average of the last three months, thousands a month", kind: ranked, fmt: ",.0f", lines: {Mining: {series: USMINE, as: diff_avg3}, Construction: {series: USCONS, as: diff_avg3}, Factories: {series: MANEMP, as: diff_avg3}, Trade and transport: {series: USTPU, as: diff_avg3}, Information: {series: USINFO, as: diff_avg3}, Finance: {series: USFIRE, as: diff_avg3}, Professional and business: {series: USPBS, as: diff_avg3}, Education and health: {series: USEHS, as: diff_avg3}, Leisure and hospitality: {series: USLAH, as: diff_avg3}, Other services: {series: USSERV, as: diff_avg3}, Government: {series: USGOVT, as: diff_avg3}}}
+    stats: []
+
+  - id: adp-temp
+    section: labor
+    title: ADP and temporary help
+    takeaway: "Private payrolls {Official.rose} by {Official.size},000 a month over three months; ADP counts {ADP.last},000; temporary help employs {Temporary help.last} million, {Temporary help.pct:1y}"
+    charts:
+      - {title: Private payroll change, units: "three-month average, thousands a month", fmt: ",.0f", y_range: [-400, 1000], lines: {Official: {series: USPRIV, as: diff_avg3}, ADP: {series: ADPMNUSNERSA, as: diff_avg3, scale: 0.001}}, note: "ADP from 2010, counted from the payrolls it processes."}
+      - {title: Temporary help jobs, units: millions, fmt: ",.2f", lines: {Temporary help: {series: TEMPHELPS, scale: 0.001}}}
+
+  - id: factory-jobs
+    section: labor
+    title: Factory jobs and workweek
+    takeaway: "Factories employ {Jobs.last} million people, {Jobs.pct:1y}; the factory workweek is {Hours.last} hours"
+    charts:
+      - {title: Manufacturing jobs, units: millions, lines: {Jobs: {series: MANEMP, scale: 0.001}}}
+      - {title: Factory workweek, units: "hours, production workers", lines: {Hours: AWHMAN}}
+
+  - id: unemployment
+    section: labor
+    title: Unemployment
+    takeaway: "Unemployment is {U-3.last}%, {U-3.move:1y}; {Part time.last} million people work part time but want full-time jobs, {Part time.pct:1y}"
+    charts:
+      - {title: Unemployment, units: percent of the labor force, lines: {U-3: UNRATE, U-6: U6RATE}, note: "U-3 is the official rate. U-6 adds discouraged workers and people working part time who want full-time jobs."}
+      - {title: Part time for economic reasons, units: millions of people, lines: {Part time: {series: LNS12032194, scale: 0.001}}, note: "They want full-time work but had hours cut or could not find it."}
+
+  - id: unemployment-race
+    section: labor
+    title: Unemployment by race and ethnicity
+    takeaway: "White unemployment is {White.last}%; Black unemployment is {Black.last}%, {Black.move:1y}; Hispanic unemployment is {Hispanic.last}%; Asian unemployment is {Asian.last}%"
+    charts:
+      - {title: Unemployment by race and ethnicity, units: percent of the labor force, lines: {White: LNS14000003, Black: LNS14000006, Hispanic: LNS14000009, Asian: LNS14032183}, note: "Hispanic people can be of any race. Asian from 2003."}
+
+  - id: unemployment-education
+    section: labor
+    title: Unemployment by education and birthplace
+    takeaway: "Unemployment is {No diploma.last}% without a high school diploma; unemployment is {College degree.last}% with a college degree; {Born abroad.last}% of workers born abroad and {Born in US.last}% of those born in the US are unemployed"
+    charts:
+      - {title: Unemployment by education, units: "percent of the labor force, 25 and over", lines: {No diploma: LNS14027659, High school: LNS14027660, College degree: LNS14027662}}
+      - {title: Unemployment by birthplace, units: percent of the labor force, lines: {Born abroad: LNU04073395, Born in US: LNU04073413}, note: "Not seasonally adjusted. From 2007."}
+
+  - id: unemployment-length
+    section: labor
+    title: Length of unemployment
+    takeaway: "Half of the unemployed have looked for over {Median.last} weeks, against {Median.ago:1y} a year earlier; {Long-term.last}% have looked for 27 weeks or more"
+    charts:
+      - {title: Median length of unemployment, units: weeks, lines: {Median: UEMPMED}}
+      - {title: Long-term unemployed, units: "27 weeks or more, percent of the unemployed", lines: {Long-term: LNS13025703}}
+
+  - id: prime-age
+    section: labor
+    title: Prime-age work
+    takeaway: "{Employed.last}% of people aged 25 to 54 have a job, {Employed.move:1y}"
+    charts:
+      - {title: Prime-age employment and participation, units: "percent of people aged 25 to 54", lines: {Employed: LNS12300060, In labor force: LNS11300060}}
+
+  - id: participation
+    section: labor
+    title: Participation and employment
+    takeaway: "{Participation.last}% of adults work or look for work, {Participation.move:1y}; {Employment.last}% have a job; {Over 55.last}% of people 55 and over work or look for work"
+    charts:
+      - {title: Labor force participation, units: percent of people 16 and over, lines: {Participation: CIVPART}}
+      - {title: Employment rate, units: percent of people 16 and over, lines: {Employment: EMRATIO}}
+      - {title: Participation at 55 and over, units: percent of people 55 and over, lines: {Over 55: LNS11324230}}
+
+  - id: job-turnover
+    section: labor
+    title: Openings, hires, quits and layoffs
+    takeaway: "Job openings are {last} million, {pct:1y}; quits are {Quits.last} million"
+    charts:
+      - {title: "Job openings, hires, quits and layoffs", units: "millions, monthly", fmt: ",.1f", y_range: [0, 12.5], lines: {Openings: {series: JTSJOL, scale: 0.001}, Hires: {series: JTSHIL, scale: 0.001}, Quits: {series: JTSQUL, scale: 0.001}, Layoffs: {series: JTSLDL, scale: 0.001}}}
+
+  - id: quits-rate
+    section: labor
+    title: Quits rate and openings per job seeker
+    takeaway: "{Quits.last}% of workers quit in {Quits.when}; there are {Openings.last} openings for each unemployed person"
+    charts:
+      - {title: Quits rate, units: percent of jobs a month, lines: {Quits: JTSQUR}}
+      - {title: Openings per unemployed person, units: ratio, fmt: ",.2f", lines: {Openings: {series: JTSJOL, over: UNEMPLOY, scale: 0.01}}, note: "Below 1, there are more job seekers than openings."}
+
+  - id: jobless-claims
+    section: labor
+    title: Jobless claims
+    takeaway: "New jobless claims average {New claims.last},000 a week, {New claims.pct}"
+    charts:
+      - {title: New jobless claims, units: "thousands a week, 4-week average", fmt: ",.0f", y_range: [100, 700], lines: {New claims: {series: IC4WSA, scale: 0.001}}}
+      - {title: People receiving benefits, units: "continued claims, millions, 4-week average", fmt: ",.2f", y_range: [1, 7], lines: {Continued: {series: CC4WSA, scale: 0.000001}}}
+
+  - id: wages
+    section: labor
+    title: Wages against inflation
+    takeaway: "Hourly pay {rose} {size}% in a year; that is {vs:CPI} inflation of {CPI.last}%"
+    charts:
+      - {title: Wages against inflation, units: "one-year change, percent", lines: {Hourly pay: {series: AHETPI, as: yoy}, Labor cost: {series: ECIALLCIV, as: yoy}, CPI: {series: CPIAUCSL, as: yoy}}, note: "Hourly pay is for production and nonsupervisory workers. Labor cost is the employment cost index, with benefits."}
+
+  - id: pay-measures
+    section: labor
+    title: Three measures of pay
+    takeaway: "Pay of all private workers {All workers.rose} {All workers.size}% in a year; the Atlanta Fed's tracker shows {Wage tracker.last}%; pay of production workers {Production workers.rose} {Production workers.size}%"
+    charts:
+      - {title: Growth in hourly pay, units: "one-year change, percent", lines: {All workers: {series: CES0500000003, as: yoy}, Production workers: {series: AHETPI, as: yoy}, Wage tracker: FRBATLWGT3MMAUMHWGO}, note: "Wage tracker: the median raise, averaged over three months."}
+
+  - id: labor-costs
+    section: labor
+    title: Unit labor costs
+    takeaway: "Labor cost per unit of output {rose} {size}% in a year"
+    charts:
+      - {title: Unit labor costs, units: "one-year change, percent", lines: {Unit costs: {series: ULCNFB, as: yoy}}}
+
+  # ---------------------------------------------------------------- Prices
+  - id: core-pce
+    section: prices
+    title: PCE inflation
+    takeaway: "Core PCE inflation is {last}%, {move}"
+    charts:
+      - {title: PCE inflation, units: "one-year change, percent", lines: {Core: {series: PCEPILFE, as: yoy}, Headline: {series: PCEPI, as: yoy}}, note: Core excludes food and energy.}
+
+  - id: cpi
+    section: prices
+    title: CPI inflation
+    takeaway: "CPI inflation is {Headline.last}%; core CPI inflation is {Core.last}%"
+    charts:
+      - {title: CPI inflation, units: "one-year change, percent", lines: {Core: {series: CPILFESL, as: yoy}, Headline: {series: CPIAUCSL, as: yoy}}, note: Core excludes food and energy.}
+
+  - id: inflation-pace
+    section: prices
+    title: Recent pace of core inflation
+    takeaway: "Core PCE prices {Core PCE.rose} at a {Core PCE.size}% annual rate over the past three months; core CPI {Core CPI.rose} at {Core CPI.size}%"
+    charts:
+      - {title: Recent pace of core inflation, units: "three-month change, annual rate, percent", lines: {Core PCE: {series: PCEPILFE, as: ann3}, Core CPI: {series: CPILFESL, as: ann3}}, note: Moves sooner than one-year inflation and is noisier.}
+
+  - id: pce-parts
+    section: prices
+    title: PCE inflation by part
+    takeaway: "Prices of services {Services.rose} {Services.size}% in a year; goods prices {Goods.rose} {Goods.size}%; services without energy and housing {Other services.rose} {Other services.size}%"
+    charts:
+      - {title: PCE inflation by part, units: "one-year change, percent", lines: {Services: {series: DSERRG3M086SBEA, as: yoy}, Goods: {series: DGDSRG3M086SBEA, as: yoy}, Other services: {series: IA001260M, as: yoy}}, note: "Other services exclude energy and housing."}
+
+  - id: cpi-categories
+    section: prices
+    title: CPI by category
+    takeaway: "Shelter inflation is {Shelter.last}%; core goods inflation is {Core goods.last}%; energy inflation is {Energy.last}%; grocery inflation is {Groceries.last}%"
+    charts:
+      - {title: "Food, goods, shelter and services", units: "one-year change, percent", lines: {Shelter: {series: CUSR0000SAH1, as: yoy}, Core services: {series: CUSR0000SASLE, as: yoy}, Core goods: {series: CUSR0000SACL1E, as: yoy}, Food: {series: CPIUFDSL, as: yoy}}, note: Core services include shelter.}
+      - {title: Energy, units: "one-year change, percent", lines: {Energy: {series: CPIENGSL, as: yoy}}}
+      - {title: Groceries, units: "one-year change, percent", lines: {Groceries: {series: CUSR0000SAF11, as: yoy}}}
+      - {title: Used cars and trucks, units: "one-year change, percent", lines: {Used cars: {series: CUSR0000SETA02, as: yoy}}}
+
+  - id: trimmed-inflation
+    section: prices
+    title: "Median, trimmed and sticky inflation"
+    takeaway: "Median consumer prices rise at a {Median CPI.last}% annual rate over three months; trimmed-mean PCE inflation is {Trimmed PCE.last}%; sticky-price inflation is {Sticky CPI.last}%"
+    charts:
+      - {title: Median and trimmed-mean CPI, units: "annual rate, three-month average, percent", lines: {Median CPI: {series: MEDCPIM158SFRBCLE, as: avg3}, Trimmed CPI: {series: TRMMEANCPIM158SFRBCLE, as: avg3}}, note: "These leave out the largest price moves each month."}
+      - {title: Trimmed-mean PCE inflation, units: "one-year change, percent", lines: {Trimmed PCE: PCETRIM12M159SFRBDAL}}
+      - {title: Core sticky-price CPI, units: "one-year change, percent", lines: {Sticky CPI: CORESTICKM159SFRBATL}, note: Prices that change rarely.}
+
+  - id: pipeline
+    section: prices
+    title: Producer and trade prices
+    takeaway: "Producer prices {Final demand.rose} {Final demand.size}% in a year; core producer prices {Core PPI.rose} {Core PPI.size}%; processed materials prices {Materials.rose} {Materials.size}%; import prices {Imports.rose} {Imports.size}%"
+    charts:
+      - {title: Producer prices, units: "one-year change, percent", lines: {Final demand: {series: PPIFIS, as: yoy}, Core PPI: {series: PPICOR, as: yoy}}, note: "Core is final demand less food and energy. Published from 2010."}
+      - {title: Core processed materials, units: "producer prices, one-year change, percent", lines: {Materials: {series: WPUID69115, as: yoy}}}
+      - {title: Import and export prices, units: "one-year change, percent", lines: {Imports: {series: IR, as: yoy}, Exports: {series: IQ, as: yoy}}}
+
+  - id: energy-prices
+    section: prices
+    title: "Oil, gasoline and natural gas"
+    takeaway: "Oil is ${Oil.last} a barrel, {Oil.pct:1y}; gasoline is ${Gasoline.last} a gallon, {Gasoline.pct:1y}; natural gas is ${Natural gas.last} per million BTU, {Natural gas.pct:1y}"
+    charts:
+      - {title: Crude oil, units: "West Texas Intermediate, dollars a barrel", y_range: [0, 150], fmt: ",.0f", lines: {Oil: DCOILWTICO}}
+      - {title: Gasoline, units: "regular, dollars a gallon", fmt: ",.2f", lines: {Gasoline: GASREGW}}
+      - {title: Natural gas, units: "Henry Hub, dollars per million BTU", y_range: [0, 16], fmt: ",.2f", lines: {Natural gas: DHHNGSP}}
+
+  - id: commodities
+    section: prices
+    title: Commodity prices
+    takeaway: "Copper is ${Copper.last} a metric ton, {Copper.pct:1y}; food commodity prices are {Food.pct:1y}; all commodity prices are {All.pct:1y}"
+    charts:
+      - {title: Copper, units: "dollars a metric ton", fmt: ",.0f", lines: {Copper: PCOPPUSDM}}
+      - {title: Food commodities, units: "index, 2016 = 100", fmt: ",.0f", lines: {Food: PFOODINDEXM}}
+      - {title: All commodities, units: "index, 2016 = 100", fmt: ",.0f", lines: {All: PALLFNFINDEXM}}
+
+  - id: expected-inflation
+    section: prices
+    title: Expected inflation
+    takeaway: "Bond markets expect {last}% inflation over five years; households expect {Households.last}% over the next year"
+    charts:
+      - {title: Expected inflation, units: percent a year, lines: {Next 5 years: T5YIE, 5 years after: T5YIFR, Households: MICH}, note: "First two are implied by Treasury prices; households is the Michigan survey, one year ahead."}
+      - {title: 10-year breakeven inflation, units: percent a year, fmt: ",.2f", lines: {Breakeven: T10YIE}, note: Implied by Treasury prices.}
+
+  - id: surveyed-inflation
+    section: prices
+    title: Inflation that households and a Fed model expect
+    takeaway: "Households expect {Michigan.last}% inflation over a year in the Michigan survey; households expect {New York Fed.last}% in the New York Fed survey; the Cleveland Fed model expects {Next year.last}%"
+    charts:
+      - {title: Households, units: "next 12 months, percent", lines: {Michigan: MICH, New York Fed: NYFED_INFLATION}, note: "New York Fed: first-reported values from 2017."}
+      - {title: "Households, 5 years ahead", units: percent a year, lines: {Michigan 5 years: MICH_5Y}, note: "First-reported values from 2017."}
+      - {title: Cleveland Fed model, units: percent a year, lines: {Next year: EXPINF1YR, Next 10 years: EXPINF10YR}}
+
+  # ---------------------------------------------------------------- Fed, bonds and credit
+  - id: fed-policy
+    section: fed
+    title: Fed policy
+    takeaway: "The Fed targets {Target low.last} to {Target high.last}%; the 2-year yield is {2-year yield.last}%"
+    charts:
+      - {title: Fed target and 2-year yield, units: percent, fmt: ",.2f", lines: {Target high: DFEDTARU, Target low: DFEDTARL, 2-year yield: DGS2, Fed projection: {series: FEDTARMD, as: year_end}}, dashed: [Fed projection], note: "The Fed has set a target range since December 2008. Projection: officials' median for the end of each year."}
+    stats:
+      - [Target range, "{Target low.last} to {Target high.last}%"]
+      - [2-year yield, "{2-year yield.last}%"]
+      - [2-year yield 3 months earlier, "{2-year yield.ago:3m}%"]
+      - [2-year yield 1 year earlier, "{2-year yield.ago:1y}%"]
+
+  - id: short-rates
+    section: fed
+    title: Short-term rates
+    takeaway: "The Fed funds rate is {Fed funds.last}%; the 3-month Treasury bill rate is {Bill.last}%; the 1-year yield is {1-year.last}%"
+    charts:
+      - {title: Fed funds rate, units: percent, fmt: ",.2f", lines: {Fed funds: DFF}}
+      - {title: 30-day average SOFR, units: percent, fmt: ",.2f", lines: {SOFR: SOFR30DAYAVG}}
+      - {title: 3-month Treasury bill, units: "discount rate, percent", fmt: ",.2f", lines: {Bill: DTB3}}
+      - {title: 1-year Treasury yield, units: percent, fmt: ",.2f", lines: {1-year: DGS1}}
+
+  - id: overnight-rates
+    section: fed
+    title: Overnight rates
+    takeaway: "Banks lend overnight at {Fed funds rate.last}%; SOFR is {Overnight SOFR.last}%; the Fed pays {Paid on reserves.last}% on reserves"
+    charts:
+      - {title: Overnight rates, units: "percent, last five years", years: 5, fmt: ",.2f", lines: {Fed funds rate: EFFR, Overnight SOFR: SOFR, Paid on reserves: IORB}, note: "SOFR is the rate on loans backed by Treasuries."}
+
+  - id: balance-sheet
+    section: fed
+    title: Fed balance sheet and money
+    takeaway: "The Fed holds ${Assets.last} trillion of assets, {Assets.pct:1y}; the M2 money supply {M2.rose} {M2.size}% in a year"
+    charts:
+      - {title: Fed balance sheet, units: "total assets, trillions of dollars", fmt: ",.2f", lines: {Assets: {series: WALCL, scale: 0.000001}}}
+      - {title: M2 money supply, units: "one-year change, percent", lines: {M2: {series: M2SL, as: yoy}}}
+
+  - id: fed-holdings
+    section: fed
+    title: What the Fed holds and owes
+    takeaway: "The Fed holds ${Treasuries.last} trillion of Treasuries, {Treasuries.pct:1y}; mortgage holdings are ${Mortgages.last} trillion, {Mortgages.pct:1y}; bank reserves are ${Reserves.last} trillion, {Reserves.pct:1y}"
+    charts:
+      - {title: Holdings, units: trillions of dollars, fmt: ",.2f", lines: {Treasuries: {series: TREAST, scale: 0.000001}, Mortgages: {series: WSHOMCB, scale: 0.000001}}}
+      - {title: Reserves and reverse repo, units: trillions of dollars, fmt: ",.2f", lines: {Reserves: {series: WRESBAL, scale: 0.000001}, Reverse repo: {series: RRPONTSYD, scale: 0.001}}, note: "Reverse repo is cash that money funds and others lend to the Fed overnight."}
+
+  - id: yield-curve
+    section: fed
+    title: Yield curve
+    takeaway: "Ten-year Treasuries yield {10 Yr.last}% against {3 Mo.last}% for three-month bills"
+    charts:
+      - {title: Treasury yield curve, units: "yield by maturity, percent", fmt: ",.2f", custom: yield_curve, lines: {Curve: TREASURY_CURVE}}
+    stats:
+      - [3-month, "{3 Mo.last}%"]
+      - [2-year, "{2 Yr.last}%"]
+      - [10-year, "{10 Yr.last}%"]
+      - [30-year, "{30 Yr.last}%"]
+
+  - id: long-rates
+    section: fed
+    title: Long-term rates
+    takeaway: "The 10-year yield is {last}%, {move}; the real 10-year yield is {Real.last}%"
+    charts:
+      - {title: 10-year Treasury yield, units: percent, fmt: ",.2f", lines: {Nominal: DGS10, Real: DFII10}, note: "Real is the yield on inflation-protected securities, published from 2003."}
+      - {title: 10-year less 2-year yield, units: percentage points, fmt: ",.2f", lines: {Spread: T10Y2Y}}
+
+  - id: treasury-yields
+    section: fed
+    title: Treasury yields by maturity
+    takeaway: "The 3-month bill rate is {3-month.last}%; the 10-year yield is {10-year.last}%; the 30-year yield is {30-year.last}%, {30-year.move}"
+    charts:
+      - {title: Treasury yields by maturity, units: percent, fmt: ",.2f", lines: {3-month: DTB3, 2-year: DGS2, 5-year: DGS5, 10-year: DGS10, 30-year: DGS30}, note: "The 3-month bill is a discount rate, slightly below its yield."}
+    stats:
+      - [3-month, "{3-month.last}%"]
+      - [2-year, "{2-year.last}%"]
+      - [5-year, "{5-year.last}%"]
+      - [10-year, "{10-year.last}%"]
+      - [30-year, "{30-year.last}%"]
+
+  - id: term-premium
+    section: fed
+    title: Term premium and bond volatility
+    takeaway: "The 10-year term premium is {Premium.last} points, {Premium.move}; the bond volatility index is {MOVE.last}, {MOVE.pct}"
+    charts:
+      - {title: 10-year term premium, units: percentage points, fmt: ",.2f", lines: {Premium: THREEFYTP10}, note: "A model of the extra yield for holding a 10-year bond instead of short-term ones."}
+      - {title: Bond volatility index, units: "MOVE index", fmt: ",.0f", lines: {MOVE: MOVE}}
+
+  - id: credit-spreads
+    section: fed
+    title: Credit spreads
+    takeaway: "Baa corporate bonds yield {last} points more than Treasuries, {move}; high-yield bonds pay {High yield.last} points more; Aaa bonds yield {Aaa.last} points more"
+    charts:
+      - {title: Credit spreads, units: "percentage points over Treasuries", fmt: ",.2f", lines: {Baa: BAA10Y, Aaa: AAA10Y, Fed measure: GZ_SPREAD, High yield: BAMLH0A0HYM2}, note: "Fed measure is the Gilchrist-Zakrajsek spread. High yield is free only for recent years; its history builds up here."}
+
+  - id: financial-conditions
+    section: fed
+    title: Financial conditions
+    takeaway: "The Chicago Fed financial conditions index is {Conditions.last}, {Conditions.vs:0} its average; the index adjusted for the economy is {Adjusted.last}; the index's credit part is {Credit.last}"
+    charts:
+      - {title: Financial conditions, units: "Chicago Fed index, above zero is tighter than average", fmt: ",.2f", lines: {Conditions: NFCI, Adjusted: ANFCI}, note: "Adjusted removes the part explained by growth and inflation."}
+      - {title: Parts of the index, units: "above zero is tighter than average", fmt: ",.2f", lines: {Risk: NFCIRISK, Credit: NFCICREDIT, Leverage: NFCILEVERAGE}}
+
+  - id: financial-stress
+    section: fed
+    title: Financial stress
+    takeaway: "The St. Louis Fed stress index is {St Louis.last}, {St Louis.vs:0} its average; the Kansas City Fed index is {Kansas City.last}"
+    charts:
+      - {title: St. Louis Fed stress index, units: above zero is more stress than average, fmt: ",.2f", lines: {St Louis: STLFSI4}}
+      - {title: Kansas City Fed stress index, units: above zero is more stress than average, fmt: ",.2f", lines: {Kansas City: KCFSI}}
+
+  - id: bank-lending
+    section: fed
+    title: Bank lending standards and property loans
+    takeaway: "A net {Tightening.last}% of banks are tightening business lending; {Delinquent.last}% of commercial property loans are delinquent, {Delinquent.move:1y}"
+    charts:
+      - {title: Banks tightening business lending, units: "net percent of banks, above zero is tightening", lines: {Tightening: DRTSCILM}, note: "Loans to large and mid-size companies."}
+      - {title: Commercial property delinquencies, units: "percent of loan balances at banks, 30 days or more late", fmt: ",.2f", lines: {Delinquent: DRCRELEXFACBS}}
+
+  # ---------------------------------------------------------------- Stocks and other assets
+  - id: stocks
+    section: stocks
+    title: Stocks
+    takeaway: "The S&P 500 is at {S&P 500.last}, {S&P 500.pct:1y}; the Shiller price-earnings ratio is {Shiller PE.last}"
+    charts:
+      - {title: S&P 500, units: "index, log scale", fmt: ",.0f", log: true, lines: {S&P 500: SPX}}
+      - {title: VIX, units: "expected volatility, percent a year", lines: {VIX: VIXCLS}}
+      - {title: Shiller price-earnings ratio, units: price to 10-year average real earnings, lines: {Shiller PE: SHILLER_PE}}
+      - {title: Earnings yield less real 10-year yield, units: percentage points, lines: {Gap: {series: SP500_EARNINGS_YIELD, less: DFII10}}, note: Higher means stocks are cheaper relative to bonds.}
+
+  - id: stock-yields
+    section: stocks
+    title: Dividend and earnings yields
+    takeaway: "S&P 500 companies earn {Earnings yield.last}% of their price and pay out {Dividend yield.last}%"
+    charts:
+      - {title: S&P 500 earnings yield, units: percent, fmt: ",.2f", lines: {Earnings yield: SP500_EARNINGS_YIELD}}
+      - {title: S&P 500 dividend yield, units: percent, fmt: ",.2f", lines: {Dividend yield: SP500_DIVIDEND_YIELD}}
+
+  - id: etf-returns
+    section: stocks
+    title: Fund returns
+    takeaway: Fund returns  # the sentence is computed in build.make_returns
+    groups:
+      Broad: {S&P 500: ETF_SPY, S&P 500 equal weight: ETF_RSP, Nasdaq 100: ETF_QQQ, Dow industrials: ETF_DIA}
+      Size: {Mid-size companies: ETF_IJH, Small companies: ETF_IJR}
+      Style: {Growth stocks: ETF_IWF, Value stocks: ETF_IWD}
+      Sectors: {Technology: ETF_XLK, Communications: ETF_XLC, Consumer discretionary: ETF_XLY, Consumer staples: ETF_XLP, Energy: ETF_XLE, Financials: ETF_XLF, Health care: ETF_XLV, Industrials: ETF_XLI, Materials: ETF_XLB, Real estate: ETF_XLRE, Utilities: ETF_XLU}
+      Abroad: {Developed markets: ETF_EFA, Emerging markets: ETF_EEM}
+      Bonds: {Long-term Treasuries: ETF_TLT, Investment-grade corporates: ETF_LQD, High-yield corporates: ETF_HYG}
+      Gold: {Gold: ETF_GLD}
+
+  - id: sector-returns
+    section: stocks
+    title: Sector returns
+    takeaway: Sector returns  # the sentence is computed from the first chart
+    charts:
+      - {title: "Sector returns, {ytd}", units: "with dividends, percent", custom: ranked_returns, span: ytd, lines: &sectors {Technology: ETF_XLK, Communications: ETF_XLC, Consumer discretionary: ETF_XLY, Consumer staples: ETF_XLP, Energy: ETF_XLE, Financials: ETF_XLF, Health care: ETF_XLV, Industrials: ETF_XLI, Materials: ETF_XLB, Real estate: ETF_XLRE, Utilities: ETF_XLU}}
+      - {title: "Sector returns, 1 year", units: "with dividends, percent", custom: ranked_returns, span: 1y, lines: *sectors}
+
+  - id: sectors-1
+    section: stocks
+    title: Sectors against the S&P 500
+    takeaway: "Against the S&P 500, technology is {Technology.pct:1y}; energy is {Energy.pct:1y}; communications is {Communications.pct:1y}"
+    charts:
+      - {title: Technology, units: "ratio of returns, first day = 100", lines: {Technology: {series: ETF_XLK, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Communications, units: "ratio of returns, first day = 100", lines: {Communications: {series: ETF_XLC, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Consumer discretionary, units: "ratio of returns, first day = 100", lines: {Consumer discretionary: {series: ETF_XLY, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Consumer staples, units: "ratio of returns, first day = 100", lines: {Consumer staples: {series: ETF_XLP, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Energy, units: "ratio of returns, first day = 100", lines: {Energy: {series: ETF_XLE, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Financials, units: "ratio of returns, first day = 100", lines: {Financials: {series: ETF_XLF, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+
+  - id: sectors-2
+    section: stocks
+    title: More sectors against the S&P 500
+    takeaway: "Against the S&P 500, health care is {Health care.pct:1y}; utilities is {Utilities.pct:1y}; real estate is {Real estate.pct:1y}"
+    charts:
+      - {title: Health care, units: "ratio of returns, first day = 100", lines: {Health care: {series: ETF_XLV, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Industrials, units: "ratio of returns, first day = 100", lines: {Industrials: {series: ETF_XLI, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Materials, units: "ratio of returns, first day = 100", lines: {Materials: {series: ETF_XLB, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Real estate, units: "ratio of returns, first day = 100", lines: {Real estate: {series: ETF_XLRE, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+      - {title: Utilities, units: "ratio of returns, first day = 100", lines: {Utilities: {series: ETF_XLU, against: ETF_SPY}}, note: "Rising: ahead of the S&P 500."}
+
+  - id: stock-styles
+    section: stocks
+    title: "Growth, size and markets abroad"
+    takeaway: "Growth stocks are {Growth.pct:1y} against value; small companies are {Small.pct:1y} against the S&P 500; US stocks are {US.pct:1y} against other developed markets"
+    charts:
+      - {title: Growth against value stocks, units: "ratio of returns, first day = 100", lines: {Growth: {series: ETF_IWF, against: ETF_IWD}}}
+      - {title: Small companies against the S&P 500, units: "ratio of returns, first day = 100", lines: {Small: {series: ETF_IJR, against: ETF_SPY}}}
+      - {title: Equal weight against the S&P 500, units: "ratio of returns, first day = 100", lines: {Equal weight: {series: ETF_RSP, against: ETF_SPY}}, note: "Rising: the average company beats the largest."}
+      - {title: US against developed markets abroad, units: "ratio of returns, first day = 100", lines: {US: {series: ETF_SPY, against: ETF_EFA}}}
+
+  - id: gold-bitcoin
+    section: stocks
+    title: Gold and Bitcoin
+    takeaway: "Gold is ${Gold.last} an ounce, {Gold.pct:1y}; Bitcoin is ${Bitcoin.last}, {Bitcoin.pct:1y}"
+    charts:
+      - {title: Gold, units: "futures, dollars an ounce", fmt: ",.0f", lines: {Gold: GOLD}}
+      - {title: Bitcoin, units: "dollars, log scale", fmt: ",.0f", log: true, lines: {Bitcoin: BITCOIN}}
+
+  # ---------------------------------------------------------------- Surveys and leading indicators
+  - id: ism
+    section: surveys
+    title: ISM factory and services indexes
+    takeaway: "The ISM factory index is {Factories.last}, {Factories.vs:50} the 50 that divides growth from contraction; the services index is {Services.last}"
+    charts:
+      - {title: ISM factory index, units: "above 50 means growth", lines: {Factories: ISM_MFG}, note: "First-reported values, from 2013."}
+      - {title: ISM services index, units: "above 50 means growth", lines: {Services: ISM_SVC}, note: "First-reported values, from 2013. FMP lacks two months."}
+
+  - id: ism-parts
+    section: surveys
+    title: "ISM orders, prices and employment"
+    takeaway: "New orders are at {Factory orders.last} for factories and {Services orders.last} for services; prices are at {Factory prices.last} for factories and {Services prices.last} for services; employment is at {Factory jobs.last} for factories and {Services jobs.last} for services"
+    charts:
+      - {title: New orders, units: "above 50 means growth", lines: {Factory orders: ISM_MFG_ORDERS, Services orders: ISM_SVC_ORDERS}, note: "First-reported values. Early months have gaps."}
+      - {title: Prices paid, units: "above 50 means rising prices", lines: {Factory prices: ISM_MFG_PRICES, Services prices: ISM_SVC_PRICES}, note: "First-reported values. Early months have gaps."}
+      - {title: Employment, units: "above 50 means growth", lines: {Factory jobs: ISM_MFG_JOBS, Services jobs: ISM_SVC_JOBS}, note: "First-reported values. Early months have gaps."}
+
+  - id: regional-surveys
+    section: surveys
+    title: Regional factory and business surveys
+    takeaway: "Philadelphia factories report {Philadelphia.last} on a three-month average; New York reports {New York.last}; Texas reports {Texas.last}; Philadelphia prices paid are at {Prices paid.last}"
+    charts:
+      - {title: Factories, units: "activity, 3-month average, above zero is growth", y_range: [-55, 50], lines: {Philadelphia: {series: GACDFSA066MSFRBPHI, as: avg3}, New York: {series: GACDISA066MSFRBNY, as: avg3}, Texas: {series: BACTSAMFRBDAL, as: avg3}}}
+      - {title: Services, units: "activity, 3-month average, above zero is growth", y_range: [-80, 50], lines: {New York services: {series: BACDINA066MNFRBNY, as: avg3}, Texas services: {series: TSSOSBACTSAMFRBDAL, as: avg3}}}
+      - {title: Philadelphia orders and prices, units: "3-month average, above zero is rising", y_range: [-60, 90], lines: {New orders: {series: NOCDFSA066MSFRBPHI, as: avg3}, Prices paid: {series: PPCDFSA066MSFRBPHI, as: avg3}}}
+
+  - id: sentiment
+    section: surveys
+    title: Consumer sentiment
+    takeaway: "Michigan consumer sentiment is {Michigan.last}, {Michigan.move}; Conference Board confidence is {Conference Board.last}, {Conference Board.move}"
+    charts:
+      - {title: Michigan consumer sentiment, units: "index, 1966 = 100", lines: {Michigan: UMCSENT}, note: FRED carries this survey one month late.}
+      - {title: Current and expected conditions, units: "Michigan survey, index", lines: {Current: MICH_CURRENT, Expected: MICH_EXPECTED}, note: "First-reported values, some preliminary."}
+      - {title: Conference Board confidence, units: "index, 1985 = 100", lines: {Conference Board: CONFERENCE_BOARD}, note: "First-reported values, from 2013."}
+      - {title: OECD consumer confidence, units: "index, 100 = long-run average", lines: {OECD: OECD_CONFIDENCE}}
+
+  - id: small-business
+    section: surveys
+    title: Small business and policy uncertainty
+    takeaway: "Small business optimism is {Optimism.last}, {Optimism.move:1y}; the policy uncertainty index averages {Uncertainty.last} in {Uncertainty.when}"
+    charts:
+      - {title: Small business optimism, units: "NFIB index, 1986 = 100", lines: {Optimism: NFIB}, note: "First-reported values, from 2013."}
+      - {title: Economic policy uncertainty, units: "monthly average, 1985 to 2010 = 100", fmt: ",.0f", lines: {Uncertainty: {series: USEPUINDXD, as: monthly}}, note: "Counts newspaper articles about policy and uncertainty."}
+
+  - id: activity-index
+    section: surveys
+    title: National activity and leading indexes
+    takeaway: "The Chicago Fed diffusion index is {Diffusion.last}, {Diffusion.move}; the OECD leading index is {OECD leading.last}; the Brave-Butters-Kelley index is {Brave-Butters-Kelley.last}"
+    charts:
+      - {title: Chicago Fed activity diffusion index, units: "index, above zero means broad growth", fmt: ",.2f", lines: {Diffusion: CFNAIDIFF}}
+      - {title: OECD leading index, units: "100 = long-run average", lines: {OECD leading: USALOLITOAASTSAM}, y_range: [94, 103]}
+      - {title: Brave-Butters-Kelley leading index, units: "standard deviations from trend growth", y_range: [-6, 6], fmt: ",.2f", lines: {Brave-Butters-Kelley: BBKMLEIX}}
