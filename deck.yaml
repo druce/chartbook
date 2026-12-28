@@ -127,7 +127,7 @@ series:
   TREASURY_CURVE: {source: treasury, title: Treasury yield curve, publisher: US Treasury, curve: daily_treasury_yield_curve}
   BAA10Y: {title: Baa corporate spread, publisher: Moody's}
   GZ_SPREAD: {source: fed_ebp, title: Fed corporate bond spread, publisher: Federal Reserve, column: gz_spread}
-  BAMLH0A0HYM2: {title: High-yield spread, publisher: ICE BofA, accumulate: true}
+  BAMLH0A0HYM2: {title: High-yield spread, publisher: ICE BofA, accumulate: true, private: true}
   NFCI: {title: Financial conditions index, publisher: Chicago Fed}
   STLFSI4: {title: Financial stress index, publisher: St. Louis Fed}
   KCFSI: {title: Financial stress index, publisher: Kansas City Fed}
@@ -342,7 +342,7 @@ series:
   BBKMLEIX: {title: Brave-Butters-Kelley leading index, publisher: Chicago Fed}
   USEPUINDXD: {title: Economic policy uncertainty, publisher: "Baker, Bloom and Davis"}
   # Bond volatility, and surveys from FMP's calendar of releases (first-reported values)
-  MOVE: {source: yahoo, title: Bond volatility index, publisher: ICE BofA via Yahoo Finance, ticker: ^MOVE}
+  MOVE: {source: yahoo, title: Bond volatility index, publisher: ICE BofA via Yahoo Finance, ticker: ^MOVE, private: true}
   ISM_MFG: {source: fmp_calendar, title: ISM manufacturing index, publisher: Institute for Supply Management via FMP, event: ISM Manufacturing PMI, start: "2013-04"}
   ISM_MFG_ORDERS: {source: fmp_calendar, title: ISM manufacturing new orders, publisher: Institute for Supply Management via FMP, event: ISM Manufacturing New Orders, start: "2015-01"}
   ISM_MFG_PRICES: {source: fmp_calendar, title: ISM manufacturing prices, publisher: Institute for Supply Management via FMP, event: [ISM Manufacturing Prices, ISM Prices Paid], start: "2013-04"}
@@ -1232,7 +1232,7 @@ slides:
 
   - id: term-premium
     section: fed
-    title: Term premium and bond volatility
+    title: Term premium
     takeaway: "The 10-year term premium is {Premium.last} points, {Premium.move}; the bond volatility index is {MOVE.last}, {MOVE.pct}"
     charts:
       - {title: 10-year term premium, units: percentage points, fmt: ",.2f", lines: {Premium: THREEFYTP10}, note: "A model of the extra yield for holding a 10-year bond instead of short-term ones."}
@@ -1243,7 +1243,7 @@ slides:
     title: Credit spreads
     takeaway: "Baa corporate bonds yield {last} points more than Treasuries, {move}; high-yield bonds pay {High yield.last} points more; Aaa bonds yield {Aaa.last} points more"
     charts:
-      - {title: Credit spreads, units: "percentage points over Treasuries", fmt: ",.2f", lines: {Baa: BAA10Y, Aaa: AAA10Y, Fed measure: GZ_SPREAD, High yield: BAMLH0A0HYM2}, note: "Fed measure is the Gilchrist-Zakrajsek spread. High yield is free only for recent years; its history builds up here."}
+      - {title: Credit spreads, units: "percentage points over Treasuries", fmt: ",.2f", lines: {Baa: BAA10Y, Aaa: AAA10Y, Fed measure: GZ_SPREAD, High yield: BAMLH0A0HYM2}, note: "Fed measure is the Gilchrist-Zakrajsek spread."}
 
   - id: financial-conditions
     section: fed

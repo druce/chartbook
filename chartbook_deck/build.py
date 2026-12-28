@@ -424,6 +424,20 @@ def health_table(cfg, results, today):
     return frame.loc[urgency.sort_values(kind="stable").index].reset_index(drop=True)
 
 
+def _page(cfg, slides, written, downloaded, today):
+    """The finished page: Claude's text where there is some, and otherwise sentences computed from the data."""
+    by_id = {s.id: s for s in slides}
+    texts = {s.id: computed_commentary(s, [x for x in slides if x.section == s.id], downloaded) for s in cfg.sections}
+    leads = {s.id: next(x for x in slides if x.section == s.id) for s in cfg.sections}
+    if SUMMARY in by_id:
+        texts[config.OVERVIEW] = computed_commentary(None, [by_id[i] for i in [SUMMARY, *SUMMARY_SLIDES] if i in by_id], downloaded)
+        leads[config.OVERVIEW] = by_id[SUMMARY]
+    # without its main series a section keeps the computed text, which says so
+    texts |= {id: replace(t, asof=checks.day_name(downloaded)) for id, t in written.items() if id in texts and not leads[id].lead_missing}
+    deck = arrange(cfg, slides, texts)
+    return page.render(deck, today, {config.OVERVIEW: ("Overview", "Overview")} | {s.id: (s.name, s.short) for s in cfg.sections})
+
+
 def run(root, today=None, images=True, force=False, rewrite=False, write=True):
     """`rewrite` asks Claude for new text even if the facts have not changed; `write=False` never asks."""
     began, root, today = time.monotonic(), Path(root), today or date.today()
@@ -432,29 +446,30 @@ def run(root, today=None, images=True, force=False, rewrite=False, write=True):
         raise ValueError(f"deck.yaml uses series it does not declare: {', '.join(sorted(missing))}")
     results = sources.fetch_all(cfg.series, root / "data" / "cache", keys, today=today, force=force)
     base = changes.baseline(root / "data" / "snapshots", results, today)
-    slides = [make_changes(s, cfg, results, base) if s.id == "changes" else make_returns(s, cfg, results, today) if s.groups else make_slide(s, cfg, results, today) for s in cfg.slides]
+    downloaded = max((r.fetched for r in results.values() if r.fetched), default=today)
+    editions = {"chartbook.html": cfg, "public.html": config.public(cfg)}
+    make = lambda s, c: make_changes(s, c, results, base) if s.id == "changes" else make_returns(s, c, results, today) if s.groups else make_slide(s, c, results, today)
+    slides = {"chartbook.html": [make(s, cfg) for s in cfg.slides]}
+    # slides with nothing private in them are the same in both; "what changed" covers every series
+    slides["public.html"] = [done if s == mine and s.id != "changes" else make(s, editions["public.html"])
+                             for s, mine, done in zip(editions["public.html"].slides, cfg.slides, slides["chartbook.html"])]
     changes.save_snapshot(results, root / "data" / "snapshots", today, skip={id for id in cfg.series if rewritten(cfg, id)})
 
-    by_id = {s.id: s for s in slides}
-    downloaded = max((r.fetched for r in results.values() if r.fetched), default=today)
-    texts = {s.id: computed_commentary(s, [x for x in slides if x.section == s.id], downloaded) for s in cfg.sections}
-    if SUMMARY in by_id:
-        texts[config.OVERVIEW] = computed_commentary(None, [by_id[i] for i in [SUMMARY, *SUMMARY_SLIDES] if i in by_id], downloaded)
-    facts = {id: commentary.facts(id, cfg, results, today) for id in texts}
+    # one text serves both copies, so Claude is given only what may be published
+    sections = [s.id for s in cfg.sections] + ([config.OVERVIEW] if any(s.id == SUMMARY for s in cfg.slides) else [])
+    facts = {id: commentary.facts(id, editions["public.html"], results, today) for id in sections}
     folder = root / "data" / "commentary"
     written, text_error = commentary.write(facts, folder, rewrite) if write else commentary.saved(facts, folder) or ({}, None)
-    leads = {config.OVERVIEW: by_id.get(SUMMARY)} | {s.id: next(x for x in slides if x.section == s.id) for s in cfg.sections}
-    # without its main series a section keeps the computed text, which says so
-    texts |= {id: replace(t, asof=checks.day_name(downloaded)) for id, t in written.items() if id in texts and not leads[id].lead_missing}
-    deck = arrange(cfg, slides, texts)
 
-    html = page.render(deck, today, {config.OVERVIEW: ("Overview", "Overview")} | {s.id: (s.name, s.short) for s in cfg.sections})
-    if any(k in html for k in keys.values()):
-        raise RuntimeError("an API key reached the page; nothing was written")
     out = root / "output"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "chartbook.html.part").write_text(html)
-    path = (out / "chartbook.html.part").replace(out / "chartbook.html")
+    pages = {name: _page(c, slides[name], written, downloaded, today) for name, c in editions.items()}
+    if any(k in html for k in keys.values() for html in pages.values()):
+        raise RuntimeError("an API key reached the page; nothing was written")
+    for name, html in pages.items():
+        (out / f"{name}.part").write_text(html)
+        (out / f"{name}.part").replace(out / name)
+    path, slides = out / "chartbook.html", slides["chartbook.html"]
     images_error = None
     if images:
         try:
