@@ -402,7 +402,7 @@ sections:
   - {id: prices, name: Prices, short: Prices, about: "Inflation, its parts, and what people expect", charts: [core-pce/1, cpi/1, expected-inflation/1]}
   - {id: fed, name: "Fed, bonds and credit", short: Fed & credit, about: "Fed policy, Treasury yields, credit and financial conditions", charts: [fed-policy/1, long-rates/1, credit-spreads/1]}
   - {id: stocks, name: Stocks and other assets, short: Stocks, about: "Stock prices and valuation, fund returns, gold and Bitcoin", charts: [stocks/1, stocks/3, gold-bitcoin/1]}
-  - {id: surveys, name: Surveys and leading indicators, short: Surveys, about: "What factories and households say", charts: [regional-surveys/1, sentiment/1, activity-index/1]}
+  - {id: surveys, name: Surveys and leading indicators, short: Surveys, about: "What factories, services, households and small firms say", charts: [ism/1, ism/2, sentiment/1]}
 
 # Slides. A line is a series name, or {series, as, scale, less, over, of, against, after, fmt}. Lines under `facts` are named in
 # sentences but not drawn, and need units. `as` is one of
@@ -684,6 +684,15 @@ slides:
     takeaway: "Factory construction is ${Factories.last} billion a year, {Factories.pct:1y}; power is ${Power.last} billion, {Power.pct:1y}; offices are ${Offices.last} billion, {Offices.pct:1y}"
     charts:
       - {title: Nonresidential construction by type, units: "billions of dollars, annual rate, not adjusted for inflation", fmt: ",.0f", lines: {Factories: {series: TLMFGCONS, scale: 0.001}, Power: {series: TLPWRCONS, scale: 0.001}, Offices: {series: TLOFCONS, scale: 0.001}, Commercial: {series: TLCOMCONS, scale: 0.001}, Health care: {series: TLHLTHCONS, scale: 0.001}}, note: "Private and public, from 2002. Offices include data centers."}
+    facts:
+      All types: {series: TLNRESCONS, scale: 0.001, fmt: ",.0f", units: "billions of dollars, annual rate"}
+    stats:
+      - [All types, "${All types.last} billion"]
+      - [Factories, "${Factories.last} billion"]
+      - [Power, "${Power.last} billion"]
+      - [Offices, "${Offices.last} billion"]
+      - [Commercial, "${Commercial.last} billion"]
+      - [Health care, "${Health care.last} billion"]
 
   - id: profits
     section: business
@@ -748,7 +757,8 @@ slides:
     charts:
       - {title: FHFA house price index, units: "first quarter 1980 = 100", fmt: ",.0f", lines: {FHFA: USSTHPI}}
       - {title: "Home prices, 20 cities", units: "January 2000 = 100", fmt: ",.0f", lines: {20 cities: SPCS20RSA}}
-      - {title: List price and new-home price, units: "median, thousands of dollars", fmt: ",.0f", lines: {Listed: {series: MEDLISPRIUS, scale: 0.001}, New homes: {series: MSPUS, scale: 0.001}}, note: "List prices from 2016."}
+      - {title: Median list price, units: thousands of dollars, fmt: ",.0f", lines: {Listed: {series: MEDLISPRIUS, scale: 0.001}}, note: "Asking prices on Realtor.com, not sale prices."}
+      - {title: Median new-home price, units: thousands of dollars, fmt: ",.0f", lines: {New homes: {series: MSPUS, scale: 0.001}}}
 
   - id: listings
     section: housing
@@ -1071,30 +1081,58 @@ slides:
     charts:
       - {title: Recent pace of core inflation, units: "three-month change, annual rate, percent", lines: {Core PCE: {series: PCEPILFE, as: ann3}, Core CPI: {series: CPILFESL, as: ann3}}, note: Moves sooner than one-year inflation and is noisier.}
 
+  - id: pce-parts
+    section: prices
+    title: PCE inflation by part
+    takeaway: "Prices of services {Services.rose} {Services.size}% in a year; goods prices {Goods.rose} {Goods.size}%; services without energy and housing {Other services.rose} {Other services.size}%"
+    charts:
+      - {title: PCE inflation by part, units: "one-year change, percent", lines: {Services: {series: DSERRG3M086SBEA, as: yoy}, Goods: {series: DGDSRG3M086SBEA, as: yoy}, Other services: {series: IA001260M, as: yoy}}, note: "Other services exclude energy and housing."}
+
   - id: cpi-categories
     section: prices
     title: CPI by category
-    takeaway: "Shelter inflation is {Shelter.last}%; core goods inflation is {Core goods.last}%; energy inflation is {Energy.last}%"
+    takeaway: "Shelter inflation is {Shelter.last}%; core goods inflation is {Core goods.last}%; energy inflation is {Energy.last}%; grocery inflation is {Groceries.last}%"
     charts:
       - {title: "Food, goods, shelter and services", units: "one-year change, percent", lines: {Shelter: {series: CUSR0000SAH1, as: yoy}, Core services: {series: CUSR0000SASLE, as: yoy}, Core goods: {series: CUSR0000SACL1E, as: yoy}, Food: {series: CPIUFDSL, as: yoy}}, note: Core services include shelter.}
       - {title: Energy, units: "one-year change, percent", lines: {Energy: {series: CPIENGSL, as: yoy}}}
+      - {title: Groceries, units: "one-year change, percent", lines: {Groceries: {series: CUSR0000SAF11, as: yoy}}}
+      - {title: Used cars and trucks, units: "one-year change, percent", lines: {Used cars: {series: CUSR0000SETA02, as: yoy}}}
+
+  - id: trimmed-inflation
+    section: prices
+    title: "Median, trimmed and sticky inflation"
+    takeaway: "Median consumer prices rise at a {Median CPI.last}% annual rate over three months; trimmed-mean PCE inflation is {Trimmed PCE.last}%; sticky-price inflation is {Sticky CPI.last}%"
+    charts:
+      - {title: Median and trimmed-mean CPI, units: "annual rate, three-month average, percent", lines: {Median CPI: {series: MEDCPIM158SFRBCLE, as: avg3}, Trimmed CPI: {series: TRMMEANCPIM158SFRBCLE, as: avg3}}, note: "These leave out the largest price moves each month."}
+      - {title: Trimmed-mean PCE inflation, units: "one-year change, percent", lines: {Trimmed PCE: PCETRIM12M159SFRBDAL}}
+      - {title: Core sticky-price CPI, units: "one-year change, percent", lines: {Sticky CPI: CORESTICKM159SFRBATL}, note: Prices that change rarely.}
 
   - id: pipeline
     section: prices
-    title: Pipeline prices
-    takeaway: "Core producer prices {Core PPI.rose} {Core PPI.size}% in a year; oil is ${Oil.last} a barrel"
+    title: Producer and trade prices
+    takeaway: "Producer prices {Final demand.rose} {Final demand.size}% in a year; core producer prices {Core PPI.rose} {Core PPI.size}%; processed materials prices {Materials.rose} {Materials.size}%; import prices {Imports.rose} {Imports.size}%"
     charts:
-      - {title: Producer and import prices, units: "one-year change, percent", lines: {Core PPI: {series: PPICOR, as: yoy}, Imports: {series: IR, as: yoy}}, note: "Core PPI is final demand less food and energy, published from 2010."}
-      - {title: Crude oil, units: "West Texas Intermediate, dollars a barrel", y_range: [0, 150], fmt: ",.0f", lines: {Oil: DCOILWTICO}}
-
-  - id: other-prices
-    section: prices
-    title: "Sticky, materials and export prices"
-    takeaway: "Sticky core prices {Sticky CPI.rose} {Sticky CPI.size}% in a year; processed materials prices {Materials.rose} {Materials.size}%"
-    charts:
-      - {title: Core sticky-price CPI, units: "one-year change, percent", lines: {Sticky CPI: CORESTICKM159SFRBATL}, note: Prices that change rarely.}
+      - {title: Producer prices, units: "one-year change, percent", lines: {Final demand: {series: PPIFIS, as: yoy}, Core PPI: {series: PPICOR, as: yoy}}, note: "Core is final demand less food and energy. Published from 2010."}
       - {title: Core processed materials, units: "producer prices, one-year change, percent", lines: {Materials: {series: WPUID69115, as: yoy}}}
-      - {title: Export prices, units: "index, 2000 = 100", lines: {Export prices: IQ}}
+      - {title: Import and export prices, units: "one-year change, percent", lines: {Imports: {series: IR, as: yoy}, Exports: {series: IQ, as: yoy}}}
+
+  - id: energy-prices
+    section: prices
+    title: "Oil, gasoline and natural gas"
+    takeaway: "Oil is ${Oil.last} a barrel, {Oil.pct:1y}; gasoline is ${Gasoline.last} a gallon, {Gasoline.pct:1y}; natural gas is ${Natural gas.last} per million BTU, {Natural gas.pct:1y}"
+    charts:
+      - {title: Crude oil, units: "West Texas Intermediate, dollars a barrel", y_range: [0, 150], fmt: ",.0f", lines: {Oil: DCOILWTICO}}
+      - {title: Gasoline, units: "regular, dollars a gallon", fmt: ",.2f", lines: {Gasoline: GASREGW}}
+      - {title: Natural gas, units: "Henry Hub, dollars per million BTU", y_range: [0, 16], fmt: ",.2f", lines: {Natural gas: DHHNGSP}}
+
+  - id: commodities
+    section: prices
+    title: Commodity prices
+    takeaway: "Copper is ${Copper.last} a metric ton, {Copper.pct:1y}; food commodity prices are {Food.pct:1y}; all commodity prices are {All.pct:1y}"
+    charts:
+      - {title: Copper, units: "dollars a metric ton", fmt: ",.0f", lines: {Copper: PCOPPUSDM}}
+      - {title: Food commodities, units: "index, 2016 = 100", fmt: ",.0f", lines: {Food: PFOODINDEXM}}
+      - {title: All commodities, units: "index, 2016 = 100", fmt: ",.0f", lines: {All: PALLFNFINDEXM}}
 
   - id: expected-inflation
     section: prices
@@ -1103,6 +1141,15 @@ slides:
     charts:
       - {title: Expected inflation, units: percent a year, lines: {Next 5 years: T5YIE, 5 years after: T5YIFR, Households: MICH}, note: "First two are implied by Treasury prices; households is the Michigan survey, one year ahead."}
       - {title: 10-year breakeven inflation, units: percent a year, fmt: ",.2f", lines: {Breakeven: T10YIE}, note: Implied by Treasury prices.}
+
+  - id: surveyed-inflation
+    section: prices
+    title: Inflation that households and a Fed model expect
+    takeaway: "Households expect {Michigan.last}% inflation over a year in the Michigan survey; households expect {New York Fed.last}% in the New York Fed survey; the Cleveland Fed model expects {Next year.last}%"
+    charts:
+      - {title: Households, units: "next 12 months, percent", lines: {Michigan: MICH, New York Fed: NYFED_INFLATION}, note: "New York Fed: first-reported values from 2017."}
+      - {title: "Households, 5 years ahead", units: percent a year, lines: {Michigan 5 years: MICH_5Y}, note: "First-reported values from 2017."}
+      - {title: Cleveland Fed model, units: percent a year, lines: {Next year: EXPINF1YR, Next 10 years: EXPINF10YR}}
 
   # ---------------------------------------------------------------- Fed, bonds and credit
   - id: fed-policy
@@ -1127,6 +1174,13 @@ slides:
       - {title: 3-month Treasury bill, units: "discount rate, percent", fmt: ",.2f", lines: {Bill: DTB3}}
       - {title: 1-year Treasury yield, units: percent, fmt: ",.2f", lines: {1-year: DGS1}}
 
+  - id: overnight-rates
+    section: fed
+    title: Overnight rates
+    takeaway: "Banks lend overnight at {Fed funds rate.last}%; SOFR is {Overnight SOFR.last}%; the Fed pays {Paid on reserves.last}% on reserves"
+    charts:
+      - {title: Overnight rates, units: "percent, last five years", years: 5, fmt: ",.2f", lines: {Fed funds rate: EFFR, Overnight SOFR: SOFR, Paid on reserves: IORB}, note: "SOFR is the rate on loans backed by Treasuries."}
+
   - id: balance-sheet
     section: fed
     title: Fed balance sheet and money
@@ -1134,6 +1188,14 @@ slides:
     charts:
       - {title: Fed balance sheet, units: "total assets, trillions of dollars", fmt: ",.2f", lines: {Assets: {series: WALCL, scale: 0.000001}}}
       - {title: M2 money supply, units: "one-year change, percent", lines: {M2: {series: M2SL, as: yoy}}}
+
+  - id: fed-holdings
+    section: fed
+    title: What the Fed holds and owes
+    takeaway: "The Fed holds ${Treasuries.last} trillion of Treasuries, {Treasuries.pct:1y}; mortgage holdings are ${Mortgages.last} trillion, {Mortgages.pct:1y}; bank reserves are ${Reserves.last} trillion, {Reserves.pct:1y}"
+    charts:
+      - {title: Holdings, units: trillions of dollars, fmt: ",.2f", lines: {Treasuries: {series: TREAST, scale: 0.000001}, Mortgages: {series: WSHOMCB, scale: 0.000001}}}
+      - {title: Reserves and reverse repo, units: trillions of dollars, fmt: ",.2f", lines: {Reserves: {series: WRESBAL, scale: 0.000001}, Reverse repo: {series: RRPONTSYD, scale: 0.001}}, note: "Reverse repo is cash that money funds and others lend to the Fed overnight."}
 
   - id: yield-curve
     section: fed
@@ -1157,27 +1219,55 @@ slides:
 
   - id: treasury-yields
     section: fed
-    title: 5- and 30-year Treasury yields
-    takeaway: "The 5-year yield is {5-year.last}%, {5-year.move}; the 30-year yield is {30-year.last}%, {30-year.move}"
+    title: Treasury yields by maturity
+    takeaway: "The 3-month bill rate is {3-month.last}%; the 10-year yield is {10-year.last}%; the 30-year yield is {30-year.last}%, {30-year.move}"
     charts:
-      - {title: 5-year Treasury yield, units: percent, fmt: ",.2f", lines: {5-year: DGS5}}
-      - {title: 30-year Treasury yield, units: percent, fmt: ",.2f", lines: {30-year: DGS30}}
+      - {title: Treasury yields by maturity, units: percent, fmt: ",.2f", lines: {3-month: DTB3, 2-year: DGS2, 5-year: DGS5, 10-year: DGS10, 30-year: DGS30}, note: "The 3-month bill is a discount rate, slightly below its yield."}
+    stats:
+      - [3-month, "{3-month.last}%"]
+      - [2-year, "{2-year.last}%"]
+      - [5-year, "{5-year.last}%"]
+      - [10-year, "{10-year.last}%"]
+      - [30-year, "{30-year.last}%"]
+
+  - id: term-premium
+    section: fed
+    title: Term premium and bond volatility
+    takeaway: "The 10-year term premium is {Premium.last} points, {Premium.move}; the bond volatility index is {MOVE.last}, {MOVE.pct}"
+    charts:
+      - {title: 10-year term premium, units: percentage points, fmt: ",.2f", lines: {Premium: THREEFYTP10}, note: "A model of the extra yield for holding a 10-year bond instead of short-term ones."}
+      - {title: Bond volatility index, units: "MOVE index", fmt: ",.0f", lines: {MOVE: MOVE}}
 
   - id: credit-spreads
     section: fed
     title: Credit spreads
-    takeaway: "Baa corporate bonds yield {last} points more than Treasuries, {move}; high-yield bonds pay {High yield.last} points more"
+    takeaway: "Baa corporate bonds yield {last} points more than Treasuries, {move}; high-yield bonds pay {High yield.last} points more; Aaa bonds yield {Aaa.last} points more"
     charts:
-      - {title: Credit spreads, units: "percentage points over Treasuries", fmt: ",.2f", lines: {Baa: BAA10Y, Fed measure: GZ_SPREAD, High yield: BAMLH0A0HYM2}, note: "Fed measure is the Gilchrist-Zakrajsek spread. High yield is free only for recent years; its history builds up here."}
+      - {title: Credit spreads, units: "percentage points over Treasuries", fmt: ",.2f", lines: {Baa: BAA10Y, Aaa: AAA10Y, Fed measure: GZ_SPREAD, High yield: BAMLH0A0HYM2}, note: "Fed measure is the Gilchrist-Zakrajsek spread. High yield is free only for recent years; its history builds up here."}
 
   - id: financial-conditions
     section: fed
-    title: Financial conditions and stress
-    takeaway: "The Chicago Fed financial conditions index is {Conditions.last}, {Conditions.vs:0} its average; the St. Louis Fed stress index is {St Louis.last}"
+    title: Financial conditions
+    takeaway: "The Chicago Fed financial conditions index is {Conditions.last}, {Conditions.vs:0} its average; the index adjusted for the economy is {Adjusted.last}; the index's credit part is {Credit.last}"
     charts:
-      - {title: Financial conditions, units: "Chicago Fed index, above zero is tighter than average", fmt: ",.2f", lines: {Conditions: NFCI}}
+      - {title: Financial conditions, units: "Chicago Fed index, above zero is tighter than average", fmt: ",.2f", lines: {Conditions: NFCI, Adjusted: ANFCI}, note: "Adjusted removes the part explained by growth and inflation."}
+      - {title: Parts of the index, units: "above zero is tighter than average", fmt: ",.2f", lines: {Risk: NFCIRISK, Credit: NFCICREDIT, Leverage: NFCILEVERAGE}}
+
+  - id: financial-stress
+    section: fed
+    title: Financial stress
+    takeaway: "The St. Louis Fed stress index is {St Louis.last}, {St Louis.vs:0} its average; the Kansas City Fed index is {Kansas City.last}"
+    charts:
       - {title: St. Louis Fed stress index, units: above zero is more stress than average, fmt: ",.2f", lines: {St Louis: STLFSI4}}
       - {title: Kansas City Fed stress index, units: above zero is more stress than average, fmt: ",.2f", lines: {Kansas City: KCFSI}}
+
+  - id: bank-lending
+    section: fed
+    title: Bank lending standards and property loans
+    takeaway: "A net {Tightening.last}% of banks are tightening business lending; {Delinquent.last}% of commercial property loans are delinquent, {Delinquent.move:1y}"
+    charts:
+      - {title: Banks tightening business lending, units: "net percent of banks, above zero is tightening", lines: {Tightening: DRTSCILM}, note: "Loans to large and mid-size companies."}
+      - {title: Commercial property delinquencies, units: "percent of loan balances at banks, 30 days or more late", fmt: ",.2f", lines: {Delinquent: DRCRELEXFACBS}}
 
   # ---------------------------------------------------------------- Stocks and other assets
   - id: stocks
@@ -1261,24 +1351,55 @@ slides:
       - {title: Bitcoin, units: "dollars, log scale", fmt: ",.0f", log: true, lines: {Bitcoin: BITCOIN}}
 
   # ---------------------------------------------------------------- Surveys and leading indicators
+  - id: ism
+    section: surveys
+    title: ISM factory and services indexes
+    takeaway: "The ISM factory index is {Factories.last}, {Factories.vs:50} the 50 that divides growth from contraction; the services index is {Services.last}"
+    charts:
+      - {title: ISM factory index, units: "above 50 means growth", lines: {Factories: ISM_MFG}, note: "First-reported values, from 2013."}
+      - {title: ISM services index, units: "above 50 means growth", lines: {Services: ISM_SVC}, note: "First-reported values, from 2013. FMP lacks two months."}
+
+  - id: ism-parts
+    section: surveys
+    title: "ISM orders, prices and employment"
+    takeaway: "New orders are at {Factory orders.last} for factories and {Services orders.last} for services; prices are at {Factory prices.last} for factories and {Services prices.last} for services; employment is at {Factory jobs.last} for factories and {Services jobs.last} for services"
+    charts:
+      - {title: New orders, units: "above 50 means growth", lines: {Factory orders: ISM_MFG_ORDERS, Services orders: ISM_SVC_ORDERS}, note: "First-reported values. Early months have gaps."}
+      - {title: Prices paid, units: "above 50 means rising prices", lines: {Factory prices: ISM_MFG_PRICES, Services prices: ISM_SVC_PRICES}, note: "First-reported values. Early months have gaps."}
+      - {title: Employment, units: "above 50 means growth", lines: {Factory jobs: ISM_MFG_JOBS, Services jobs: ISM_SVC_JOBS}, note: "First-reported values. Early months have gaps."}
+
   - id: regional-surveys
     section: surveys
     title: Regional factory and business surveys
-    takeaway: "Philadelphia factories report {Philadelphia.last} on a three-month average; New York reports {New York.last}; Texas reports {Texas.last}"
+    takeaway: "Philadelphia factories report {Philadelphia.last} on a three-month average; New York reports {New York.last}; Texas reports {Texas.last}; Philadelphia prices paid are at {Prices paid.last}"
     charts:
-      - {title: Regional Fed factory surveys, units: "general activity index, 3-month average; above zero means growth", y_range: [-55, 50], lines: {Philadelphia: {series: GACDFSA066MSFRBPHI, as: avg3}, New York: {series: GACDISA066MSFRBNY, as: avg3}, Texas: {series: BACTSAMFRBDAL, as: avg3}}}
+      - {title: Factories, units: "activity, 3-month average, above zero is growth", y_range: [-55, 50], lines: {Philadelphia: {series: GACDFSA066MSFRBPHI, as: avg3}, New York: {series: GACDISA066MSFRBNY, as: avg3}, Texas: {series: BACTSAMFRBDAL, as: avg3}}}
+      - {title: Services, units: "activity, 3-month average, above zero is growth", y_range: [-80, 50], lines: {New York services: {series: BACDINA066MNFRBNY, as: avg3}, Texas services: {series: TSSOSBACTSAMFRBDAL, as: avg3}}}
+      - {title: Philadelphia orders and prices, units: "3-month average, above zero is rising", y_range: [-60, 90], lines: {New orders: {series: NOCDFSA066MSFRBPHI, as: avg3}, Prices paid: {series: PPCDFSA066MSFRBPHI, as: avg3}}}
 
   - id: sentiment
     section: surveys
     title: Consumer sentiment
-    takeaway: "Michigan consumer sentiment is {Michigan.last}, {Michigan.move}"
+    takeaway: "Michigan consumer sentiment is {Michigan.last}, {Michigan.move}; Conference Board confidence is {Conference Board.last}, {Conference Board.move}"
     charts:
       - {title: Michigan consumer sentiment, units: "index, 1966 = 100", lines: {Michigan: UMCSENT}, note: FRED carries this survey one month late.}
+      - {title: Current and expected conditions, units: "Michigan survey, index", lines: {Current: MICH_CURRENT, Expected: MICH_EXPECTED}, note: "First-reported values, some preliminary."}
+      - {title: Conference Board confidence, units: "index, 1985 = 100", lines: {Conference Board: CONFERENCE_BOARD}, note: "First-reported values, from 2013."}
       - {title: OECD consumer confidence, units: "index, 100 = long-run average", lines: {OECD: OECD_CONFIDENCE}}
+
+  - id: small-business
+    section: surveys
+    title: Small business and policy uncertainty
+    takeaway: "Small business optimism is {Optimism.last}, {Optimism.move:1y}; the policy uncertainty index averages {Uncertainty.last} in {Uncertainty.when}"
+    charts:
+      - {title: Small business optimism, units: "NFIB index, 1986 = 100", lines: {Optimism: NFIB}, note: "First-reported values, from 2013."}
+      - {title: Economic policy uncertainty, units: "monthly average, 1985 to 2010 = 100", fmt: ",.0f", lines: {Uncertainty: {series: USEPUINDXD, as: monthly}}, note: "Counts newspaper articles about policy and uncertainty."}
 
   - id: activity-index
     section: surveys
-    title: National activity
-    takeaway: "The Chicago Fed diffusion index is {last}, {move}"
+    title: National activity and leading indexes
+    takeaway: "The Chicago Fed diffusion index is {Diffusion.last}, {Diffusion.move}; the OECD leading index is {OECD leading.last}; the Brave-Butters-Kelley index is {Brave-Butters-Kelley.last}"
     charts:
       - {title: Chicago Fed activity diffusion index, units: "index, above zero means broad growth", fmt: ",.2f", lines: {Diffusion: CFNAIDIFF}}
+      - {title: OECD leading index, units: "100 = long-run average", lines: {OECD leading: USALOLITOAASTSAM}, y_range: [94, 103]}
+      - {title: Brave-Butters-Kelley leading index, units: "standard deviations from trend growth", y_range: [-6, 6], fmt: ",.2f", lines: {Brave-Butters-Kelley: BBKMLEIX}}

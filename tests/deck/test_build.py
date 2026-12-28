@@ -281,7 +281,6 @@ def test_no_current_chart_is_lost():
     assert current - set(REPLACED) - drawn == set() and set(REPLACED.values()) - drawn == set()
 
 
-@pytest.mark.xfail(strict=True, reason="the new series are drawn section by section")
 def test_every_declared_series_is_used():
     assert set(CONFIG.series) - config.used(CONFIG) - {"USREC"} == set()
 
@@ -552,3 +551,15 @@ def test_a_sentence_names_the_highest_and_lowest_bars():
 def test_a_difference_is_named_in_the_order_it_is_computed():
     deck = replace(CONFIG, slides=[config.SlideSpec("x", "trade", "T", "", charts=[config.ChartSpec("T", "billions", {"China": config.LineSpec("EXPCH", less="IMPCH", how="sum12")})])])
     assert build.measures(deck)["EXPCH"].name == "Goods exports to China less goods imports from China, 12-month total"
+
+
+def test_every_section_has_its_list():
+    assert set(SPEC) == {s.id for s in CONFIG.sections}
+
+
+def test_a_value_the_calendar_lacks_is_not_called_unpublished():
+    days = pd.date_range("2020-01-01", "2026-11-01", freq="MS")
+    s = pd.Series(50.0, index=days).drop(pd.Timestamp("2025-07-01"))
+    cfg = replace(CONFIG, series={"A": SeriesSpec("A", "fmp_calendar", "A", "Index", {}, "NFIB via FMP"), "B": SeriesSpec("B", "fred", "B", "Index", {}, "BLS")})
+    text = lambda id: " ".join(a.text for a in build.make_chart(config.ChartSpec("T", "index", {id: config.LineSpec(id)}), cfg, {id: Result(s, "M", TODAY), "USREC": DOWN}, TODAY)[0].layout.annotations)
+    assert "No Jul 2025 value was published." in text("B") and "FMP has no Jul 2025 value." in text("A") and "published" not in text("A")

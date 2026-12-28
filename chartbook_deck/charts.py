@@ -275,7 +275,7 @@ def build(title, panel, source, asof, recessions=None, tag=None, note=None):
     y_range, edge, shaded = _y_range(panel), None, False
     _draw(fig, panel)
     longest = max(map(len, panel.series)) if len(panel.series) > 1 and panel.kind != "stacked" else 0
-    margin = dict(MARGIN, r=max(MARGIN["r"], 6 * longest + 56))  # value and name share a line
+    margin = dict(MARGIN, r=max(MARGIN["r"], 6 * longest + 60))  # value and name share a line
     dated = [s for s in panel.series.values() if isinstance(s.index, pd.DatetimeIndex)]
     if dated:
         start, end = min(s.index[0] for s in dated), max(s.index[-1] for s in dated)

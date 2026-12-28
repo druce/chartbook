@@ -151,7 +151,7 @@ function fit(layout, plot, small) {
   if (layout.xaxis && !layout.xaxis.tickvals) layout.xaxis.nticks = Math.max(3, Math.floor((w - layout.margin.l - layout.margin.r) / 48));
   const source = notes.find(a => a.name === "source");
   if (source) {
-    const most = Math.floor(w / 5.5), before = source.text.split("<br>");
+    const most = Math.floor(w / 5.6), before = source.text.split("<br>");
     const after = before.flatMap(line => line.split(" ").reduce((rows, word) => {
       const last = rows[rows.length - 1];
       if (last !== undefined && (last + " " + word).length <= most) rows[rows.length - 1] = last + " " + word; else rows.push(word);

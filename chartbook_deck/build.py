@@ -103,15 +103,15 @@ def asof_text(lines):
     return next(iter(days)) if len(days) == 1 else ", ".join(f"{day} ({', '.join(names)})" for day, names in days.items())
 
 
-def _gap_note(lines, start):
-    """Recent periods the publisher skipped, which leave a break in the line."""
+def _gap_note(lines, start, said="No {} value was published."):
+    """Recent periods without a value, which leave a break in the line."""
     missing = set()
     for s, _, raw in lines.values():
         freq = {1: "M", 3: "Q"}.get(round(charts._spacing(raw.index) / 30.4)) if isinstance(raw, pd.Series) else None
         if freq:
             seen = regular(raw.dropna(), freq)
             missing |= {charts.date_label(d, seen.index) for d in seen.index[seen.isna()] if d >= seen.index[-1] - pd.DateOffset(years=3) and d >= start}
-    return f"No {' or '.join(sorted(missing))} value was published." if 0 < len(missing) <= 3 else None
+    return said.format(" or ".join(sorted(missing))) if 0 < len(missing) <= 3 else None
 
 
 def _yield_curve(chart, cfg, results, today):
@@ -201,7 +201,9 @@ def make_chart(chart, cfg, results, today):
         if name in shown:
             panel.series = {f"{n}, {s.index[-1].year}" if n == name else n: s for n, s in panel.series.items()}
             panel.dashed = tuple(f"{n}, {shown[n].index[-1].year}" if n == name else n for n in panel.dashed)
-    note = " ".join(filter(None, [chart.note, _gap_note(lines, start)])) or None
+    calendar = {n: v for n, v in lines.items() if cfg.series[specs[n].series].source == "fmp_calendar"}  # it lacks values that were published
+    gaps = [_gap_note({n: v for n, v in lines.items() if n not in calendar}, start), _gap_note(calendar, start, "FMP has no {} value.")]
+    note = " ".join(filter(None, [chart.note, *gaps])) or None
     dated = {n: v for n, v in lines.items() if n not in chart.dashed}
     recessions = results["USREC"].data
     fig = charts.build(chart.title, panel, source, asof_text(dated), recessions, tag=problems[0][0] if problems else None, note=note)
