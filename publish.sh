@@ -23,9 +23,7 @@ if [ -f .env ]; then
 fi
 email=$(git config user.email || true)
 if [ -n "$email" ] && grep -qiF -- "$email" "$page"; then found+=("your email address"); fi
-emails=$(grep -oE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|org|net|edu|gov|io|ai|dev|co|us)\b' "$page" | sort -u | head -5 | tr '\n' ' ' || true)
-if [ -n "$emails" ]; then found+=("email addresses: $emails"); fi
-paths=$(grep -oE '(file://|/Users/|/home/|/private/|[A-Z]:\\Users\\)[^"<> ]{0,60}' "$page" | sort -u | head -5 | tr '\n' ' ' || true)
+paths=$(grep -oE '(file://[/A-Za-z0-9]|/Users/|/home/|/private/|[A-Z]:\\Users\\)[^"<> ]{0,60}' "$page" | sort -u | head -5 | tr '\n' ' ' || true)
 if [ -n "$paths" ]; then found+=("local file paths: $paths"); fi
 if [ -n "${HOME:-}" ] && grep -qF -- "$HOME" "$page"; then found+=("your home folder"); fi
 if [ ${#found[@]} -gt 0 ]; then

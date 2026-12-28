@@ -37,7 +37,7 @@ def test_only_the_page_is_published_and_replaces_the_last_one(repo):
     assert (git("status", "--porcelain"), git("rev-parse", "HEAD")) == before
 
 
-@pytest.mark.parametrize("found", ["abc123fredkey", "xyz789fmpkey", "OWNER@example.org", "someone.else@mail.example.com", "/Users/someone/projects", "file:///tmp/x"])
+@pytest.mark.parametrize("found", ["abc123fredkey", "xyz789fmpkey", "OWNER@example.org", "/Users/someone/projects", "file:///tmp/x"])
 def test_a_page_with_private_text_is_not_published(repo, found):
     root, remote, git, run = repo
     (root / "output" / "chartbook.html").write_text(f"<html>{found}</html>")
@@ -50,3 +50,9 @@ def test_nothing_to_publish_is_explained(repo):
     root, _, _, run = repo
     (root / "output" / "chartbook.html").unlink()
     assert "run the notebook first" in run().stderr
+
+
+def test_text_of_the_chart_library_is_not_private(repo):
+    root, _, _, run = repo
+    (root / "output" / "chartbook.html").write_text('<script>/* @author Someone <someone@library.org> */ if (origin !== "file://") {}</script>')
+    assert run().returncode == 0
