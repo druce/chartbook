@@ -16,6 +16,7 @@ You get a table of facts for each section. For each section write a headline and
 Facts
 - Every number you write must be in that section's facts, written with the same digits: 4.0%, not 4%. Do not calculate, round, add up or average. Write every quantity in digits.
 - You may give a value, its date, its change over three months or a year, and its place in its own history. Quote dates and years only from the facts.
+- "The lowest in data from 2015" means the data starts in 2015. Keep that meaning: never write "the lowest since 2015" or "highest since", which say it was once as low or as high.
 - Say what moved and how measures relate. Give a cause only when it is arithmetic shown in the facts, such as one part's contribution to a total. Never guess at a cause, and do not hint at one by joining two moves with "as", "amid" or "after".
 - Say when measures disagree. If the flag column marks something you mention as stale, unavailable, a saved copy or suspect, say so. If a section's main measure is flagged, mention that.
 - No forecasts of your own, no advice, no alarm. Published estimates and projections in the facts may be reported as what they are.
@@ -66,9 +67,9 @@ def _position(s, freq):
     if before.empty:
         return ""
     if (before < last).all():
-        return f"the highest since {since}"
+        return f"the highest in data from {since}"
     if (before > last).all():
-        return f"the lowest since {since}"
+        return f"the lowest in data from {since}"
     return f"higher than {min(99, max(1, round((before < last).mean() * 100)))}% of {PERIODS[freq]} since {since}"
 
 
@@ -77,12 +78,13 @@ def _change(s, freq, months, show, digits, units, how):
     then = value_before(s, freq, months)
     if then is None:
         return ""
+    full = abs(s.dropna().iloc[-1] / then - 1) * 100 if then else 0  # from unrounded values, as on the slides
     last, then = round(s.dropna().iloc[-1], digits), round(then, digits)
     if last == then:
         return "unchanged"
     way = "up" if last > then else "down"
     if how == "level" and "percent" not in units and s.min() > 0:  # prices and amounts
-        return f"{way} {abs(last / then - 1) * 100:.1f}% from {show(then)}"
+        return f"{way} {full:.1f}% from {show(then)}"
     size = f"{number(abs(last - then), f',.{digits}f')} points" if "percent" in units else show(abs(last - then))
     return f"{way} {size} from {show(then)}"
 
@@ -185,7 +187,7 @@ def unsupported(text, facts):
 
 # Asking
 
-def ask(prompt, schema, timeout=180):
+def ask(prompt, schema, timeout=300):
     """Claude's answer as data. The only function that starts a process: no tools, no files, no keys."""
     home = os.environ.get("HOME", str(Path.home()))
     env = dict(HOME=home, PATH=os.pathsep.join([os.environ.get("PATH", os.defpath), f"{home}/.local/bin", "/opt/homebrew/bin"]), USER=os.environ.get("USER", ""))

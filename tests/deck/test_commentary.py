@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chartbook_deck import commentary
+from chartbook_deck import build, commentary
 from chartbook_deck.commentary import Fact, facts, unsupported, write
 from chartbook_deck.sources import Result
 from test_build import CONFIG, KEYS, TODAY, everything, run, section  # noqa: F401  (fixtures)
@@ -50,7 +50,7 @@ def ask(monkeypatch):
     class Ask:
         prompts, answers = [], []
 
-        def __call__(self, prompt, schema, timeout=180):
+        def __call__(self, prompt, schema, timeout=300):
             self.prompts.append(prompt)
             answer = self.answers.pop(0)
             if isinstance(answer, Exception):
@@ -156,11 +156,11 @@ def test_claude_gets_the_prompt_and_nothing_else(monkeypatch):
     assert set(seen["env"]) == {"HOME", "PATH", "USER"} and seen["input"] == "the facts" and seen["files"] == []
     command = seen["command"]
     assert command[command.index("--tools") + 1] == "" and {"-p", "--restricted", "--strict-mcp-config", "--no-session-persistence"} <= set(command)
-    assert seen["timeout"] == 180
+    assert seen["timeout"] == 300
 
 
 @pytest.mark.parametrize("result,words", [
-    (dict(raises=FileNotFoundError("claude")), "not installed"), (dict(raises=subprocess.TimeoutExpired("claude", 180)), "180 seconds"),
+    (dict(raises=FileNotFoundError("claude")), "not installed"), (dict(raises=subprocess.TimeoutExpired("claude", 300)), "300 seconds"),
     (dict(code=1, stderr="boom"), "boom"), (dict(stdout="not json"), "could not be read"),
     (dict(stdout=json.dumps(dict(is_error=True, result="Please run /login"))), "/login"),
     (dict(code=1, stdout=json.dumps(dict(is_error=True, result="usage limit reached"))), "usage limit"),
@@ -180,7 +180,7 @@ def test_facts_read_as_on_the_slides(everything):
     got = facts("labor", CONFIG, {**everything, "UNRATE": Result(rate, "M", TODAY)}, TODAY)
     one = next(f for f in got if f.slide == "unemployment" and "U-3" in f.measure)
     assert (one.latest, one.date, one.change_3m, one.change_1y) == ("4.0%", "Nov 2026", "down 0.1 points from 4.1%", "down 0.5 points from 4.5%")
-    assert one.range == "the lowest since 1990" and one.flag == ""
+    assert one.range == "the lowest in data from 1990" and one.flag == ""
     assert {f.slide for f in got} == {s.id for s in CONFIG.slides if s.section == "labor"}
 
 
@@ -229,7 +229,7 @@ def test_prompt_holds_nothing_about_the_owner(everything, ask, tmp_path, monkeyp
 
 def test_claudes_text_is_on_the_title_page_and_escaped(run, ask):
     class Echo:
-        def __call__(self, prompt, schema, timeout=180):
+        def __call__(self, prompt, schema, timeout=300):
             ids = [s.id for s in CONFIG.sections] + ["overview"]
             return dict(sections=[text(i, ("<b>Plain</b> words", None), headline=f"About {i}") for i in ids])
     commentary.ask = Echo()  # undone by the ask fixture
@@ -267,3 +267,18 @@ def test_a_figure_without_units_is_refused(tmp_path):
     path.write_text("series: {}\nsections: []\nslides: [{id: a, section: overview, title: t, takeaway: x, facts: {All: {series: P}}}]")
     with pytest.raises(ValueError, match="a: .*All.*units"):
         config.load(path)
+
+
+def test_percent_changes_agree_with_the_slides(everything):
+    days = pd.date_range("2024-01-01", "2026-11-01", freq="MS")
+    starts = pd.Series(930.0, index=days)
+    starts.iloc[-1] = 786.4  # 0.79 against 0.93 million would give 15.1%
+    results = {**everything, "HOUST1F": Result(starts, "M", TODAY)}
+    fact = next(f for f in commentary.facts("housing", CONFIG, results, TODAY) if "Single-family" in f.measure)
+    slide = build.make_slide(next(s for s in CONFIG.slides if s.id == "construction"), CONFIG, results, TODAY)
+    assert "down 15.4%" in slide.takeaway and fact.change_1y.startswith("down 15.4% from")
+
+
+def test_a_record_is_not_dated_to_where_the_data_starts():
+    s = pd.Series(range(40, 0, -1), index=pd.date_range("2015-12-01", periods=40, freq="MS"), dtype=float)
+    assert commentary._position(s, "M") == "the lowest in data from 2015" and "highest since" in commentary.RULES
