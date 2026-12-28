@@ -1,14 +1,14 @@
 """Refresh the data and build the whole deck. The notebook calls run()."""
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
 import pandas as pd
 from dotenv import dotenv_values
 
-from . import changes, charts, checks, config, page, sources
+from . import changes, charts, checks, commentary, config, page, sources
 from .commentary import Commentary
 from .transforms import annualized, diff, growth, regular, rolling_mean, rolling_sum, to_monthly
 
@@ -257,7 +257,7 @@ class Measure:
     relative: bool  # a price or an amount, whose moves are judged in percent
 
     def show(self, value):
-        return changes.number(value, self.fmt) + self.unit
+        return changes.number(value, self.fmt) + spelled(self.unit, self.fmt)
 
 
 def _unit(units, spell_out=False):
@@ -266,6 +266,11 @@ def _unit(units, spell_out=False):
         return "%"
     sizes = {"thousands": ",000", "millions": " million", "billions": " billion", "trillions": " trillion"}
     return next((word for key, word in sizes.items() if key in units), "") if spell_out else ""
+
+
+def spelled(unit, fmt):
+    """6 thousand is written 6,000, but 87.5 thousand stays in words."""
+    return " thousand" if unit == ",000" and not fmt.endswith(".0f") else unit
 
 
 def measures(cfg):
@@ -330,7 +335,8 @@ def health_table(cfg, results, today):
     return frame.loc[urgency.sort_values(kind="stable").index].reset_index(drop=True)
 
 
-def run(root, today=None, images=True, force=False):
+def run(root, today=None, images=True, force=False, rewrite=False, write=True):
+    """`rewrite` asks Claude for new text even if the facts have not changed; `write=False` never asks."""
     began, root, today = time.monotonic(), Path(root), today or date.today()
     cfg, keys = config.load(root / "deck.yaml"), load_keys(root)
     if missing := config.undeclared(cfg):
@@ -345,6 +351,10 @@ def run(root, today=None, images=True, force=False):
     texts = {s.id: computed_commentary(s, [x for x in slides if x.section == s.id], downloaded) for s in cfg.sections}
     if SUMMARY in by_id:
         texts[config.OVERVIEW] = computed_commentary(None, [by_id[i] for i in [SUMMARY, *SUMMARY_SLIDES] if i in by_id], downloaded)
+    facts = {id: commentary.facts(id, cfg, results, today) for id in texts}
+    folder = root / "data" / "commentary"
+    written, text_error = commentary.write(facts, folder, rewrite) if write else commentary.saved(facts, folder) or ({}, None)
+    texts |= {id: replace(t, asof=checks.day_name(downloaded)) for id, t in written.items() if id in texts}
     deck = arrange(cfg, slides, texts)
 
     html = page.render(deck, today, {config.OVERVIEW: ("Overview", "Overview")} | {s.id: (s.name, s.short) for s in cfg.sections})
@@ -360,4 +370,8 @@ def run(root, today=None, images=True, force=False):
             page.export_images({f"{s.id}-{i}": f for s in slides for i, f in enumerate(s.figures, 1)}, out / "images")
         except Exception as e:  # the deck is already written, so report this instead of losing it
             images_error = sources.redact(f"{type(e).__name__}: {e}", keys)
-    return Report(path, health_table(cfg, results, today), time.monotonic() - began, images_error)
+    health = health_table(cfg, results, today)
+    if text_error:
+        row = dict(series="commentary", title="Text written by Claude", status="unavailable", newest=None, message=sources.redact(text_error, keys))
+        health = pd.DataFrame([row, *health.to_dict("records")])
+    return Report(path, health, time.monotonic() - began, images_error)

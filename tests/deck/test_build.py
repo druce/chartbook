@@ -56,7 +56,7 @@ def run(everything, tmp_path, monkeypatch):
     (tmp_path / "deck.yaml").write_text((ROOT / "deck.yaml").read_text())
     (tmp_path / ".env").write_text("".join(f"{k}={v}\n" for k, v in KEYS.items()))
 
-    def go(images=False, today=TODAY, only=None, **replaced):
+    def go(images=False, today=TODAY, only=None, write=False, **replaced):
         if only:  # just the slides a test looks at; building all of them takes over a second
             deck = yaml.safe_load((ROOT / "deck.yaml").read_text())
             deck["slides"] = [s for s in deck["slides"] if s["id"] in only]
@@ -65,7 +65,7 @@ def run(everything, tmp_path, monkeypatch):
                 x["charts"] = [f'{next(s["id"] for s in deck["slides"] if s["section"] == x["id"])}/1'] * 3
             (tmp_path / "deck.yaml").write_text(yaml.safe_dump(deck, sort_keys=False))
         monkeypatch.setattr(build.sources, "fetch_all", lambda *a, **k: {**everything, **replaced})
-        return build.run(tmp_path, today=today, images=images)
+        return build.run(tmp_path, today=today, images=images, write=write)
 
     return go
 
@@ -263,6 +263,7 @@ def test_series_with_new_data_are_counted(run):
 def test_large_units_are_spelled_out(run, everything):
     known = build.measures(CONFIG)
     assert known["PERMIT"].show(1.21) == "1.21 million" and known["USPRIV"].show(6) == "6,000"
+    assert known["MEHOINUSA672N"].show(87.5) == "87.5 thousand"
     assert known["UNRATE"].show(4) == "4.0%" and known["UMCSENT"].show(51.5) == "51.5"
 
 
@@ -391,7 +392,7 @@ def test_force_reaches_the_downloads(run, tmp_path, everything, monkeypatch, for
     asked = {}
     run(only=["cpi"])
     monkeypatch.setattr(build.sources, "fetch_all", lambda *a, **k: asked.update(k) or everything)
-    build.run(tmp_path, today=TODAY, images=False, force=force)
+    build.run(tmp_path, today=TODAY, images=False, force=force, write=False)
     assert asked["force"] is force
 
 

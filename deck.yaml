@@ -173,7 +173,8 @@ sections:
   - {id: stocks, name: Stocks and other assets, short: Stocks, about: "Stock prices and valuation, gold and Bitcoin", charts: [stocks/1, stocks/3, gold-bitcoin/1]}
   - {id: surveys, name: Surveys and leading indicators, short: Surveys, about: "What factories and households say", charts: [regional-surveys/1, sentiment/1, activity-index/1]}
 
-# Slides. A line is a series name, or {series, as, scale, less, after, fmt}. `as` is one of
+# Slides. A line is a series name, or {series, as, scale, less, after, fmt}. Lines under `facts` are named in
+# sentences but not drawn, and need units. `as` is one of
 #   level, yoy (change in a year, %), ann3 (3-month change at an annual rate, %), diff (change from the
 #   previous period), diff_avg3 (its 3-month average), avg3, sum12, monthly, monthly_yoy, year_end.
 # Sentences are filled from the data; the fields are listed in changes.takeaway. A clause after "; " is dropped
@@ -222,7 +223,12 @@ slides:
         kind: stacked
         lines: {Consumer spending: DPCERY2A224NBEA, Investment: A006RY2A224NBEA, Government: A822RY2A224NBEA, Net exports: A019RY2A224NBEA}
         total: A191RL1A225NBEA
-    facts: {C: DPCERY2Q224SBEA, I: A006RY2Q224SBEA, G: A822RY2Q224SBEA, X: A019RY2Q224SBEA, Q: A191RL1Q225SBEA}
+    facts:
+      C: {series: DPCERY2Q224SBEA, units: "latest quarter, annual rate, percentage points"}
+      I: {series: A006RY2Q224SBEA, units: "latest quarter, annual rate, percentage points"}
+      G: {series: A822RY2Q224SBEA, units: "latest quarter, annual rate, percentage points"}
+      X: {series: A019RY2Q224SBEA, units: "latest quarter, annual rate, percentage points"}
+      Q: {series: A191RL1Q225SBEA, units: "latest quarter, annual rate, percent"}
     stats:
       - ["Growth, {Q.when}", "{Q.last}%"]
       - [Consumer spending, "{C.last}"]
@@ -435,7 +441,7 @@ slides:
     takeaway: "Payrolls {All.rose} by {All.size},000 in {All.when}; the three-month average is {3-month average.last},000"
     charts:
       - {title: Payroll change, units: "one-month change, thousands", kind: stacked, fmt: ",.0f", y_range: [-1000, 1000], lines: {Private: {series: USPRIV, as: diff}, Government: {series: USGOVT, as: diff}}, total: {series: PAYEMS, as: diff_avg3}, total_name: 3-month average}
-    facts: {All: {series: PAYEMS, as: diff, fmt: ",.0f"}}
+    facts: {All: {series: PAYEMS, as: diff, fmt: ",.0f", units: "one-month change, thousands"}}
     stats:
       - ["Total, {All.when}", "{All.last},000"]
       - [Private, "{Private.last},000"]

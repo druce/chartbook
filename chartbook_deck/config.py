@@ -24,6 +24,7 @@ class LineSpec:
     less: str | None = None  # another series, subtracted
     after: str | None = None  # only dates after this series ends, for estimates of unpublished periods
     fmt: str | None = None
+    units: str | None = None  # needed for figures in `facts`, which have no chart to name them
 
 
 @dataclass
@@ -113,6 +114,8 @@ def load(path):
         where = f"slide {value.get('id')}"
         charts = [_chart(c, where) for c in value.get("charts", [])]
         facts = {name: _line(v, where) for name, v in value.get("facts", {}).items()}
+        if bare := [name for name, v in facts.items() if not v.units]:
+            raise ValueError(f"{where}: facts {', '.join(bare)} need units")
         slides.append(_make(SlideSpec, {**value, "charts": charts, "facts": facts}, where))
     sections = [_make(SectionSpec, v, f"section {v.get('id')}") for v in raw["sections"]]
     _check_sections(sections, slides)
