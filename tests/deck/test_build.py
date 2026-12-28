@@ -518,3 +518,9 @@ def test_contributions_need_a_total(tmp_path):
         deck["slides"][0]["charts"][0]["lines"] = {"A": {"series": "GDP", "as": "contrib12"}}
     with pytest.raises(ValueError, match="contrib12"):
         config.load(deck_with(tmp_path, change))
+
+
+@pytest.mark.parametrize("name", SPEC)
+def test_section_has_its_charts(name):
+    drawn = {id for s in CONFIG.slides if s.section == name for group in [s.facts, *map(config.chart_lines, s.charts)] for v in group.values() for id in v.drawn_from() + [v.after] if id}
+    assert SPEC[name] - drawn == set()

@@ -393,8 +393,8 @@ series:
 sections:
   - {id: growth, name: Growth, short: Growth, about: "GDP, what drives it, industry and productivity", charts: [gdp/1, gdp-levels/1, industry/1]}
   - {id: spending, name: Consumer spending, short: Spending, about: "What households buy, at stores and dealers", charts: [real-spending/1, retail-sales/1, vehicles/1]}
-  - {id: income, name: Income and household finances, short: Income, about: "Income, saving, borrowing and late payments", charts: [real-income/1, real-income/2, household-debt/2]}
-  - {id: business, name: Business investment and profits, short: Business, about: "Orders, inventories and bank loans", charts: [capital-goods/1, factory-orders/1, business-loans/1]}
+  - {id: income, name: Income and household finances, short: Income, about: "Income, saving, wealth, borrowing and late payments", charts: [real-income/1, real-income/2, household-debt/2]}
+  - {id: business, name: Business investment and profits, short: Business, about: "Orders, building, inventories, profits and bank loans", charts: [capital-goods/1, profits/2, construction-spending/1]}
   - {id: housing, name: Housing, short: Housing, about: "Building, sales, prices and mortgage rates", charts: [construction/1, home-sales/1, home-prices/1]}
   - {id: government, name: Government, short: Government, about: "The deficit, debt, spending and taxes", charts: [deficit-debt/1, deficit-debt/2, government-spending/1]}
   - {id: trade, name: Trade and the dollar, short: Trade, about: "Exports and imports, and the value of the dollar", charts: [trade-balance/1, current-account/1, dollar/1]}
@@ -441,9 +441,10 @@ slides:
   - id: gdp
     section: growth
     title: Real GDP growth
-    takeaway: "Real GDP {rose} at a {size}% annual rate in {when}; GDPNow puts {GDPNow estimate.when} at {GDPNow estimate.last}%"
+    takeaway: "Real GDP {rose} at a {size}% annual rate in {when}; GDPNow puts {GDPNow estimate.when} at {GDPNow estimate.last}%; the St. Louis Fed puts {St Louis.when} at {St Louis.last}%"
     charts:
-      - {title: Real GDP growth, units: "change from previous quarter, annual rate, percent", kind: bar, y_range: [-10, 10], lines: {Published: A191RL1Q225SBEA, GDPNow estimate: {series: GDPNOW, after: A191RL1Q225SBEA}}}
+      - {title: GDP growth, units: "real, change from previous quarter, annual rate, percent", kind: bar, y_range: [-10, 10], lines: {Published: A191RL1Q225SBEA, GDPNow estimate: {series: GDPNOW, after: A191RL1Q225SBEA}}}
+      - {title: St. Louis Fed GDP estimate, units: "Economic News Index, annual rate, percent", y_range: [-10, 10], lines: {St Louis: STLENI}}
 
   - id: gdp-contributions
     section: growth
@@ -471,11 +472,10 @@ slides:
   - id: gdp-levels
     section: growth
     title: Real and nominal GDP
-    takeaway: "Real GDP {Real GDP.rose} {Real GDP.size}% in a year; nominal GDP {Nominal GDP.rose} {Nominal GDP.size}%; the St. Louis Fed estimates {Estimate.last}% growth for {Estimate.when}"
+    takeaway: "Real GDP {Real GDP.rose} {Real GDP.size}% in a year; nominal GDP {Nominal GDP.rose} {Nominal GDP.size}%"
     charts:
       - {title: Real GDP, units: "one-year change, percent", lines: {Real GDP: {series: GDPC1, as: yoy}}}
       - {title: Nominal GDP, units: "one-year change, percent", lines: {Nominal GDP: {series: GDP, as: yoy}}}
-      - {title: St. Louis Fed GDP estimate, units: "Economic News Index, annual rate, percent", y_range: [-10, 10], lines: {Estimate: STLENI}}
 
   - id: industry
     section: growth
@@ -487,18 +487,42 @@ slides:
 
   - id: productivity
     section: growth
-    title: Labor productivity
-    takeaway: "Output per hour {rose} {size}% in a year"
+    title: Productivity and weekly activity
+    takeaway: "Output per hour {Productivity.rose} {Productivity.size}% in a year; the Weekly Economic Index points to {Weekly.last}% growth over the year"
     charts:
       - {title: Labor productivity, units: "one-year change, percent", lines: {Productivity: {series: OPHNFB, as: yoy}}}
+      - {title: Weekly Economic Index, units: "scaled to one-year GDP growth, percent", y_range: [-6, 10], fmt: ",.1f", lines: {Weekly: WEI}, note: "Ten daily and weekly measures, from 2008."}
 
   # ---------------------------------------------------------------- Consumer spending
   - id: real-spending
     section: spending
     title: Real consumer spending
-    takeaway: "Real consumer spending {rose} {size}% in a year"
+    takeaway: "Real consumer spending {Spending.rose} {Spending.size}% in a year; services {Services.rose} {Services.size}%; durable goods {Durable goods.rose} {Durable goods.size}%"
     charts:
       - {title: Real consumer spending, units: "one-year change, percent", y_range: [-10, 15], lines: {Spending: {series: PCEC96, as: yoy}}}
+      - {title: Real spending by type, units: "one-year change, percent", y_range: [-15, 30], lines: {Services: {series: PCESC96, as: yoy}, Durable goods: {series: PCEDGC96, as: yoy}, Nondurable goods: {series: PCENDC96, as: yoy}}, note: "Published from 2007."}
+
+  - id: spending-contributions
+    section: spending
+    title: Contributions of consumer spending
+    takeaway: "Services {Services now.added} {Services now.size} points to growth in {Services now.when}; durable goods {Durable goods now.added} {Durable goods now.size}; nondurable goods {Nondurable goods now.added} {Nondurable goods now.size}"
+    charts:
+      - title: Consumer spending and GDP growth
+        units: "by year, percentage points of GDP growth"
+        kind: stacked
+        lines: {Services: DSERRY2A224NBEA, Durable goods: DDURRY2A224NBEA, Nondurable goods: DNDGRY2A224NBEA}
+        total: DPCERY2A224NBEA
+        total_name: All spending
+    facts:
+      Services now: {series: DSERRY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Durable goods now: {series: DDURRY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Nondurable goods now: {series: DNDGRY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      All spending now: {series: DPCERY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+    stats:
+      - ["All spending in {All spending now.when}", "{All spending now.last}"]
+      - ["Services", "{Services now.last}"]
+      - ["Durable goods", "{Durable goods now.last}"]
+      - ["Nondurable goods", "{Nondurable goods now.last}"]
 
   - id: retail-sales
     section: spending
@@ -507,6 +531,14 @@ slides:
     charts:
       - {title: Retail sales, units: "one-year change, percent", lines: {Sales: {series: RSAFS, as: yoy}}, note: Not adjusted for inflation.}
       - {title: Retail sales except vehicles, units: "one-year change, percent", lines: {Except vehicles: {series: RSFSXMV, as: yoy}}, note: Not adjusted for inflation.}
+
+  - id: store-types
+    section: spending
+    title: Retail sales by type of store
+    takeaway: "Online sales {Online.rose} {Online.size}% in a year; restaurant sales {Restaurants.rose} {Restaurants.size}%; gas station sales {Gas stations.rose} {Gas stations.size}%"
+    charts:
+      - {title: "Online, restaurants and general stores", units: "one-year change, percent", y_range: [-30, 40], lines: {Online: {series: RSNSR, as: yoy}, Restaurants: {series: RSFSDP, as: yoy}, General stores: {series: RSGMS, as: yoy}}, note: Not adjusted for inflation.}
+      - {title: "Vehicles, gas and building materials", units: "one-year change, percent", y_range: [-40, 60], lines: {Vehicle dealers: {series: RSMVPD, as: yoy}, Gas stations: {series: RSGASS, as: yoy}, Building materials: {series: RSBMGESD, as: yoy}}, note: Not adjusted for inflation.}
 
   - id: vehicles
     section: spending
@@ -521,10 +553,25 @@ slides:
   - id: real-income
     section: income
     title: Real income and saving
-    takeaway: "Real after-tax income {Income.rose} {Income.size}% in a year; households save {Saving.last}% of income"
+    takeaway: "Real after-tax income {Income.rose} {Income.size}% in a year; income without government transfers {Without transfers.rose} {Without transfers.size}%; households save {Saving.last}% of income"
     charts:
-      - {title: Real income, units: "after taxes, one-year change, percent", y_range: [-10, 15], lines: {Income: {series: DSPIC96, as: yoy}}}
+      - {title: Real income, units: "adjusted for inflation, one-year change, percent", y_range: [-10, 15], lines: {Income: {series: DSPIC96, as: yoy}, Without transfers: {series: W875RX1, as: yoy}}, note: "Income without transfers is before taxes."}
       - {title: Saving rate, units: percent of after-tax income, lines: {Saving: PSAVERT}}
+
+  - id: income-contributions
+    section: income
+    title: Contributions to income growth
+    takeaway: "Personal income {All income.rose} {All income.size}% in a year, before inflation; pay {Pay.added} {Pay.size} points; transfers {Transfers.added} {Transfers.size}"
+    charts:
+      - {title: Income growth by source, units: "one-year change, percentage points, not adjusted for inflation", kind: stacked, y_range: [-10, 18], lines: {Pay: {series: W209RC1, as: contrib12, of: PI}, Business owners: {series: A041RC1, as: contrib12, of: PI}, Rent: {series: A048RC1, as: contrib12, of: PI}, Interest and dividends: {series: PIROA, as: contrib12, of: PI}, Transfers: {series: PCTR, as: contrib12, of: PI}, Social insurance: {series: A061RC1, as: contrib12, of: PI, scale: -1}}, total: {series: PI, as: yoy}, total_name: All income, note: "Social insurance contributions are subtracted from income."}
+    stats:
+      - [All income, "{All income.last}"]
+      - [Pay, "{Pay.last}"]
+      - [Business owners, "{Business owners.last}"]
+      - [Rent, "{Rent.last}"]
+      - [Interest and dividends, "{Interest and dividends.last}"]
+      - [Transfers, "{Transfers.last}"]
+      - [Social insurance, "{Social insurance.last}"]
 
   - id: median-income
     section: income
@@ -533,30 +580,72 @@ slides:
     charts:
       - {title: Real median household income, units: "thousands of 2025 dollars, yearly", lines: {Income: {series: MEHOINUSA672N, scale: 0.001}}}
 
+  - id: wealth
+    section: income
+    title: Household wealth
+    takeaway: "Household net worth is {Net worth.last}% of after-tax income, {Net worth.move:1y}; home equity is ${Home equity.last} trillion, {Home equity.pct:1y}"
+    charts:
+      - {title: Household net worth, units: percent of after-tax income, fmt: ",.0f", lines: {Net worth: HNONWPDPI}}
+      - {title: Home equity, units: "trillions of dollars, not adjusted for inflation", fmt: ",.1f", lines: {Home equity: {series: OEHRENWBSHNO, scale: 0.000001}}}
+
   - id: household-debt
     section: income
     title: Household debt burden
-    takeaway: "Debt payments take {Debt payments.last}% of income; {Credit cards.last}% of card balances are delinquent"
+    takeaway: "Debt payments take {Debt payments.last}% of income; {Credit cards.last}% of card balances are delinquent; a net {Tightening.last}% of banks are tightening card lending"
     charts:
       - {title: Household debt payments, units: percent of after-tax income, lines: {Debt payments: TDSP}, note: Mortgage and consumer debt.}
-      - {title: Delinquency rates at banks, units: "percent of loan balances, 30 days or more late", lines: {Credit cards: DRCCLACBS, Mortgages: DRSFRMACBS}}
+      - {title: Delinquency rates at banks, units: "percent of loan balances, 30 days or more late", lines: {Credit cards: DRCCLACBS, Mortgages: DRSFRMACBS, All consumer loans: DRCLACBS}}
+      - {title: Banks tightening card lending, units: "net percent of banks, above zero is tightening", lines: {Tightening: DRTSCLCC}, note: "Senior loan officer survey, from 1996."}
 
   - id: borrowing
     section: income
     title: Household borrowing
-    takeaway: "Household debt is {Debt.last}% of GDP; card balances at banks {Balances.rose} {Balances.size}% in a year; consumer debt payments take {Payments.last}% of income"
+    takeaway: "Household debt is {Debt.last}% of GDP; consumer debt payments take {Payments.last}% of income"
     charts:
       - {title: Household debt, units: percent of GDP, lines: {Debt: HDTGPDUSQ163N}}
-      - {title: Credit card balances at banks, units: "one-year change of monthly averages, percent", lines: {Balances: {series: CCLACBW027SBOG, as: monthly_yoy}}, note: "2010 jump: an accounting change, not new borrowing."}
       - {title: Consumer debt payments, units: percent of after-tax income, fmt: ",.2f", lines: {Payments: CDSP}, note: Excludes mortgages.}
+
+  - id: consumer-credit
+    section: income
+    title: Consumer credit
+    takeaway: "Card and other revolving credit is ${Revolving.last} trillion, {Revolving.pct:1y}; auto, student and other loans are ${Other.last} trillion, {Other.pct:1y}; card balances at banks {Balances.rose} {Balances.size}% in a year"
+    charts:
+      - {title: Consumer credit, units: "trillions of dollars, not adjusted for inflation", fmt: ",.2f", lines: {Revolving: {series: REVOLSL, scale: 0.000001}, Other: {series: NONREVSL, scale: 0.000001}}, note: "Other is mostly auto and student loans. Mortgages are excluded."}
+      - {title: Credit card balances at banks, units: "one-year change of monthly averages, percent", lines: {Balances: {series: CCLACBW027SBOG, as: monthly_yoy}}, note: "2010 jump: an accounting change, not new borrowing."}
 
   # ---------------------------------------------------------------- Business investment and profits
   - id: capital-goods
     section: business
     title: Core capital goods orders
-    takeaway: "Core capital goods orders are ${last} billion a month, {pct:1y}"
+    takeaway: "Core capital goods orders are ${last} billion a month, {pct:1y}; shipments are ${Shipments.last} billion, {Shipments.pct:1y}"
     charts:
-      - {title: Core capital goods orders, units: "billions of dollars a month, not adjusted for inflation", lines: {Orders: {series: NEWORDER, scale: 0.001}}, note: "Nondefense, excluding aircraft."}
+      - {title: Core capital goods orders and shipments, units: "billions of dollars a month", lines: {Orders: {series: NEWORDER, scale: 0.001}, Shipments: {series: ANXAVS, scale: 0.001}}, note: "Nondefense, excluding aircraft. Not adjusted for inflation."}
+
+  - id: investment-contributions
+    section: business
+    title: Contributions of investment
+    takeaway: "Equipment {Equipment now.added} {Equipment now.size} points to growth in {Equipment now.when}; inventories {Inventories now.added} {Inventories now.size}; home building {Homes now.added} {Homes now.size}"
+    charts:
+      - title: Investment and GDP growth
+        units: "by year, percentage points of GDP growth"
+        kind: stacked
+        lines: {Equipment: Y033RY2A224NBEA, Intellectual property: Y001RY2A224NBEA, Structures: A009RY2A224NBEA, Homes: A011RY2A224NBEA, Inventories: A014RY2A224NBEA}
+        total: A006RY2A224NBEA
+        total_name: All investment
+    facts:
+      Equipment now: {series: Y033RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Intellectual property now: {series: Y001RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Structures now: {series: A009RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Homes now: {series: A011RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      Inventories now: {series: A014RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+      All investment now: {series: A006RY2Q224SBEA, units: "latest quarter, annual rate, percentage points of GDP growth"}
+    stats:
+      - ["All investment in {All investment now.when}", "{All investment now.last}"]
+      - ["Equipment", "{Equipment now.last}"]
+      - ["Intellectual property", "{Intellectual property now.last}"]
+      - ["Structures", "{Structures now.last}"]
+      - ["Homes", "{Homes now.last}"]
+      - ["Inventories", "{Inventories now.last}"]
 
   - id: factory-orders
     section: business
@@ -565,13 +654,51 @@ slides:
     charts:
       - {title: Factory orders, units: billions of dollars a month, fmt: ",.0f", lines: {Factory: {series: AMTMNO, scale: 0.001}}}
       - {title: Durable goods orders, units: billions of dollars a month, fmt: ",.0f", lines: {Durable: {series: DGORDER, scale: 0.001}}}
+      - {title: Except transportation, units: "durable goods orders, billions a month", fmt: ",.0f", lines: {Core durable: {series: ADXTNO, scale: 0.001}}}
 
   - id: factory-inventories
     section: business
-    title: Factory inventories
-    takeaway: "Factories hold {last} months of sales in stock"
+    title: Business inventories
+    takeaway: "Factories hold {Factories.last} months of sales in stock; all businesses hold {All businesses.last}; real inventories {Change.rose} at a ${Change.size} billion annual rate"
     charts:
-      - {title: Factory inventories to sales, units: ratio, fmt: ",.2f", lines: {Ratio: MNFCTRIRSA}}
+      - {title: Inventories to sales, units: ratio, fmt: ",.2f", lines: {Factories: MNFCTRIRSA, All businesses: ISRATIO}}
+      - {title: Change in real inventories, units: "billions of 2017 dollars, annual rate", kind: bar, fmt: ",.0f", lines: {Change: CBIC1}}
+
+  - id: construction-spending
+    section: business
+    title: Construction spending
+    takeaway: "Construction spending is ${Total.last} billion a year, {Total.pct:1y}; private nonresidential building is {Private nonresidential.pct:1y}; public building is {Public.pct:1y}"
+    charts:
+      - {title: Construction spending, units: "billions of dollars, annual rate, not adjusted for inflation", fmt: ",.0f", lines: {Homes: {series: TLRESCONS, scale: 0.001}, Private nonresidential: {series: PNRESCONS, scale: 0.001}, Public: {series: TLPBLCONS, scale: 0.001}}, note: "Homes include a little public housing, also counted in public."}
+    facts:
+      Total: {series: TTLCONS, scale: 0.001, fmt: ",.0f", units: "billions of dollars, annual rate"}
+    stats:
+      - [Total, "${Total.last} billion"]
+      - [Homes, "${Homes.last} billion"]
+      - [Private nonresidential, "${Private nonresidential.last} billion"]
+      - [Public, "${Public.last} billion"]
+
+  - id: construction-types
+    section: business
+    title: Nonresidential construction by type
+    takeaway: "Factory construction is ${Factories.last} billion a year, {Factories.pct:1y}; power is ${Power.last} billion, {Power.pct:1y}; offices are ${Offices.last} billion, {Offices.pct:1y}"
+    charts:
+      - {title: Nonresidential construction by type, units: "billions of dollars, annual rate, not adjusted for inflation", fmt: ",.0f", lines: {Factories: {series: TLMFGCONS, scale: 0.001}, Power: {series: TLPWRCONS, scale: 0.001}, Offices: {series: TLOFCONS, scale: 0.001}, Commercial: {series: TLCOMCONS, scale: 0.001}, Health care: {series: TLHLTHCONS, scale: 0.001}}, note: "Private and public, from 2002. Offices include data centers."}
+
+  - id: profits
+    section: business
+    title: Corporate profits
+    takeaway: "Corporate profits after tax are ${Profits.last} trillion a year, {Profits.pct:1y}; they equal {Share.last}% of GDP"
+    charts:
+      - {title: Corporate profits after tax, units: "trillions of dollars, annual rate, not adjusted for inflation", fmt: ",.2f", lines: {Profits: {series: CPATAX, scale: 0.001}}, note: "Adjusted for inventory values and depreciation."}
+      - {title: Profits as a share of GDP, units: "after tax, percent of GDP", lines: {Share: {series: CPATAX, over: GDP}}}
+
+  - id: profits-by-type
+    section: business
+    title: Profits of financial and other companies
+    takeaway: "Nonfinancial companies earn ${Nonfinancial.last} billion a year before tax, {Nonfinancial.pct:1y}; financial companies earn ${Financial.last} billion, {Financial.pct:1y}"
+    charts:
+      - {title: Domestic profits by type of company, units: "before tax, billions of dollars, annual rate", fmt: ",.0f", lines: {Nonfinancial: A463RC1Q027SBEA, Financial: A587RC1Q027SBEA}, note: "Financial companies from 2001."}
 
   - id: business-loans
     section: business
