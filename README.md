@@ -1,5 +1,5 @@
 # chartbook
-A US economy chartbook pulling data from FRED, Quandl, Stooq
+A US economy chartbook pulling data from FRED, other sources
 
 indicators.yaml has a list of indicators to download from those services. 
 
