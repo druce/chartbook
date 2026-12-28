@@ -8,6 +8,8 @@ indicators.yaml has a list of indicators to download from those services.
 
 ## Chart deck
 
+**[See the live chartbook](https://druce.ai/chartbook/)**
+
 [chartbook_deck.ipynb](chartbook_deck.ipynb) builds a slide deck on the US economy: an opening, then 12 sections from growth to surveys, about 120 slides in all. It is one HTML file that works offline.
 
 **Set up:** `pip install -r requirements.txt`, then put `FRED_API_KEY` and `FMP_API_KEY` in a file named `.env` here. FMP supplies existing and pending home sales and the ISM, Michigan, Conference Board, NFIB, home builder and New York Fed surveys; without its key those charts say "data unavailable".
@@ -21,6 +23,8 @@ indicators.yaml has a list of indicators to download from those services.
 **Read:** arrow keys move between slides, the section names jump, and "Save image" downloads a chart.
 
 **Mark a review:** when you finish reading, run the notebook's last cell with its comment removed. Slide 2 then shows what moved since that day, however often you refresh in between. Until you mark one, it compares with three months ago.
+
+**Publish:** after a refresh, run `./publish.sh`. It puts `output/chartbook.html` on the web at <https://druce.ai/chartbook/>, through the `gh-pages` branch, which holds only that page and is replaced each time. It first searches the page for your keys, email addresses and local file paths, and publishes nothing if it finds any. The page is public, including the text on the title pages.
 
 **Add a chart:** edit [deck.yaml](deck.yaml). Sections are listed near the top, each with three charts for its title page. Add the series, then a chart on a slide:
 
