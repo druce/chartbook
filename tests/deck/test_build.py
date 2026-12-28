@@ -13,7 +13,7 @@ import yaml
 from chartbook_deck import build, config
 from chartbook_deck.config import SeriesSpec
 from chartbook_deck.sources import Result
-from spec_series import FREQ, SPEC
+from spec_series import BEFORE_SECTIONS, FREQ, SPEC
 
 ROOT = Path(__file__).parents[2]
 TODAY = date(2026, 12, 26)
@@ -563,3 +563,23 @@ def test_a_value_the_calendar_lacks_is_not_called_unpublished():
     cfg = replace(CONFIG, series={"A": SeriesSpec("A", "fmp_calendar", "A", "Index", {}, "NFIB via FMP"), "B": SeriesSpec("B", "fred", "B", "Index", {}, "BLS")})
     text = lambda id: " ".join(a.text for a in build.make_chart(config.ChartSpec("T", "index", {id: config.LineSpec(id)}), cfg, {id: Result(s, "M", TODAY), "USREC": DOWN}, TODAY)[0].layout.annotations)
     assert "No Jul 2025 value was published." in text("B") and "FMP has no Jul 2025 value." in text("A") and "published" not in text("A")
+
+
+def test_no_existing_chart_is_lost():
+    drawn = {id for s in CONFIG.slides for c in s.charts for v in config.chart_lines(c).values() for id in v.drawn_from()}
+    assert len(BEFORE_SECTIONS) == 135 and BEFORE_SECTIONS - drawn == set()
+
+
+def test_the_opening_and_no_appendix(run):
+    order = re.findall(r'<section[^>]*id="slide-([^"]+)"', run().html.read_text())
+    assert order[:5] == ["indicators", "changes", "recession-watch", "contents", "section-growth"]
+    assert not any("appendix" in f"{s.id} {s.name}".lower() for s in CONFIG.sections) and {s.section for s in CONFIG.slides} == {"overview", *SPEC}
+
+
+def test_measures_new_to_the_deck_are_not_moves(everything):
+    old = {id: r.data for id, r in everything.items() if id not in ("NFIB", "IMPCH")}  # reviewed before these were added
+    slide = build.make_changes(next(s for s in CONFIG.slides if s.id == "changes"), CONFIG, everything, build.changes.Baseline(old, date(2026, 9, 1), False))
+    known = build.measures(CONFIG)
+    assert not {known["NFIB"].name, known["EXPCH"].name} & {m["name"] for m in slide.table["moves"]}
+    assert slide.table["total"] == len([id for id, m in known.items() if not {"NFIB", "IMPCH"} & set(m.line.drawn_from())])
+    assert [name for name, *_ in slide.table["sections"]] == [*(s.name for s in CONFIG.sections), "Overview"] and all("section-" not in m["slide"] for m in slide.table["moves"])
