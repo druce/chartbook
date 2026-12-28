@@ -1,6 +1,8 @@
+import asyncio
 import re
 from datetime import date
 
+import choreographer
 import plotly.graph_objects as go
 import pandas as pd
 import pytest
@@ -47,7 +49,7 @@ def test_export_writes_one_png_per_figure(tmp_path):
 def test_dated_charts_export(tmp_path):
     # Kaleido cannot serialize pandas Timestamps, and write_images hides the error
     s = pd.Series([1.0, 2.0, 3.0], index=pd.date_range("2026-01-01", periods=3, freq="MS"))
-    fig = charts.build("T", charts.Panel({"A": s}, "line", "percent"), source="S", asof="Mar 2026", accent="#257de0")
+    fig = charts.build("T", charts.Panel({"A": s}, "line", "percent"), source="S", asof="Mar 2026")
     assert page.export_images({"dated": fig}, tmp_path)[0].exists()
 
 
@@ -62,3 +64,25 @@ def test_no_half_working_print_layout(html):
     # charts on hidden slides have no size, so a print layout of the whole deck came out unreadable
     ours = html.replace(get_plotlyjs(), "")
     assert "@media print" not in ours and "beforeprint" not in ours
+
+
+def test_one_accent_on_every_page(html):
+    ours = html.replace(get_plotlyjs(), "")
+    assert re.findall(r"--accent:\s*([^;}\"]+)", ours) == ["#257de0"]
+
+
+def test_charts_refit_when_the_window_is_resized(tmp_path):
+    path = tmp_path / "deck.html"
+    path.write_text(page.render([slide(1)], date(2026, 12, 26)))
+    sizes = "(()=>{const p=document.querySelector('section.on .plot');return [p.offsetWidth,p.querySelector('svg').clientWidth]})()"
+
+    async def widths():
+        async with choreographer.Browser(headless=True) as browser:
+            tab = await browser.create_tab(path.as_uri())
+            for width, height in ((800, 600), (1280, 720)):
+                await tab.send_command("Emulation.setDeviceMetricsOverride", dict(width=width, height=height, deviceScaleFactor=1, mobile=False))
+                await asyncio.sleep(2)
+            return (await tab.send_command("Runtime.evaluate", dict(expression=sizes, returnByValue=True)))["result"]["result"]["value"]
+
+    box, drawn = asyncio.run(widths())
+    assert box > 900 and abs(box - drawn) <= 1

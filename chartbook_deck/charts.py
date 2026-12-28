@@ -6,10 +6,11 @@ import pandas as pd
 import plotly.graph_objects as go
 
 INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-RECESSION, CONTEXT = "#ececec", "#8f8f8f"
+RECESSION = "#ececec"
 # fixed order, validated for color-vision deficiency on white. Any two of the first four can touch
 # in a stack with negatives, so those are checked in every pairing, not only as neighbors.
 CATEGORICAL = ["#257de0", "#f47230", "#00b894", "#c43d8a", "#f2a600", "#6a4ce2", "#008a17", "#ec4647"]
+BLUE = CATEGORICAL[0]  # the first series on every chart, and the section markers
 FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif"
 
 # height used to work out label spacing; also the exported image size
@@ -32,12 +33,10 @@ class Panel:
     dashed: tuple[str, ...] = ()  # projections
 
 
-def colors_for(names, accent):
-    """One series wears the section accent; two are emphasis plus gray context."""
-    if len(names) == 1:
-        return [accent]
-    if len(names) == 2:
-        return [accent, CONTEXT]
+def colors_for(names):
+    """The first series is always the same blue; the others follow one order."""
+    if len(names) > len(CATEGORICAL):
+        raise ValueError(f"{len(names)} series on one chart, but only {len(CATEGORICAL)} colors")
     return CATEGORICAL[: len(names)]
 
 
@@ -157,9 +156,9 @@ def _period(panel, index):
     return dict(xperiod=f"M{months}", xperiodalignment="middle") if months else {}
 
 
-def _draw(fig, panel, accent):
+def _draw(fig, panel):
     hover = f"%{{y:{panel.fmt}}}"
-    for (name, s), color in zip(panel.series.items(), colors_for(list(panel.series), accent)):
+    for (name, s), color in zip(panel.series.items(), colors_for(list(panel.series))):
         common = dict(name=name, x=s.index, y=s.to_numpy(dtype=float), hovertemplate=hover, **_period(panel, s.index))
         if panel.kind in ("bar", "stacked"):
             fig.add_bar(marker=dict(color=color, line=dict(color="white", width=1 if len(s) <= DENSE else 0)), **common)
@@ -239,12 +238,12 @@ def _title(fig, title, units):
                        align="left", showarrow=False, font=dict(size=17, color=INK))
 
 
-def build(title, panel, source, asof, accent, recessions=None, tag=None, note=None):
+def build(title, panel, source, asof, recessions=None, tag=None, note=None):
     fig = go.Figure()
     panel = replace(panel, series={name: _clean(s) for name, s in panel.series.items()})
     bars = panel.kind in ("bar", "stacked")
     y_range, edge, shaded = _y_range(panel), None, False
-    _draw(fig, panel, accent)
+    _draw(fig, panel)
     longest = max(map(len, panel.series)) if len(panel.series) > 1 and panel.kind != "stacked" else 0
     margin = dict(MARGIN, r=max(MARGIN["r"], 6 * longest + 56))  # value and name share a line
     dated = [s for s in panel.series.values() if isinstance(s.index, pd.DatetimeIndex)]

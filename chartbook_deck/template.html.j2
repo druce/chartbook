@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>US Chartbook, {{ built }}</title>
 <style>
-  :root { --ink:#191919; --ink2:#666; --line:#e7e7e7; --page:#f5f5f4; }
+  :root { --ink:#191919; --ink2:#666; --line:#e7e7e7; --page:#f5f5f4; --accent:{{ accent }}; }
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; }
   body { background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -53,7 +53,7 @@
 <body>
 <nav aria-label="Sections">
   <strong>US Chartbook</strong>
-  {% for name, first in sections.items() %}<a href="#{{ first }}" data-section="{{ name }}" style="--accent:{{ accents.get(name, '#666') }}">{{ name }}</a>{% endfor %}
+  {% for name, first in sections.items() %}<a href="#{{ first }}" data-section="{{ name }}">{{ name }}</a>{% endfor %}
   <span class="count"></span>
   <button type="button" data-step="-1" aria-label="Previous slide">&#8249;</button>
   <button type="button" data-step="1" aria-label="Next slide">&#8250;</button>
@@ -61,7 +61,7 @@
 <script>{{ plotlyjs | safe }}</script>
 <main>
 {% for s in slides %}
-<section id="slide-{{ s.id }}" data-section="{{ s.section }}" style="--accent:{{ accents.get(s.section, '#666') }}">
+<section id="slide-{{ s.id }}" data-section="{{ s.section }}">
   <div class="kicker">{{ s.section }}{% if s.tag %}<span class="tag">{{ s.tag }}</span>{% endif %}</div>
   <h1>{{ s.takeaway }}</h1>
   {% if s.table %}{% set t = s.table %}
@@ -97,6 +97,7 @@ let at = 0;
 // The figures are laid out for the exported image. Fit years, footnotes and line-end labels to the size on screen.
 function fit(layout, plot) {
   const w = plot.offsetWidth, h = plot.offsetHeight, notes = layout.annotations || [];
+  layout.width = w; layout.height = h;  // without a size, Plotly.react keeps the old one
   if (layout.xaxis && !layout.xaxis.tickvals) layout.xaxis.nticks = Math.max(3, Math.floor((w - layout.margin.l - layout.margin.r) / 48));
   const source = notes.find(a => a.name === "source");
   if (source) {

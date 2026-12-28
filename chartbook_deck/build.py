@@ -135,7 +135,7 @@ def _between(s):
     return s[s.first_valid_index():s.last_valid_index()] if s.notna().any() else s[:0]
 
 
-def make_chart(chart, cfg, results, today, accent="#666666"):
+def make_chart(chart, cfg, results, today):
     """(figure, lines by name, problems). A line that is missing is named; a chart with no lines says so."""
     specs = config.chart_lines(chart)
     ids = list(dict.fromkeys(id for v in specs.values() for id in (v.series, v.less) if id))
@@ -150,7 +150,7 @@ def make_chart(chart, cfg, results, today, accent="#666666"):
     if not lines or (chart.kind == "stacked" and gone):
         return charts.unavailable(chart.title, chart.units, source), lines or {}, problems
     if chart.custom:
-        return charts.build(chart.title, panel, source, asof, accent, tag=problems[0][0] if problems else None, note=chart.note), lines, problems
+        return charts.build(chart.title, panel, source, asof, tag=problems[0][0] if problems else None, note=chart.note), lines, problems
 
     start = pd.Timestamp(START)
     if chart.years:
@@ -169,15 +169,14 @@ def make_chart(chart, cfg, results, today, accent="#666666"):
     note = " ".join(filter(None, [chart.note, _gap_note(lines, start)])) or None
     dated = {n: v for n, v in lines.items() if n not in chart.dashed}
     recessions = results["USREC"].data
-    fig = charts.build(chart.title, panel, source, asof_text(dated), accent, recessions, tag=problems[0][0] if problems else None, note=note)
+    fig = charts.build(chart.title, panel, source, asof_text(dated), recessions, tag=problems[0][0] if problems else None, note=note)
     return fig, lines, problems
 
 
 def make_slide(spec, cfg, results, today):
-    accent = page.ACCENTS[spec.section]
     figures, lines, problems = [], {}, []
     for chart in spec.charts:
-        fig, found, bad = make_chart(chart, cfg, results, today, accent)
+        fig, found, bad = make_chart(chart, cfg, results, today)
         figures.append(fig)
         problems += [b for b in bad if b not in problems]
         lines = {**{n: (s, f, config.chart_lines(chart)[n].fmt or chart.fmt if n in config.chart_lines(chart) else chart.fmt) for n, (s, f, _) in found.items()}, **lines}

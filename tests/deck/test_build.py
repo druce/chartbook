@@ -93,6 +93,13 @@ def test_whole_deck_builds(run):
     assert set(report.health["status"]) == {"ok"} and report.seconds > 0
 
 
+def test_first_series_is_blue_on_every_chart(everything):
+    for s in CONFIG.slides:
+        for chart in s.charts:
+            first = build.make_chart(chart, CONFIG, everything, TODAY)[0].data[0]
+            assert (first.marker.color if first.type == "bar" else first.line.color) == "#257de0", f"{s.id}: {chart.title}"
+
+
 def test_unavailable_source_still_builds(run):
     down = Result(None, error="ConnectionError: down")
     html = run(SHILLER_PE=down, SP500_EARNINGS_YIELD=down).html.read_text()
